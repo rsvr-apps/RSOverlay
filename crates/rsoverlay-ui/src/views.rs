@@ -832,7 +832,11 @@ impl DevView {
     pub fn toasts_ui(&mut self, ctx: &egui::Context) {
         self.tick_state(ctx);
         let accent = self.effective_accent();
-        self.paint_toasts(ctx, accent, 8.0, egui::Align2::CENTER_TOP, 0.0);
+        // VR: the card fills the toast panel, so Settings › Notifications ›
+        // Size is the notification's own width (it was a 260 pt card in a
+        // 600 pt panel: 13 cm at the default 30 cm, owner: "really small").
+        let width = (ctx.screen_rect().width() - 40.0).max(TOAST_CARD_W);
+        self.paint_toasts(ctx, accent, 8.0, egui::Align2::CENTER_TOP, 0.0, width);
     }
 
     pub fn clear_all_notifications(&mut self) {
@@ -1569,7 +1573,7 @@ impl DevView {
 
 
         if !self.toasts_external {
-            self.paint_toasts(ctx, accent, 84.0, egui::Align2::RIGHT_TOP, -theme::GUTTER);
+            self.paint_toasts(ctx, accent, 84.0, egui::Align2::RIGHT_TOP, -theme::GUTTER, TOAST_CARD_W);
         }
 
         ctx.request_repaint_after(Duration::from_millis(250));
@@ -1579,7 +1583,7 @@ impl DevView {
 impl DevView {
     /// Toasts: each in its own Area so it can slide independently.
     /// Stacked from `top`, anchored at `anchor` offset by `x`.
-    fn paint_toasts(&mut self, ctx: &egui::Context, accent: egui::Color32, top: f32, anchor: egui::Align2, x: f32) {
+    fn paint_toasts(&mut self, ctx: &egui::Context, accent: egui::Color32, top: f32, anchor: egui::Align2, x: f32, width: f32) {
         let now = Instant::now();
     // Toasts: each in its own Area so it can slide independently.
     // Enter from the right, exit to the right in the last 220 ms,
@@ -1604,7 +1608,7 @@ impl DevView {
         let resp = egui::Area::new(id)
             .anchor(anchor, egui::vec2(x + slide, ty))
             .interactable(false)
-            .show(ctx, |ui| toast_card(ui, &t.n, accent));
+            .show(ctx, |ui| toast_card(ui, &t.n, accent, width));
         t.height = resp.response.rect.height();
         y += t.height + 8.0;
     }
@@ -3573,9 +3577,12 @@ fn fit(aspect: f32, max_w: f32, max_h: f32) -> (f32, f32) {
     }
 }
 
-fn toast_card(ui: &mut egui::Ui, n: &Notification, accent: egui::Color32) {
+/// A toast card's content width on the desktop.
+const TOAST_CARD_W: f32 = 260.0;
+
+fn toast_card(ui: &mut egui::Ui, n: &Notification, accent: egui::Color32, width: f32) {
     theme::pill().show(ui, |ui| {
-        ui.set_width(260.0);
+        ui.set_width(width);
         ui.horizontal(|ui| {
             ui.add(icon(icons::BELL, 26.0, accent));
             ui.add_space(8.0);
