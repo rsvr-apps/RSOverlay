@@ -2397,6 +2397,8 @@ pub struct KeyboardPrefs {
     pub suggestions: bool,
     /// Swipe across the letters to type a word.
     pub swipe: bool,
+    /// Outline the window typed keys go to while the keyboard is open.
+    pub outline: bool,
 }
 
 impl Default for KeyboardPrefs {
@@ -2414,6 +2416,7 @@ impl Default for KeyboardPrefs {
             mute_vrchat: true,
             suggestions: true,
             swipe: true,
+            outline: true,
         }
     }
 }
@@ -2436,6 +2439,8 @@ fn keyboard_card(ui: &mut egui::Ui, kb: &mut KeyboardPrefs, favs: &mut rsoverlay
             .on_hover_text("Up to five ways to finish the word you're typing, above the keys; tap one to type the rest. English for now. Words you finish rank higher until RSOverlay closes.");
         ui.checkbox(&mut kb.swipe, "Swipe typing")
             .on_hover_text("Hold the trigger on a word's first letter and sweep through the rest, then let go: the word is typed with a space. The bar offers other readings; tap one to swap it in. English for now. A quick tap still types one letter.");
+        ui.checkbox(&mut kb.outline, "Outline where typing goes")
+            .on_hover_text("While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.");
         ui.horizontal(|ui| {
             ui.label(theme::body_muted("Key presses"));
             ui.selectable_value(&mut kb.sounds, false, "Haptics only (silent)").on_hover_text("Every key press buzzes the controller, no sound");

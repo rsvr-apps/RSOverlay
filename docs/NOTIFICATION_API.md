@@ -9,6 +9,9 @@ modification.
 - Default bind: `127.0.0.1:42069`
 - Path: `/api/v1/send`
 - Transport: WebSocket, JSON frames
+- Also XSOverlay's older UDP API on the same port: one JSON notification per
+  datagram (same fields), as the XSNotifications library sends it — used by
+  e.g. the XSOverlay VRChat Parser.
 - Auth: localhost is unauthenticated by default; non-localhost origins require
   a bearer token configured in `%APPDATA%\RSOverlay\config.toml`.
 

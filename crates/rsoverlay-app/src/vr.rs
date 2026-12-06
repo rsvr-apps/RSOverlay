@@ -3567,7 +3567,7 @@ mod imp {
                     let (title, mut handle_m, attach, blocked) =
                         (mirror.source.label(), mirror.handle(), w.attach, w.input_blocked);
                     #[cfg(windows)]
-                    if let Some(fg) = typing_into {
+                    if let Some(fg) = typing_into.filter(|_| dev_view.kb_prefs.outline) {
                         handle_m.focus = mirror.focus_rect(fg);
                     }
                     // Cropped, the panel shows (and hit-tests) part of the
@@ -4303,10 +4303,13 @@ mod imp {
                     );
                 }
             }
+            // The Placement card's opacity is the dashboard's alone: windows,
+            // wrist and keyboard have their own, so 100 % there is opaque
+            // (tester: windows at 100 % still see-through).
             let tint = dev_view.overlay_tint();
-            wrist.apply_tint(&overlay, [tint[0], tint[1], tint[2], tint[3] * dev_view.vr_wrist_opacity]);
+            wrist.apply_tint(&overlay, [tint[0], tint[1], tint[2], dev_view.vr_wrist_opacity]);
             dash.apply_tint(&overlay, tint);
-            kb.apply_tint(&overlay, [tint[0], tint[1], tint[2], tint[3] * dev_view.kb_prefs.opacity]);
+            kb.apply_tint(&overlay, [tint[0], tint[1], tint[2], dev_view.kb_prefs.opacity]);
             // Focus mode: everything but the window you work in steps back.
             // Nothing left to focus on (every window closed): Focus ends.
             if dev_view.focus_mode && wins.iter().all(|w| w.mirror.is_none()) && had_windows {
@@ -4328,7 +4331,7 @@ mod imp {
             };
             for w in &mut wins {
                 let dim = if focus_win.is_some_and(|f| f != w.seq) { FOCUS_DIM } else { 1.0 };
-                w.panel.apply_tint(&overlay, [tint[0], tint[1], tint[2], tint[3] * dim]);
+                w.panel.apply_tint(&overlay, [tint[0], tint[1], tint[2], dim]);
             }
 
             prof.mark("notif+tint");

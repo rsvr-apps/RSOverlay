@@ -431,15 +431,24 @@ const MOUSE_OURS_S: f64 = 0.5;
 
 /// Who owns the real mouse: notices when it moved without us (you, on
 /// the PC mouse) and yields hover moves for [`MOUSE_YIELD_S`].
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug)]
 pub(crate) struct MouseYield {
     /// Where the cursor was at the last look.
     prev: Option<(i32, i32)>,
-    /// Where we recently sent it, and when (a small ring).
-    sent: [Option<((i32, i32), f64)>; 8],
+    /// Where we recently sent it, and when: room for every move of the
+    /// last [`MOUSE_OURS_S`] at 120 Hz with both hands on windows (8 was
+    /// too few: a busy PC applied a move that had already left the ring,
+    /// and the laser let go of the mouse for 2 s).
+    sent: [Option<((i32, i32), f64)>; 128],
     next: usize,
     now: f64,
     yield_until: f64,
+}
+
+impl Default for MouseYield {
+    fn default() -> Self {
+        MouseYield { prev: None, sent: [None; 128], next: 0, now: 0.0, yield_until: 0.0 }
+    }
 }
 
 impl MouseYield {
@@ -1806,6 +1815,13 @@ mod sim {
         assert_eq!(m.observe(Some((140, 100)), 0.022), None);
         assert_eq!(m.observe(Some((180, 100)), 0.033), None);
         assert!(m.may_hover(0.033));
+        // A fast sweep on a busy PC: many moves sent before Windows
+        // applies the first of them.
+        for i in 0..60 {
+            m.moved((200 + i * 5, 100));
+        }
+        assert_eq!(m.observe(Some((200, 100)), 0.2), None, "an early move of a long sweep is still ours");
+        assert!(m.may_hover(0.2));
         // Long after, a jump to an old target is you again.
         assert_eq!(m.observe(Some((140, 100)), 2.0), Some((140, 100)));
         assert!(!m.may_hover(2.0));

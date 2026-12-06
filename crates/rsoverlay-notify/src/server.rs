@@ -4,6 +4,10 @@
 //! over WebSocket (XSOverlay-style — one notification per frame) and
 //! JSON-as-text. Loopback-only, no auth required for local origins.
 //!
+//! The same port also takes XSOverlay's older UDP API: one JSON
+//! notification per datagram, as the XSNotifications library sends it
+//! (used by e.g. the XSOverlay VRChat log parser).
+//!
 //! Received notifications are pushed through a bounded channel so the UI
 //! thread can drain them on its own cadence without blocking the socket.
 
@@ -11,7 +15,7 @@ use crate::Notification;
 use anyhow::{Context, Result};
 use futures_util::StreamExt;
 use std::net::SocketAddr;
-use tokio::net::{TcpListener, TcpStream};
+use tokio::net::{TcpListener, TcpStream, UdpSocket};
 use tokio::sync::mpsc;
 use tokio_tungstenite::tungstenite::Message;
 use tracing::{debug, info, warn};
@@ -53,6 +57,13 @@ pub fn spawn(rt: &tokio::runtime::Handle, cfg: NotifyConfig) -> NotifyChannel {
 }
 
 async fn run(cfg: NotifyConfig, tx: mpsc::UnboundedSender<Notification>) -> Result<()> {
+    match UdpSocket::bind(cfg.bind).await {
+        Ok(sock) => {
+            info!("notification server listening on udp://{} (XSOverlay's older API)", cfg.bind);
+            tokio::spawn(run_udp(sock, tx.clone()));
+        }
+        Err(e) => warn!("notification UDP port {} unavailable: {e}", cfg.bind),
+    }
     let listener = TcpListener::bind(cfg.bind)
         .await
         .with_context(|| format!("binding notification server on {}", cfg.bind))?;
@@ -66,6 +77,37 @@ async fn run(cfg: NotifyConfig, tx: mpsc::UnboundedSender<Notification>) -> Resu
             }
         });
     }
+}
+
+/// XSOverlay's older API: a whole notification per datagram.
+async fn run_udp(sock: UdpSocket, tx: mpsc::UnboundedSender<Notification>) {
+    // XSOverlay icons travel base64 inside the datagram, up to UDP's max.
+    let mut buf = vec![0u8; 65536];
+    loop {
+        let (n, peer) = match sock.recv_from(&mut buf).await {
+            Ok(r) => r,
+            // Windows reports an earlier send's ICMP "port unreachable" here; keep going.
+            Err(e) => {
+                debug!("notification UDP: {e}");
+                continue;
+            }
+        };
+        match parse_datagram(&buf[..n]) {
+            Ok(note) => {
+                if tx.send(note).is_err() {
+                    return;
+                }
+            }
+            Err(e) => warn!("rejecting malformed UDP notification from {peer}: {e}"),
+        }
+    }
+}
+
+const UTF8_BOM: &[u8] = &[0xEF, 0xBB, 0xBF];
+
+fn parse_datagram(bytes: &[u8]) -> serde_json::Result<Notification> {
+    let bytes = bytes.strip_prefix(UTF8_BOM).unwrap_or(bytes);
+    serde_json::from_slice(bytes)
 }
 
 async fn handle_connection(
@@ -103,4 +145,38 @@ async fn handle_connection(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_xsnotifications_datagram_is_read() {
+        // As XSNotifications 0.1.x serialises it (camelCase, enum as a number).
+        let d = br#"{"useBase64Icon":false,"height":175,"opacity":1,"timeout":5,"volume":0.5,"index":0,"audioPath":"default","content":"Someone joined","icon":"default","sourceApp":"XSOverlay VRChat Parser","title":"Player Joined","messageType":1}"#;
+        let n = parse_datagram(d).unwrap();
+        assert_eq!(n.title, "Player Joined");
+        assert_eq!(n.content, "Someone joined");
+        assert_eq!(n.timeout, 5.0);
+        let mut bom = UTF8_BOM.to_vec();
+        bom.extend_from_slice(d);
+        assert!(parse_datagram(&bom).is_ok());
+    }
+
+    #[tokio::test]
+    async fn a_udp_notification_arrives() {
+        let rt = tokio::runtime::Handle::current();
+        let port = std::net::UdpSocket::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let mut ch = spawn(&rt, NotifyConfig { bind: SocketAddr::from(([127, 0, 0, 1], port)) });
+        let tx = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+        for _ in 0..50 {
+            tx.send_to(br#"{"title":"hi","content":"there"}"#, ("127.0.0.1", port)).await.unwrap();
+            if let Ok(Some(n)) = tokio::time::timeout(std::time::Duration::from_millis(100), ch.rx.recv()).await {
+                assert_eq!(n.title, "hi");
+                return;
+            }
+        }
+        panic!("no notification over UDP");
+    }
 }

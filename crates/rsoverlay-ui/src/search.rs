@@ -63,6 +63,7 @@ fn static_entries() -> Vec<Entry> {
         card("Windows hide with the dashboard", "Settings › VR panels", "pin pinned layout mode hide show all windows xsoverlay", Settings, "VR panels"),
         card("Hide while the SteamVR menu is open", "Settings › VR panels", "steamvr dashboard system menu hide fade", Settings, "VR panels"),
         card("Tilt panels with the controller", "Settings › VR panels", "rotate rotation tilt roll grab world locked", Settings, "VR panels"),
+        card("Outline where typing goes", "Settings › Keyboard", "border frame highlight selected focus focused window typing target outline", Settings, "Keyboard"),
         card("Voice typing", "Settings › Keyboard", "speech to text dictation microphone mic whisper voice talk transcribe gpu cpu vulkan graphics card run on", Settings, "Keyboard"),
         card("Size preservation", "Settings › VR panels", "switch window resize aspect keep height width automatic", Settings, "VR panels"),
         card("One stick action at a time", "Settings › VR panels", "push pull scale resize stick decouple axis grab", Settings, "VR panels"),
