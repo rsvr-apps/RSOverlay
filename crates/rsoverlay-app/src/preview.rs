@@ -182,6 +182,7 @@ pub fn seed_dev_view(
     dev.pointer.click_point = cfg.vr.click_point.clamp(0.3, 1.0);
     dev.pointer.autohide_toolbars = cfg.vr.autohide_toolbars;
     dev.pointer.edge_resize = cfg.vr.edge_resize;
+    dev.pointer.window_snap = cfg.vr.window_snap;
     dev.sources.hidden_apps = cfg.vr.hidden_apps.clone();
     dev.restore_session = cfg.vr.restore_session;
     dev.perf_log.enabled = cfg.vr.perf_log;
@@ -440,6 +441,7 @@ pub fn config_from_dev_view(
         click_point: dev.pointer.click_point,
         autohide_toolbars: dev.pointer.autohide_toolbars,
         edge_resize: dev.pointer.edge_resize,
+        window_snap: dev.pointer.window_snap,
         hidden_apps: dev.sources.hidden_apps.clone(),
         restore_session: dev.restore_session,
         perf_log: dev.perf_log.enabled,
@@ -1686,6 +1688,7 @@ mod config_roundtrip_tests {
         v.click_point = 0.5;
         v.autohide_toolbars = true;
         v.edge_resize = false;
+        v.window_snap = false;
         v.hidden_apps = vec!["Discord.exe".into()];
         v.restore_session = false;
         v.hide_wrist = true;

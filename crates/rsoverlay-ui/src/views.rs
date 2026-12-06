@@ -2182,6 +2182,8 @@ fn vr_panels_card(
             .on_hover_text("A window's toolbar (dock, opacity, size, close) only appears while your laser is on it. Cleaner for watching a game or video.");
         ui.checkbox(&mut ptr.edge_resize, "Resize handles on window edges")
             .on_hover_text("Point just outside a window's edge or corner: a handle appears next to it. Hold the trigger and drag to resize it.");
+        ui.checkbox(&mut ptr.window_snap, "Snap windows together")
+            .on_hover_text("Drop a window beside another and their edges join: they move together until you Unlink. Off: windows never snap or link. Already linked windows stay linked until you Unlink them.");
         ui.checkbox(axis_lock, "One stick action at a time")
             .on_hover_text("While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.");
         ui.horizontal(|ui| {
@@ -2695,11 +2697,13 @@ pub struct PointerPrefs {
     pub autohide_toolbars: bool,
     /// Resize handle on window edges and corners.
     pub edge_resize: bool,
+    /// Windows snap edge to edge and link when dropped beside each other.
+    pub window_snap: bool,
 }
 
 impl Default for PointerPrefs {
     fn default() -> Self {
-        Self { long_press: false, long_press_s: 0.6, double_click_s: 0.4, haptics: 1.0, grab_smoothing: 0.3, mouse_follows: true, touch_input: false, block_game_input: false, steamvr_laser: false, click_point: 0.7, autohide_toolbars: false, edge_resize: true }
+        Self { long_press: false, long_press_s: 0.6, double_click_s: 0.4, haptics: 1.0, grab_smoothing: 0.3, mouse_follows: true, touch_input: false, block_game_input: false, steamvr_laser: false, click_point: 0.7, autohide_toolbars: false, edge_resize: true, window_snap: true }
     }
 }
 

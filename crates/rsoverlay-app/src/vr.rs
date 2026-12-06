@@ -2499,7 +2499,7 @@ mod imp {
             // link them (they move together until Unlink). Skipped after a
             // merge: the dropped panel is gone and indices have shifted.
             if let Some(k) = released.filter(|&i| i >= WIN0 && !merged).map(|i| i - WIN0) {
-                if wins.get(k).is_some_and(|w| w.attach == Attach::World && !w.no_snap) {
+                if dev_view.pointer.window_snap && wins.get(k).is_some_and(|w| w.attach == Attach::World && !w.no_snap) {
                     let own = wins[k].group;
                     let others: Vec<_> = wins
                         .iter()
@@ -2539,7 +2539,7 @@ mod imp {
             {
                 let snap_now = grab.as_ref().filter(|g| g.panel >= WIN0).and_then(|g| {
                     let k = g.panel - WIN0;
-                    let w = wins.get(k).filter(|w| w.attach == Attach::World && !w.no_snap)?;
+                    let w = wins.get(k).filter(|w| dev_view.pointer.window_snap && w.attach == Attach::World && !w.no_snap)?;
                     let own = w.group;
                     let others: Vec<_> = wins
                         .iter()

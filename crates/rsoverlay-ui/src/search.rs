@@ -67,6 +67,7 @@ fn static_entries() -> Vec<Entry> {
         card("Voice typing", "Settings › Keyboard", "speech to text dictation microphone mic whisper voice talk transcribe gpu cpu vulkan graphics card run on", Settings, "Keyboard"),
         card("Size preservation", "Settings › VR panels", "switch window resize aspect keep height width automatic", Settings, "VR panels"),
         card("One stick action at a time", "Settings › VR panels", "push pull scale resize stick decouple axis grab", Settings, "VR panels"),
+        card("Snap windows together", "Settings › VR panels", "link linking dock docking join attach group magnet stick windows together edge", Settings, "VR panels"),
         card("Auto-hide window toolbars", "Settings › VR panels", "hide toolbar chrome frame clean minimal video", Settings, "VR panels"),
         card("Unwatched panels refresh rate", "Settings › VR panels", "fps capture rate background refresh gpu performance video", Settings, "VR panels"),
         card("Panel resolution", "Settings › VR panels", "sharp text blurry resolution supersampling bigscreen beyond pimax quality", Settings, "VR panels"),
