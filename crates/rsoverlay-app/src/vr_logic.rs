@@ -472,6 +472,13 @@ impl MouseYield {
         yielded
     }
 
+    /// Our most recent move and how far `a` is from it (px, seconds ago),
+    /// for the log: tells a stray own move from the PC mouse.
+    pub fn last_sent(&self, a: (i32, i32)) -> Option<((i32, i32), i32, f64)> {
+        let i = (self.next + self.sent.len() - 1) % self.sent.len();
+        self.sent[i].map(|(s, t)| (s, (a.0 - s.0).abs().max((a.1 - s.1).abs()), self.now - t))
+    }
+
     /// May a laser *hover* move the real mouse now?
     pub fn may_hover(&self, now: f64) -> bool {
         now >= self.yield_until
@@ -1825,6 +1832,23 @@ mod sim {
         // Long after, a jump to an old target is you again.
         assert_eq!(m.observe(Some((140, 100)), 2.0), Some((140, 100)));
         assert!(!m.may_hover(2.0));
+    }
+
+    /// Tester (beta.25 log: hundreds of "moved without the laser"): a
+    /// click lands on the exact laser point, a few px from the last hover
+    /// move (deadband, double-click snap). Recorded, it isn't the PC mouse.
+    #[test]
+    fn a_click_off_the_last_hover_point_is_ours() {
+        let mut m = MouseYield::default();
+        m.observe(Some((100, 100)), 0.0);
+        m.moved((100, 100));
+        m.observe(Some((100, 100)), 0.011);
+        // The laser drifted 3 px (inside the deadband: no hover move),
+        // then the trigger clicks there.
+        assert!(!beyond_deadband(Some((100, 100)), (103, 101)));
+        m.moved((103, 101));
+        assert_eq!(m.observe(Some((103, 101)), 0.022), None);
+        assert!(m.may_hover(0.022));
     }
 
     #[test]

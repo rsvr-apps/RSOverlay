@@ -1640,7 +1640,8 @@ mod imp {
             let predict = predict_ema;
             if let Some(p) = mouse_owner.observe(rsoverlay_capture::window::cursor_pos(), time) {
                 if time - mouse_yield_logged >= 10.0 {
-                    info!("mouse moved to {p:?} without the laser: hover leaves it alone for {MOUSE_YIELD_S} s");
+                    let ours = mouse_owner.last_sent(p).map_or_else(|| "none yet".to_owned(), |(s, d, age)| format!("{s:?}, {d} px off, {age:.2} s ago"));
+                    info!("mouse moved to {p:?} without the laser (our last move: {ours}): hover leaves it alone for {MOUSE_YIELD_S} s");
                     mouse_yield_logged = time;
                 }
             }
@@ -3699,11 +3700,17 @@ mod imp {
                                         }
                                         // The text cursor may have moved: a new word.
                                         keyboard.reset_word();
+                                        // A click moves the cursor too (the exact laser
+                                        // point, inside the hover deadband or snapped onto
+                                        // the first click of a double): ours, not the PC
+                                        // mouse, or hover pauses 2 s after every click.
                                         let _ = inj.button(&geom, x, y, btn, true);
+                                        mouse_owner.moved((geom.origin_x + x, geom.origin_y + y));
                                         w.down = Some(btn);
                                     } else if !*pressed {
                                         if let Some(held) = w.down.take() {
                                             let _ = inj.button(&geom, x, y, held, false);
+                                            mouse_owner.moved((geom.origin_x + x, geom.origin_y + y));
                                         }
                                     }
                                 }
@@ -3712,6 +3719,7 @@ mod imp {
                                     // it to the laser first when it doesn't follow.
                                     if let (false, Some((x, y))) = (dev_view.pointer.mouse_follows, w.last_hit) {
                                         let _ = inj.move_to(&geom, x, y);
+                                        mouse_owner.moved((geom.origin_x + x, geom.origin_y + y));
                                     }
                                     // ~2 wheel units per point: smooth in
                                     // modern apps, one notch per ~60 pt.
