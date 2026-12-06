@@ -85,6 +85,8 @@ fn kind(label: &str) -> String {
 pub const EST_WINDOW_S: f64 = 60.0 * 60.0;
 pub const EST_MIN_SPAN_S: f64 = 120.0;
 pub const EST_MIN_DELTA: f32 = 0.02;
+/// At or above this a battery reads "full" (100 %).
+const FULL: f32 = 0.995;
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Estimate {
@@ -99,6 +101,13 @@ impl BatteryEstimator {
             let (charging, q) = self.hist.entry(r.id).or_insert_with(|| (r.charging, Default::default()));
             if *charging != r.charging {
                 *charging = r.charging;
+                q.clear();
+            }
+            // A full battery reads 100 % for a while after it's unplugged
+            // (or while it sat on the charger): that flat stretch isn't
+            // drain, and averaged in it made a ~2 h Steam Frame read 8 h
+            // (owner). Its history starts when it leaves 100 %.
+            if !r.charging && r.fraction >= FULL {
                 q.clear();
             }
             q.push_back((now_s, r.fraction));
@@ -586,6 +595,29 @@ mod tests {
         let est = e.estimate(&last).expect("estimate after 10 min");
         assert!(!est.charging);
         assert!((est.secs / 60.0 - 90.0).abs() < 2.0, "{}", est.secs / 60.0);
+    }
+
+    /// Owner (Steam Frame): 100 % for 14 minutes after coming off the
+    /// charger, then 1 % every 80 s. The flat start isn't drain: about
+    /// 2 h left at 95 %, not 8.
+    #[test]
+    fn a_full_plateau_is_not_counted_as_drain() {
+        let mut e = BatteryEstimator::default();
+        let mut t = 0.0;
+        while t < 14.0 * 60.0 {
+            e.update(t, &[rd(0, 1.0, false)]);
+            t += 5.0;
+        }
+        let start = t;
+        let mut last = rd(0, 1.0, false);
+        while t < start + 5.0 * 80.0 {
+            let pct = 100.0 - ((t - start) / 80.0).floor() - 1.0;
+            last = rd(0, (pct / 100.0) as f32, false);
+            e.update(t, std::slice::from_ref(&last));
+            t += 5.0;
+        }
+        let h = e.estimate(&last).expect("estimate").secs / 3600.0;
+        assert!((1.6..2.6).contains(&h), "{h} h");
     }
 
     /// Long-lasting controllers: 4 %/h, whole-percent readings that
