@@ -549,6 +549,11 @@ pub fn logs_dir() -> std::path::PathBuf {
     Config::default_path().with_file_name("logs")
 }
 
+/// Colour theme files (`themes/<name>.toml`), next to config.toml.
+pub fn themes_dir() -> std::path::PathBuf {
+    Config::default_path().with_file_name("themes")
+}
+
 /// Folder holding user typing-sound packs (`sounds/<pack>/key.wav` …),
 /// next to config.toml.
 pub fn sounds_dir() -> std::path::PathBuf {

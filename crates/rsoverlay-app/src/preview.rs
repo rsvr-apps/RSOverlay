@@ -110,7 +110,8 @@ pub fn seed_dev_view(
     if let Some(c) = parse_hex_color(&cfg.appearance.accent_hex) {
         dev.accent = c;
     }
-    rsoverlay_ui::theme::set_mode(rsoverlay_ui::theme::Mode::from_key(&cfg.appearance.theme));
+    dev.theme_errors = rsoverlay_ui::theme::reload_themes(&rsoverlay_core::config::themes_dir());
+    rsoverlay_ui::theme::apply_saved(&cfg.appearance.theme);
     dev.show_mirror = cfg.appearance.show_mirror;
     dev.show_media = cfg.appearance.show_media;
     dev.show_chat = cfg.appearance.show_chat;
@@ -388,7 +389,7 @@ pub fn config_from_dev_view(
         dev.accent.g(),
         dev.accent.b()
     );
-    out.appearance.theme = rsoverlay_ui::theme::mode().key().into();
+    out.appearance.theme = rsoverlay_ui::theme::saved_key();
     out.appearance.show_mirror = dev.show_mirror;
     out.appearance.show_media = dev.show_media;
     out.appearance.show_chat = dev.show_chat;

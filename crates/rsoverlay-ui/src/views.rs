@@ -417,6 +417,8 @@ pub struct DevView {
     pub vr_hide_wrist: bool,
     /// Show the startup card when VR starts (Settings › VR).
     pub vr_startup_card: bool,
+    /// Theme files that didn't load (Settings › Appearance shows why).
+    pub theme_errors: Vec<String>,
     pub show_macros: bool,
     pub macros: crate::macros::MacroDeck,
     pub show_volume: bool,
@@ -622,6 +624,7 @@ impl Default for DevView {
             discord: Default::default(),
             vr_hide_wrist: false,
             vr_startup_card: true,
+            theme_errors: Vec::new(),
             show_macros: true,
             macros: crate::macros::MacroDeck::default(),
             show_volume: true,
@@ -1263,6 +1266,7 @@ impl DevView {
                             &mut self.show_system,
                             &mut self.language,
                             &mut self.keyboard.layout,
+                            &mut self.theme_errors,
                         );
                         Some("appearance")
                     }
@@ -1785,6 +1789,7 @@ impl DevView {
                         &mut self.show_system,
                         &mut self.language,
                         &mut self.keyboard.layout,
+                        &mut self.theme_errors,
                     ) {
                         self.reset_requested = true;
                     }
@@ -3375,6 +3380,7 @@ fn appearance_card(
     show_system: &mut bool,
     language: &mut crate::i18n::Lang,
     keyboard_layout: &mut crate::keyboard_layout::LayoutId,
+    theme_errors: &mut Vec<String>,
 ) -> bool {
     let mut reset_clicked = false;
     theme::card().show(ui, |ui| {
@@ -3401,7 +3407,8 @@ fn appearance_card(
         });
         ui.add_space(6.0);
         // Theme: every panel follows on its next frame.
-        ui.horizontal(|ui| {
+        let custom = theme::custom();
+        ui.horizontal_wrapped(|ui| {
             ui.label(theme::body_muted("Theme"));
             let now = theme::mode();
             for m in theme::Mode::ALL {
@@ -3411,11 +3418,37 @@ fn appearance_card(
                     theme::Mode::Dark => "Black background with dark grey cards and controls",
                     theme::Mode::Light => "Light background, white cards, dark text",
                 };
-                if ui.selectable_label(now == m, m.label()).on_hover_text(tip).clicked() {
+                if ui.selectable_label(custom.is_none() && now == m, m.label()).on_hover_text(tip).clicked() {
                     theme::set_mode(m);
                 }
             }
+            // Named themes: built in, then the files in the themes folder.
+            for t in theme::themes() {
+                let tip = if t.builtin { "Built-in colour theme".to_owned() } else { format!("From the themes folder ({}.toml or similar)", t.name) };
+                let on = custom.as_ref().is_some_and(|c| c.name == t.name);
+                if ui.selectable_label(on, t.name.as_str()).on_hover_text(tip).clicked() {
+                    theme::set_theme(t);
+                }
+            }
         });
+        ui.horizontal(|ui| {
+            let dir = rsoverlay_core::config::themes_dir();
+            if ui.button("Open themes folder").on_hover_text("Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.").clicked() {
+                let _ = std::fs::create_dir_all(&dir);
+                let example = dir.join("my-theme.toml");
+                let empty = std::fs::read_dir(&dir).map_or(true, |mut d| d.next().is_none());
+                if empty {
+                    let _ = std::fs::write(&example, theme::theme_file("My theme", &theme::palette()));
+                }
+                crate::backgrounds::open_folder(&dir);
+            }
+            if ui.button("Reload").on_hover_text("Read the themes folder again after editing a file").clicked() {
+                *theme_errors = theme::reload_themes(&dir);
+            }
+        });
+        for e in theme_errors.iter() {
+            ui.label(egui::RichText::new(e).size(theme::SIZE_CAPTION + 1.0).color(theme::DANGER));
+        }
         ui.add_space(6.0);
         // One row: all accent swatches + custom color picker, inline.
         ui.horizontal_wrapped(|ui| {

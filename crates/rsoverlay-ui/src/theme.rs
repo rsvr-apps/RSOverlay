@@ -54,7 +54,8 @@ impl Mode {
     }
 }
 
-/// Every surface and text colour of one mode.
+/// Every surface and text colour of one theme.
+#[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Palette {
     pub root: Color32,
     pub card: Color32,
@@ -68,6 +69,8 @@ pub struct Palette {
     /// VR keyboard: key tops and their legends.
     pub key: Color32,
     pub legend: Color32,
+    /// Dark text on light surfaces: egui's light visuals, dark scrims.
+    pub light: bool,
 }
 
 const AMOLED: Palette = Palette {
@@ -82,6 +85,7 @@ const AMOLED: Palette = Palette {
     faint: Color32::from_rgb(0x5A, 0x5A, 0x62),
     key: Color32::from_rgb(0x00, 0x00, 0x00),
     legend: Color32::from_rgb(0xC9, 0xC9, 0xCE),
+    light: false,
 };
 
 const DARK: Palette = Palette {
@@ -96,6 +100,7 @@ const DARK: Palette = Palette {
     faint: Color32::from_rgb(0x5A, 0x5A, 0x62),
     key: Color32::from_rgb(0x16, 0x16, 0x19),
     legend: Color32::from_rgb(0xD4, 0xD4, 0xD9),
+    light: false,
 };
 
 const LIGHT: Palette = Palette {
@@ -110,17 +115,206 @@ const LIGHT: Palette = Palette {
     faint: Color32::from_rgb(0xA4, 0xA4, 0xAC),
     key: Color32::from_rgb(0xFF, 0xFF, 0xFF),
     legend: Color32::from_rgb(0x2A, 0x2A, 0x30),
+    light: true,
 };
 
-use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+/// A named palette beyond the four modes: built in ([`builtin_themes`])
+/// or a `.toml` file in the themes folder ([`parse_theme`]).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Theme {
+    pub name: String,
+    pub palette: Palette,
+    /// Shipped with RSOverlay (not a file).
+    pub builtin: bool,
+}
+
+const fn rgb(v: u32) -> Color32 {
+    Color32::from_rgb((v >> 16) as u8, (v >> 8) as u8, v as u8)
+}
+
+/// Extra palettes that ship with RSOverlay.
+pub fn builtin_themes() -> Vec<Theme> {
+    let t = |name: &str, palette: Palette| Theme { name: name.into(), palette, builtin: true };
+    vec![
+        t("Midnight", Palette {
+            root: rgb(0x05070D), card: rgb(0x0B0F19), raised: rgb(0x131A28), hover: rgb(0x1B2436), active: rgb(0x243047),
+            stroke: rgb(0x1E2738), fg: rgb(0xE8EDF7), muted: rgb(0x8F9AB3), faint: rgb(0x4D5870),
+            key: rgb(0x0B0F19), legend: rgb(0xC8D2E6), light: false,
+        }),
+        t("Paper", Palette {
+            root: rgb(0xF4F1EA), card: rgb(0xFBF9F4), raised: rgb(0xECE7DC), hover: rgb(0xE2DCCF), active: rgb(0xD7D0C1),
+            stroke: rgb(0xDDD6C8), fg: rgb(0x1F1B16), muted: rgb(0x6B6358), faint: rgb(0xABA394),
+            key: rgb(0xFBF9F4), legend: rgb(0x2E2924), light: true,
+        }),
+        t("High contrast", Palette {
+            root: rgb(0x000000), card: rgb(0x000000), raised: rgb(0x111111), hover: rgb(0x2A2A2A), active: rgb(0x3A3A3A),
+            stroke: rgb(0x8A8A8A), fg: rgb(0xFFFFFF), muted: rgb(0xD6D6D6), faint: rgb(0xA0A0A0),
+            key: rgb(0x000000), legend: rgb(0xFFFFFF), light: false,
+        }),
+    ]
+}
+
+/// The colour names a theme file can set, in file order.
+pub const THEME_KEYS: [&str; 11] = ["root", "card", "raised", "hover", "active", "stroke", "fg", "muted", "faint", "key", "legend"];
+
+fn slot<'a>(p: &'a mut Palette, key: &str) -> Option<&'a mut Color32> {
+    Some(match key {
+        "root" => &mut p.root,
+        "card" => &mut p.card,
+        "raised" => &mut p.raised,
+        "hover" => &mut p.hover,
+        "active" => &mut p.active,
+        "stroke" => &mut p.stroke,
+        "fg" => &mut p.fg,
+        "muted" => &mut p.muted,
+        "faint" => &mut p.faint,
+        "key" => &mut p.key,
+        "legend" => &mut p.legend,
+        _ => return None,
+    })
+}
+
+/// `#rrggbb` (or `rrggbb`) to a colour.
+pub fn parse_hex(s: &str) -> Option<Color32> {
+    let h = s.trim().trim_start_matches('#');
+    if h.len() != 6 || !h.is_ascii() {
+        return None;
+    }
+    u32::from_str_radix(h, 16).ok().map(rgb)
+}
+
+/// A theme file: `base = "amoled" | "dark" | "light"` (default "dark")
+/// gives every colour, then any of [`THEME_KEYS`] as `"#rrggbb"`
+/// replaces it. `name` defaults to the file name.
+pub fn parse_theme(file_stem: &str, text: &str) -> Result<Theme, String> {
+    let v: toml::Table = text.parse().map_err(|e: toml::de::Error| e.message().to_owned())?;
+    let base = v.get("base").and_then(|b| b.as_str()).unwrap_or("dark");
+    let mut palette = match base {
+        "amoled" => AMOLED,
+        "dark" => DARK,
+        "light" => LIGHT,
+        other => return Err(format!("base = \"{other}\": use \"amoled\", \"dark\" or \"light\"")),
+    };
+    for (k, val) in &v {
+        if k == "base" || k == "name" {
+            continue;
+        }
+        let Some(dst) = slot(&mut palette, k) else {
+            return Err(format!("unknown colour \"{k}\" (known: {})", THEME_KEYS.join(", ")));
+        };
+        *dst = val.as_str().and_then(parse_hex).ok_or_else(|| format!("{k}: expected \"#rrggbb\""))?;
+    }
+    let name = v.get("name").and_then(|n| n.as_str()).map(str::trim).filter(|n| !n.is_empty()).unwrap_or(file_stem).to_owned();
+    Ok(Theme { name, palette, builtin: false })
+}
+
+/// A theme file holding `p`'s colours: what "Open themes folder" leaves
+/// as a starting point.
+pub fn theme_file(name: &str, p: &Palette) -> String {
+    let mut out = format!(
+        "# RSOverlay colour theme. Copy this file, change the colours, then pick it in\n# Settings > Appearance > Theme (press Reload after editing).\n# base: \"amoled\", \"dark\" or \"light\"; colours left out come from it.\nname = \"{name}\"\nbase = \"{}\"\n",
+        if p.light { "light" } else { "dark" }
+    );
+    let mut q = *p;
+    for k in THEME_KEYS {
+        let c = slot(&mut q, k).map(|c| *c).unwrap_or_default();
+        out += &format!("{k} = \"#{:02x}{:02x}{:02x}\"\n", c.r(), c.g(), c.b());
+    }
+    out
+}
+
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, Ordering};
+use std::sync::RwLock;
 
 static MODE: AtomicU8 = AtomicU8::new(0);
+/// The picked named theme, if any (wins over [`MODE`]).
+static CUSTOM: RwLock<Option<Theme>> = RwLock::new(None);
+/// Built-in + loaded file themes ([`reload_themes`]).
+static THEMES: RwLock<Vec<Theme>> = RwLock::new(Vec::new());
+/// Bumped on every theme change: contexts re-apply their style.
+static GEN: AtomicU32 = AtomicU32::new(1);
 /// The OS uses a light theme (kept fresh by [`watch_system`]).
 static SYSTEM_LIGHT: AtomicBool = AtomicBool::new(false);
 
 /// Switch every panel to `m` (each picks it up on its next frame).
 pub fn set_mode(m: Mode) {
     MODE.store(m as u8, Ordering::Relaxed);
+    if let Ok(mut c) = CUSTOM.write() {
+        *c = None;
+    }
+    GEN.fetch_add(1, Ordering::Relaxed);
+}
+
+/// Switch every panel to a named theme.
+pub fn set_theme(t: Theme) {
+    if let Ok(mut c) = CUSTOM.write() {
+        *c = Some(t);
+    }
+    GEN.fetch_add(1, Ordering::Relaxed);
+}
+
+/// The named theme in use, if any.
+pub fn custom() -> Option<Theme> {
+    CUSTOM.read().ok().and_then(|c| c.clone())
+}
+
+/// Every named theme: built in first, then the themes folder's files.
+pub fn themes() -> Vec<Theme> {
+    let t = THEMES.read().map(|t| t.clone()).unwrap_or_default();
+    if t.is_empty() {
+        builtin_themes()
+    } else {
+        t
+    }
+}
+
+/// Re-read the themes folder. Returns the files that didn't load, with
+/// why. A picked file theme is refreshed (or dropped to System if its
+/// file is gone).
+pub fn reload_themes(dir: &std::path::Path) -> Vec<String> {
+    let mut all = builtin_themes();
+    let mut errors = Vec::new();
+    let mut files: Vec<_> = std::fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("toml"))).collect();
+    files.sort();
+    for f in files {
+        let stem = f.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        match std::fs::read_to_string(&f).map_err(|e| e.to_string()).and_then(|t| parse_theme(&stem, &t)) {
+            Ok(t) if all.iter().any(|o| o.name.eq_ignore_ascii_case(&t.name)) => errors.push(format!("{}: the name \"{}\" is already taken", f.display(), t.name)),
+            Ok(t) => all.push(t),
+            Err(e) => errors.push(format!("{}: {e}", f.display())),
+        }
+    }
+    if let Some(cur) = custom() {
+        match all.iter().find(|t| t.name == cur.name) {
+            Some(t) if *t != cur => set_theme(t.clone()),
+            Some(_) => {}
+            None => set_mode(Mode::System),
+        }
+    }
+    if let Ok(mut t) = THEMES.write() {
+        *t = all;
+    }
+    errors
+}
+
+/// As saved in the config: a mode's key, or `custom:<theme name>`.
+pub fn saved_key() -> String {
+    match custom() {
+        Some(t) => format!("custom:{}", t.name),
+        None => mode().key().into(),
+    }
+}
+
+/// Apply a saved key ([`saved_key`]); an unknown theme name falls back
+/// to System. Load the themes ([`reload_themes`]) first.
+pub fn apply_saved(key: &str) {
+    match key.strip_prefix("custom:") {
+        Some(name) => match themes().into_iter().find(|t| t.name == name) {
+            Some(t) => set_theme(t),
+            None => set_mode(Mode::System),
+        },
+        None => set_mode(Mode::from_key(key)),
+    }
 }
 
 /// The chosen theme (may be [`Mode::System`]).
@@ -156,12 +350,20 @@ fn watch_system() {
     });
 }
 
-pub fn palette() -> &'static Palette {
-    match effective() {
-        Mode::Dark => &DARK,
-        Mode::Light => &LIGHT,
-        _ => &AMOLED,
+pub fn palette() -> Palette {
+    if let Some(t) = CUSTOM.read().ok().and_then(|c| c.as_ref().map(|t| t.palette)) {
+        return t;
     }
+    match effective() {
+        Mode::Dark => DARK,
+        Mode::Light => LIGHT,
+        _ => AMOLED,
+    }
+}
+
+/// The theme being drawn has dark text on light surfaces.
+pub fn is_light() -> bool {
+    palette().light
 }
 
 /// Window / panel background.
@@ -200,9 +402,10 @@ pub fn fg_faint() -> Color32 {
 /// A tint laid over pictures and fades so the theme's text stays
 /// readable: black in the dark modes, white in Light. `a`: 0..255.
 pub fn scrim(a: u8) -> Color32 {
-    match effective() {
-        Mode::Light => Color32::from_rgba_premultiplied(a, a, a, a),
-        _ => Color32::from_black_alpha(a),
+    if is_light() {
+        Color32::from_rgba_premultiplied(a, a, a, a)
+    } else {
+        Color32::from_black_alpha(a)
     }
 }
 /// Default accent (rose), overridden at runtime by the Appearance card.
@@ -290,8 +493,10 @@ pub fn sync(ctx: &egui::Context) {
     if mode() == Mode::System {
         watch_system();
     }
-    let m = effective();
-    if ctx.data(|d| d.get_temp::<u8>(mode_id())) != Some(m as u8) {
+    // The generation catches named-theme switches; the effective mode
+    // catches System following the OS.
+    let stamp = GEN.load(Ordering::Relaxed) << 8 | effective() as u32;
+    if ctx.data(|d| d.get_temp::<u32>(mode_id())) != Some(stamp) {
         apply_style(ctx);
     }
 }
@@ -300,12 +505,12 @@ fn apply_style(ctx: &egui::Context) {
     if mode() == Mode::System {
         watch_system();
     }
-    let m = effective();
-    ctx.data_mut(|d| d.insert_temp(mode_id(), m as u8));
+    let stamp = GEN.load(Ordering::Relaxed) << 8 | effective() as u32;
+    ctx.data_mut(|d| d.insert_temp(mode_id(), stamp));
     let mut style = (*ctx.style()).clone();
     // Start from egui's own light / dark set (selection, hyperlinks,
     // text cursor), then put ours on top.
-    style.visuals = if m == Mode::Light { egui::Visuals::light() } else { egui::Visuals::dark() };
+    style.visuals = if is_light() { egui::Visuals::light() } else { egui::Visuals::dark() };
     style.visuals.override_text_color = Some(fg_primary());
     style.visuals.panel_fill = bg_root();
     style.visuals.window_fill = bg_root();
@@ -364,9 +569,10 @@ pub fn card() -> egui::Frame {
 /// it, so a "3 %" veil lands near 20 % grey, far too bright on AMOLED
 /// black. `veil(8)` really is ~3 %.
 pub fn veil(level: u8) -> egui::Color32 {
-    match effective() {
-        Mode::Light => egui::Color32::from_rgba_premultiplied(0, 0, 0, level),
-        _ => egui::Color32::from_rgba_premultiplied(level, level, level, level),
+    if is_light() {
+        egui::Color32::from_rgba_premultiplied(0, 0, 0, level)
+    } else {
+        egui::Color32::from_rgba_premultiplied(level, level, level, level)
     }
 }
 
@@ -441,8 +647,12 @@ pub fn take_hit_areas(ctx: &egui::Context) -> Vec<egui::Rect> {
 mod tests {
     use super::*;
 
+    /// The theme is global: tests that switch it take turns.
+    static GLOBAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     #[test]
     fn system_follows_the_os_and_saved_keys_round_trip() {
+        let _turn = GLOBAL.lock().unwrap_or_else(|e| e.into_inner());
         for m in Mode::ALL {
             assert_eq!(Mode::from_key(m.key()), m);
         }
@@ -455,6 +665,46 @@ mod tests {
         assert_eq!(palette().card, LIGHT.card);
         set_mode(Mode::Dark);
         assert_eq!(effective(), Mode::Dark, "a fixed choice ignores the system");
+        set_mode(Mode::System);
+    }
+
+    #[test]
+    fn theme_files_fill_gaps_from_their_base_and_say_what_is_wrong() {
+        let t = parse_theme("ocean", "base = \"light\"\ncard = \"#102030\"\nfg = \"0a0b0c\"").unwrap();
+        assert_eq!(t.name, "ocean", "name defaults to the file name");
+        assert_eq!(t.palette.card, Color32::from_rgb(0x10, 0x20, 0x30));
+        assert_eq!(t.palette.fg, Color32::from_rgb(0x0a, 0x0b, 0x0c));
+        assert_eq!(t.palette.root, LIGHT.root, "unset colours come from the base");
+        assert!(t.palette.light);
+        assert_eq!(parse_theme("x", "name = \"Deep\"").unwrap().name, "Deep");
+        assert!(parse_theme("x", "base = \"neon\"").unwrap_err().contains("base"));
+        assert!(parse_theme("x", "crad = \"#000000\"").unwrap_err().contains("crad"));
+        assert!(parse_theme("x", "card = \"red\"").unwrap_err().contains("#rrggbb"));
+        assert!(parse_theme("x", "card = ").is_err(), "broken TOML");
+    }
+
+    #[test]
+    fn a_saved_theme_file_reads_back_the_same() {
+        for t in builtin_themes() {
+            let again = parse_theme("f", &theme_file(&t.name, &t.palette)).unwrap();
+            assert_eq!(again.palette, t.palette, "{}", t.name);
+            assert_eq!(again.name, t.name);
+        }
+    }
+
+    #[test]
+    fn named_themes_save_and_restore_by_name() {
+        let _turn = GLOBAL.lock().unwrap_or_else(|e| e.into_inner());
+        let mid = builtin_themes().into_iter().find(|t| t.name == "Midnight").unwrap();
+        set_theme(mid.clone());
+        assert_eq!(saved_key(), "custom:Midnight");
+        assert_eq!(palette(), mid.palette);
+        set_mode(Mode::Dark);
+        assert_eq!(saved_key(), "dark");
+        apply_saved("custom:Midnight");
+        assert_eq!(custom().map(|t| t.name), Some("Midnight".into()));
+        apply_saved("custom:Gone");
+        assert_eq!(saved_key(), "system", "a missing theme falls back to System");
         set_mode(Mode::System);
     }
 }

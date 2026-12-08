@@ -96,7 +96,7 @@ Last reviewed: M77 (2026-11-26).
 | Media auto-detect + controls | ✅ | M5 / M20; polling off the UI thread (M69) |
 | Media-derived theming | ✅ | M55 |
 | Dark theme + accent colour | ✅ | AMOLED black + accent presets / picker |
-| Themes folder | 🟡 | accent picker + wrist backgrounds; full colour themes need the theme colours to become runtime tokens first |
+| Themes folder | ✅ | Settings › Appearance: System / AMOLED / Dark / Light, built-in Midnight, Paper and High contrast, and your own `themes/*.toml` files (any of 11 colours over a dark or light base; Open themes folder leaves a starting file); accent picker + wrist backgrounds |
 | Notification API | ✅ | M2, same JSON shape, so existing senders (VRCX etc.) work |
 | Notification scale / offsets / sounds | ✅ | M68: VR toast panel size / height / distance, per-category custom sounds; per-app mute (M72) |
 | Do-not-disturb | ✅ | M73: Focus mode on the wrist (also dims the windows you aren't working in) |
@@ -130,5 +130,4 @@ Last reviewed: M77 (2026-11-26).
    more languages; on first start use the language Windows is displayed
    in (not region / location).
 2. Headset-test the experimental input blocking; promote or replace it.
-3. Full colour themes (theme colours as runtime tokens, `themes/` files).
-4. HOTAS / DirectInput sim bindings.
+3. HOTAS / DirectInput sim bindings.

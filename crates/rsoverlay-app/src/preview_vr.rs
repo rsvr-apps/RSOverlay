@@ -524,7 +524,7 @@ pub fn run(
     let mut dev_view = DevView::default();
     crate::preview::seed_dev_view(&mut dev_view, &app_config, &hooks);
     if let Some(t) = &hooks.theme {
-        rsoverlay_ui::theme::set_mode(rsoverlay_ui::theme::Mode::from_key(t));
+        rsoverlay_ui::theme::apply_saved(t);
     }
     dev_view.dock_layout = true;
     dev_view.set_demo_media("Northern Lights", "Ambient Works");
