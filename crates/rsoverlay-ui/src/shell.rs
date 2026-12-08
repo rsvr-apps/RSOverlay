@@ -417,27 +417,27 @@ pub fn paint_grab_hud(ctx: &egui::Context, hud: GrabHud, accent: egui::Color32) 
     p.galley(pill.center() - galley.size() / 2.0, galley, theme::bg_root());
 }
 
-/// The resize handle's own texture: a dark disc with a white double
-/// arrow along +X (the overlay is turned to point along the resize and
-/// tinted white, or the accent while dragged). It floats outside the
-/// window it resizes, so it never covers the window's own buttons.
+/// The resize handle's own texture: a small black dot with a hairline
+/// edge and a thin double arrow along +X, open tips (the overlay is
+/// turned to point along the resize and tinted white, or the accent
+/// while dragged). Drawn light, like the rest of the overlay (owner: the
+/// old filled arrows in a ringed disc were too loud). It floats outside
+/// the window it resizes, so it never covers the window's own buttons.
 pub fn paint_resize_handle(ctx: &egui::Context) {
     let p = ctx.layer_painter(egui::LayerId::background());
     let r = ctx.screen_rect();
     let (c, s) = (r.center(), r.width().min(r.height()) / 2.0);
-    p.circle_filled(c, s * 0.96, egui::Color32::from_black_alpha(215));
-    p.circle_stroke(c, s * 0.93, egui::Stroke::new(s * 0.07, egui::Color32::from_white_alpha(90)));
-    let (len, head, half) = (s * 0.56, s * 0.30, s * 0.26);
-    let stroke = egui::Stroke::new(s * 0.14, egui::Color32::WHITE);
-    p.line_segment([c - egui::vec2(len - head * 0.5, 0.0), c + egui::vec2(len - head * 0.5, 0.0)], stroke);
+    let disc = s * 0.72;
+    p.circle_filled(c, disc, egui::Color32::from_black_alpha(200));
+    p.circle_stroke(c, disc, egui::Stroke::new(s * 0.025, egui::Color32::from_white_alpha(70)));
+    let (len, arm) = (s * 0.40, s * 0.15);
+    let stroke = egui::Stroke::new(s * 0.06, egui::Color32::WHITE);
+    p.line_segment([c - egui::vec2(len, 0.0), c + egui::vec2(len, 0.0)], stroke);
     for d in [-1.0_f32, 1.0] {
         let tip = c + egui::vec2(d * len, 0.0);
-        let back = c + egui::vec2(d * (len - head), 0.0);
-        p.add(egui::Shape::convex_polygon(
-            vec![tip, back + egui::vec2(0.0, half), back - egui::vec2(0.0, half)],
-            egui::Color32::WHITE,
-            egui::Stroke::NONE,
-        ));
+        let back = egui::vec2(-d * arm, 0.0);
+        p.line_segment([tip, tip + back + egui::vec2(0.0, arm)], stroke);
+        p.line_segment([tip, tip + back - egui::vec2(0.0, arm)], stroke);
     }
 }
 
