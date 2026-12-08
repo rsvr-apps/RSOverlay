@@ -35,6 +35,18 @@ mod imp {
     use tokio::runtime::Handle;
     use tracing::{debug, info, warn};
 
+    static PROFILING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    thread_local! {
+        static RENDERS: std::cell::RefCell<std::collections::BTreeMap<String, u32>> = Default::default();
+    }
+
+    /// Profile log: one more egui render of this panel.
+    fn count_render(label: &str) {
+        if PROFILING.load(std::sync::atomic::Ordering::Relaxed) {
+            RENDERS.with(|r| *r.borrow_mut().entry(label.to_owned()).or_default() += 1);
+        }
+    }
+
     /// RSO_PROFILE=1: per-section loop timing, logged every 10 s. Off, `mark`
     /// is one branch.
     struct LoopProfile {
@@ -48,7 +60,9 @@ mod imp {
 
     impl LoopProfile {
         fn new() -> Self {
-            Self { on: std::env::var_os("RSO_PROFILE").is_some_and(|v| v != "0"), last: Instant::now(), sections: Vec::new(), frames: 0, total: 0.0, since_log: Instant::now() }
+            let on = std::env::var_os("RSO_PROFILE").is_some_and(|v| v != "0");
+            PROFILING.store(on, std::sync::atomic::Ordering::Relaxed);
+            Self { on, last: Instant::now(), sections: Vec::new(), frames: 0, total: 0.0, since_log: Instant::now() }
         }
 
         fn begin(&mut self) {
@@ -86,6 +100,8 @@ mod imp {
                 parts.sort_by(|a, b| b.1.total_cmp(&a.1));
                 let text: Vec<String> = parts.iter().map(|s| format!("{} {:.3} (max {:.2})", s.0, s.1 / n, s.2)).collect();
                 info!("profile: {} frames; ms/frame incl. pace sleep {:.3}; {}", self.frames, self.total / n, text.join(", "));
+                let renders: Vec<String> = RENDERS.with(|r| std::mem::take(&mut *r.borrow_mut())).into_iter().map(|(k, c)| format!("{k} {c}")).collect();
+                info!("profile: renders in 10 s: {}", renders.join(", "));
                 self.sections.clear();
                 self.frames = 0;
                 self.total = 0.0;
@@ -265,6 +281,8 @@ mod imp {
         /// Input / laser activity keeps the panel drawing every frame until
         /// this time (hover fades, scroll, key-up after a press settle).
         busy_until: f64,
+        /// Overlay key without the app prefix (profile log).
+        label: String,
     }
 
     /// An idle panel (no laser on it, no input, egui settled) still redraws
@@ -319,6 +337,7 @@ mod imp {
                 applied_mask: None,
                 repaint_after: 0.0,
                 busy_until: f64::NEG_INFINITY,
+                label: key.trim_start_matches("rsoverlay.").to_owned(),
             })
         }
 
@@ -423,6 +442,7 @@ mod imp {
             build: impl FnOnce(&egui::Context),
         ) {
             self.last_render = time;
+            count_render(&self.label);
             let raw = egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, self.points)),
                 // Explicit clock: motion + toast timers read ctx time.

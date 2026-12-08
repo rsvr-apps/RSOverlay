@@ -21,6 +21,10 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 pub const REFRESH: Duration = Duration::from_millis(500);
+/// Re-read rate while no volume card is on screen: listing every output
+/// and app session twice a second cost ~3 % of a core for a wrist that
+/// only shows one app's level. Changes made here still show at once.
+pub const IDLE_REFRESH: Duration = Duration::from_secs(2);
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Level {
@@ -57,6 +61,8 @@ enum Cmd {
 pub struct Mixer {
     snapshot: Arc<Mutex<Snapshot>>,
     tx: mpsc::Sender<Cmd>,
+    /// A volume card read the snapshot since the worker's last refresh.
+    live: Arc<std::sync::atomic::AtomicBool>,
 }
 
 impl Mixer {
@@ -65,23 +71,32 @@ impl Mixer {
         let snapshot = Arc::new(Mutex::new(Snapshot::default()));
         let (tx, rx) = mpsc::channel();
         let shared = snapshot.clone();
+        let live = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let worker_live = live.clone();
         let spawned = std::thread::Builder::new()
             .name("rsoverlay-audio".into())
-            .spawn(move || imp::worker(rx, shared));
+            .spawn(move || imp::worker(rx, shared, worker_live));
         if let Err(e) = spawned {
             tracing::warn!("audio mixer thread failed to start: {e}");
         }
-        Self { snapshot, tx }
+        Self { snapshot, tx, live }
     }
 
     /// A mixer with a made-up state and no worker (screenshots, tests):
     /// commands only change the snapshot.
     pub fn fixed(snapshot: Snapshot) -> Self {
-        Self { snapshot: Arc::new(Mutex::new(snapshot)), tx: mpsc::channel().0 }
+        Self { snapshot: Arc::new(Mutex::new(snapshot)), tx: mpsc::channel().0, live: Default::default() }
     }
 
     pub fn snapshot(&self) -> Snapshot {
         self.snapshot.lock().map(|s| s.clone()).unwrap_or_default()
+    }
+
+    /// [`Self::snapshot`] for a card showing every level: keeps the
+    /// worker re-reading at [`REFRESH`] instead of [`IDLE_REFRESH`].
+    pub fn snapshot_live(&self) -> Snapshot {
+        self.live.store(true, std::sync::atomic::Ordering::Relaxed);
+        self.snapshot()
     }
 
     pub fn set_master_volume(&self, v: f32) {
@@ -195,7 +210,7 @@ mod imp {
         OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
     };
 
-    pub(super) fn worker(rx: mpsc::Receiver<Cmd>, shared: Arc<Mutex<Snapshot>>) {
+    pub(super) fn worker(rx: mpsc::Receiver<Cmd>, shared: Arc<Mutex<Snapshot>>, live: Arc<std::sync::atomic::AtomicBool>) {
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
         }
@@ -219,7 +234,8 @@ mod imp {
             if let Ok(mut s) = shared.lock() {
                 *s = snap;
             }
-            match rx.recv_timeout(REFRESH) {
+            let wait = if live.swap(false, std::sync::atomic::Ordering::Relaxed) { REFRESH } else { super::IDLE_REFRESH };
+            match rx.recv_timeout(wait) {
                 Ok(cmd) => {
                     // Drain the burst a slider drag produces; only the
                     // newest value per target matters, but applying all
@@ -362,7 +378,7 @@ mod imp {
         streams: HashMap<u32, Vec<u32>>,
     }
 
-    pub(super) fn worker(rx: mpsc::Receiver<Cmd>, shared: Arc<Mutex<Snapshot>>) {
+    pub(super) fn worker(rx: mpsc::Receiver<Cmd>, shared: Arc<Mutex<Snapshot>>, _live: Arc<std::sync::atomic::AtomicBool>) {
         if !pulse::available() {
             tracing::warn!("audio: pactl not found; the volume mixer is unavailable");
             // Park until the Mixer is dropped.
@@ -544,6 +560,7 @@ mod tests {
                 apps: vec![AppSession { pid: 4, name: "a".into(), level: Level::default() }],
             })),
             tx: mpsc::channel().0,
+            live: Default::default(),
         };
         m.set_master_volume(1.7);
         m.set_app_mute(4, true);

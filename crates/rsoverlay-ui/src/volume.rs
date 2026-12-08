@@ -50,7 +50,7 @@ impl VolumeCard {
     pub fn show(&mut self, ui: &mut egui::Ui, accent: egui::Color32) {
         let Self { mixer, devices, refreshed_at, message, demo_open } = self;
         let mixer = mixer.get_or_insert_with(Mixer::spawn);
-        let snap = mixer.snapshot();
+        let snap = mixer.snapshot_live();
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
