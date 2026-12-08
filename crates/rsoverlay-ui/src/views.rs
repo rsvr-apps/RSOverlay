@@ -3830,6 +3830,10 @@ mod search_integration_tests {
         // Every Settings card, whatever tab is showing: search switches
         // to the card's tab, draws it and scrolls to it.
         for (i, cap) in SettingsTab::ALL.iter().flat_map(|t| t.cards().iter().copied()).enumerate() {
+            // No administrator mode off Windows: that card draws nothing.
+            if cap == "Administrator" && !crate::platform::ELEVATION {
+                continue;
+            }
             dev.settings_tab = SettingsTab::ALL[(i + 3) % SettingsTab::ALL.len()];
             dev.apply_search(&ctx, Target::Card(Page::Settings, cap));
             for _ in 0..3 {
