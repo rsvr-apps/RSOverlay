@@ -146,7 +146,7 @@ mod tests {
             );
         }
         for good in [
-            "appearance.accent_hex", "appearance.discord_presence", "appearance.language",
+            "appearance.accent_hex", "appearance.discord_presence", "appearance.ui_language",
             "vr.wrist_buttons", "vr.wrist_compact", "vr.pointer_size", "vr.ui_scale",
             "vr_state.kb_full", "kb_favourites.list", "notifications.app_sounds",
             "notifications.muted_apps", "mic.mode", "gamepad.enabled", "macros", "osc.battery_prefix",

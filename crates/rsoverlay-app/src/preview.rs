@@ -118,7 +118,8 @@ pub fn seed_dev_view(
     dev.show_keyboard = cfg.appearance.show_keyboard;
     dev.show_history = cfg.appearance.show_history;
     dev.forward_input = cfg.appearance.forward_input;
-    dev.language = parse_lang(&cfg.appearance.language);
+    dev.language = rsoverlay_ui::i18n::Lang::from_bcp47(&cfg.appearance.ui_language);
+    rsoverlay_ui::i18n::apply(&cfg.appearance.ui_language);
     dev.keyboard.layout = parse_layout(&cfg.appearance.keyboard_layout);
     dev.now_playing.enabled = cfg.appearance.chat_now_playing;
     dev.show_battery = cfg.appearance.show_battery;
@@ -261,7 +262,13 @@ pub fn seed_dev_view(
     if let Some(q) = &test.search {
         dev.search.query = q.clone();
     }
-    if let Some(p) = test.page.as_deref().and_then(rsoverlay_ui::shell::Page::from_slug) {
+    // `--page settings/input` opens a Settings tab.
+    if let Some((_, tab)) = test.page.as_deref().and_then(|p| p.split_once('/')) {
+        if let Some(t) = rsoverlay_ui::views::SettingsTab::ALL.into_iter().find(|t| t.label().eq_ignore_ascii_case(tab)) {
+            dev.settings_tab = t;
+        }
+    }
+    if let Some(p) = test.page.as_deref().map(|p| p.split('/').next().unwrap_or(p)).and_then(rsoverlay_ui::shell::Page::from_slug) {
         dev.page = p;
     }
     dev.wrist_editing = test.wrist_edit;
@@ -396,7 +403,7 @@ pub fn config_from_dev_view(
     out.appearance.show_keyboard = dev.show_keyboard;
     out.appearance.show_history = dev.show_history;
     out.appearance.forward_input = dev.forward_input;
-    out.appearance.language = dev.language.bcp47().to_string();
+    out.appearance.ui_language = dev.language.map_or(rsoverlay_ui::i18n::AUTO, |l| l.bcp47()).to_string();
     out.appearance.keyboard_layout = dev.keyboard.layout.slug().to_string();
     out.appearance.chat_now_playing = dev.now_playing.enabled;
     out.appearance.show_battery = dev.show_battery;
@@ -616,10 +623,6 @@ pub fn reset_bindings(dev: &mut rsoverlay_ui::views::DevView, base: &rsoverlay_c
     let cleared = forget_steamvr();
     dev.bindings_reset_done = true;
     cleared
-}
-
-fn parse_lang(tag: &str) -> rsoverlay_ui::i18n::Lang {
-    rsoverlay_ui::i18n::Lang::from_bcp47(tag).unwrap_or_default()
 }
 
 fn parse_layout(slug: &str) -> rsoverlay_ui::keyboard_layout::LayoutId {

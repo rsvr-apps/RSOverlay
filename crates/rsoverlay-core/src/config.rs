@@ -651,9 +651,11 @@ pub struct Appearance {
     pub show_keyboard: bool,
     pub show_history: bool,
     pub forward_input: bool,
-    /// BCP-47 UI language tag — en-US, de-DE, ja-JP, zh-CN, etc.
-    /// Defaults to en-US; parse errors fall back to that too.
-    pub language: String,
+    /// UI language: "auto" (the system display language, English when
+    /// it isn't translated) or a BCP-47 tag — en-US, de-DE, ja-JP …
+    /// Named `ui_language` because older builds wrote an unused
+    /// `language = "en-US"` that must not pin new installs to English.
+    pub ui_language: String,
     /// Virtual keyboard physical layout — qwerty / qwertz / azerty /
     /// jcuken-ru / abnt2. Parse errors fall back to qwerty.
     pub keyboard_layout: String,
@@ -700,7 +702,7 @@ impl Default for Appearance {
             show_keyboard: false,
             show_history: false,
             forward_input: false,
-            language: "en-US".into(),
+            ui_language: "auto".into(),
             keyboard_layout: "qwerty".into(),
             chat_now_playing: false,
             show_battery: true,

@@ -86,7 +86,8 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
             std::thread::sleep(FRAME_GAP);
         }
         let Some(name) = name else { break };
-        let path = dir.join(format!("{index:02}-{name}.png"));
+        let slug = name.to_ascii_lowercase().replace(' ', "-");
+        let path = dir.join(format!("{index:02}-{slug}.png"));
         crate::preview::save_surface_as_png(&gpu, &target.texture, SIZE.0, SIZE.1, &path)?;
         info!("wrote {}", path.display());
     }

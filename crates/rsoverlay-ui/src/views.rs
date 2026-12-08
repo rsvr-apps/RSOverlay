@@ -12,6 +12,54 @@ use rsoverlay_notify::Notification;
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
+/// Settings is split into groups, one tab each, so a card can be found
+/// by looking instead of searching. Every card caption is in exactly one.
+#[derive(Copy, Clone, Debug, PartialEq, Eq, Default)]
+pub enum SettingsTab {
+    #[default]
+    General,
+    Vr,
+    Wrist,
+    Input,
+    Notifications,
+    Accessibility,
+    System,
+}
+
+impl SettingsTab {
+    pub const ALL: [SettingsTab; 7] = [Self::General, Self::Vr, Self::Wrist, Self::Input, Self::Notifications, Self::Accessibility, Self::System];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::General => "General",
+            Self::Vr => "VR",
+            Self::Wrist => "Wrist",
+            Self::Input => "Input",
+            Self::Notifications => "Notifications",
+            Self::Accessibility => "Accessibility",
+            Self::System => "System",
+        }
+    }
+
+    /// Card captions in this tab, in reading order.
+    pub fn cards(self) -> &'static [&'static str] {
+        match self {
+            Self::General => &["Appearance", "Updates", "Discord", "Help", "Steam Frame and PC", "Import from XSOverlay"],
+            Self::Vr => &["VR", "VR panels", "Night light", "Placement"],
+            Self::Wrist => &["Wrist look", "Wrist toolbar"],
+            Self::Input => &["Pointer", "Window input", "Keyboard", "Gamepad", "Microphone"],
+            Self::Notifications => &["Notifications"],
+            Self::Accessibility => &["Accessibility"],
+            Self::System => &["RSOverlay performance", "Performance log", "Administrator", "Reset"],
+        }
+    }
+
+    /// The tab holding the card with this caption.
+    pub fn of_card(caption: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|t| t.cards().contains(&caption))
+    }
+}
+
 /// Handle to a wgpu-backed egui texture plus its intrinsic size.
 #[derive(Copy, Clone, Debug)]
 pub struct MirrorHandle {
@@ -436,11 +484,16 @@ pub struct DevView {
     system: crate::system::SystemCard,
     /// Current dashboard page (nav rail selection).
     pub page: crate::shell::Page,
+    /// Which group of Settings cards is showing.
+    pub settings_tab: SettingsTab,
+    /// The search highlight already acted on (so clicking another tab
+    /// while it still glows isn't overridden).
+    settings_highlight: Option<String>,
     /// Notifications received since the Notifications page was last
     /// open — drives the rail badge and the header bell highlight.
     unread: usize,
     /// Active UI language + keyboard layout. Both persist to config.
-    pub language: crate::i18n::Lang,
+    pub language: Option<crate::i18n::Lang>,
     /// Set to true when the user clicks "Reset defaults" in the
     /// Appearance card. The main loop consumes it on the next tick.
     pub reset_requested: bool,
@@ -636,8 +689,10 @@ impl Default for DevView {
             show_system: true,
             system: crate::system::SystemCard::default(),
             page: crate::shell::Page::default(),
+            settings_tab: SettingsTab::default(),
+            settings_highlight: None,
             unread: 0,
-            language: crate::i18n::Lang::default(),
+            language: None,
             reset_requested: false,
             reset_bindings_requested: false,
             bindings_reset_done: false,
@@ -1250,122 +1305,140 @@ impl DevView {
         egui::CentralPanel::default()
             .frame(egui::Frame::none().fill(theme::bg_root()).inner_margin(egui::Margin::same(16.0)))
             .show(ctx, |ui| {
-                name = match index {
-                    0 => {
-                        let _ = appearance_card(
-                            ui,
-                            &mut self.accent,
-                            &mut self.show_mirror,
-                            &mut self.show_media,
-                            &mut self.show_chat,
-                            &mut self.show_keyboard,
-                            &mut self.show_history,
-                            &mut self.show_battery,
-                            &mut self.show_macros,
-                            &mut self.show_volume,
-                            &mut self.show_system,
-                            &mut self.language,
-                            &mut self.keyboard.layout,
-                            &mut self.theme_errors,
-                        );
-                        Some("appearance")
-                    }
-                    1 => {
-                        vr_card(ui, &mut self.vr_left_handed, &mut self.vr_clip_angle, &mut self.vr_wrist_opacity, &mut self.vr_wrist_scale, &mut self.vr_hide_wrist, &mut self.vr_startup_card, &mut self.bindings_requested, accent);
-                        Some("vr")
-                    }
-                    2 => {
-                        vr_panels_card(ui, &mut self.vr_hide_with_steamvr, &mut self.vr_grab_tilt, &mut self.vr_stick_axis_lock, &mut self.vr_render_scale, &mut self.vr_background_fps, &mut self.vr_size_keep, &mut self.pointer, accent);
-                        Some("vr-panels")
-                    }
-                    3 => {
-                        pointer_card(ui, &mut self.scroll_speed, &mut self.pointer, accent);
-                        Some("pointer")
-                    }
-                    4 => {
-                        window_input_card(ui, &mut self.pointer, accent);
-                        Some("window-input")
-                    }
-                    5 => {
-                        keyboard_card(ui, &mut self.kb_prefs, &mut self.kb_favs, accent);
-                        Some("keyboard")
-                    }
-                    6 => {
-                        let st = self.mic_status();
-                        microphone_card(ui, &mut self.mic_cfg, st.as_ref(), &mut self.bindings_requested, accent);
-                        Some("microphone")
-                    }
-                    7 => {
-                        accessibility_card(ui, &mut self.cursor_smoothing, &mut self.vr_ui_scale, &mut self.vr_show_lasers, &mut self.vr_laser_angle, &mut self.vr_pointer_size, &mut self.reduce_motion, accent);
-                        Some("accessibility")
-                    }
-                    8 => {
-                        wrist_look_card(ui, &mut self.clock_format, &mut self.date_format, &mut self.wrist_bg, &mut self.media_theme, accent);
-                        Some("wrist-look")
-                    }
-                    9 => {
-                        wrist_toolbar_card(ui, &mut self.wrist_buttons, &mut self.wrist_compact, self.session.is_some().then_some(&mut self.session_reset), accent);
-                        Some("wrist-toolbar")
-                    }
-                    10 => {
-                        let apps = self.notification_apps();
-                        notifications_card(ui, &mut self.notif, &mut self.pending_sounds, &apps, &self.avatar_alerts, accent);
-                        Some("notifications")
-                    }
-                    11 => {
-                        self.night_light.card(ui, minute_of_day(), accent);
-                        Some("night-light")
-                    }
-                    12 => {
-                        gamepad_card(ui, &mut self.gamepad, self.gamepad_held, &mut self.gamepad_capture, accent);
-                        Some("gamepad")
-                    }
-                    13 => {
-                        self.updates.card(ui, accent);
-                        Some("updates")
-                    }
-                    14 => {
-                        self.xso.card(ui, accent);
-                        Some("import")
-                    }
-                    15 => {
-                        help_card(ui, &mut self.tutorial, accent);
-                        ui.add_space(theme::GUTTER);
-                        sync_card(ui, &mut self.sync_enabled, &self.sync_line, accent);
-                        Some("help")
-                    }
-                    16 => {
-                        discord_card(ui, &mut self.discord_presence, &mut self.discord, accent);
-                        Some("discord")
-                    }
-                    17 => {
-                        let snap = self.system.snapshot();
-                        performance_card(ui, snap.as_ref(), self.frame_ms, &self.frame_ms_hist, self.last_fps, self.notifications_received, accent);
-                        Some("stats")
-                    }
-                    18 => {
-                        placement_card(ui, &mut self.placement, accent);
-                        Some("placement")
-                    }
-                    19 => {
-                        let _ = admin_card(ui, &mut self.run_as_admin, self.elevated, accent);
-                        Some("administrator")
-                    }
-                    20 => {
-                        let out = reset_card(ui, &mut self.reset_armed_at, &mut self.reset_bindings_armed_at, self.bindings_reset_done);
-                        self.reset_requested |= out.settings;
-                        self.reset_bindings_requested |= out.bindings;
-                        self.updates.restart_requested |= out.restart;
-                        Some("reset")
-                    }
-                    21 => {
-                        self.perf_log.card(ui, accent);
-                        Some("performance-log")
-                    }
-                    _ => None,
-                };
+                let caption = SettingsTab::ALL.iter().flat_map(|t| t.cards().iter().copied()).nth(index);
+                if let Some(c) = caption {
+                    self.settings_card(ui, c, accent);
+                    name = Some(c);
+                }
             });
         name
+    }
+
+    /// Draw one Settings card by caption. False for an unknown caption.
+    fn settings_card(&mut self, ui: &mut egui::Ui, caption: &str, accent: egui::Color32) -> bool {
+        match caption {
+            "Appearance" => {
+                if appearance_card(
+                    ui,
+                    &mut self.accent,
+                    &mut self.show_mirror,
+                    &mut self.show_media,
+                    &mut self.show_chat,
+                    &mut self.show_keyboard,
+                    &mut self.show_history,
+                    &mut self.show_battery,
+                    &mut self.show_macros,
+                    &mut self.show_volume,
+                    &mut self.show_system,
+                    &mut self.language,
+                    &mut self.keyboard.layout,
+                    &mut self.theme_errors,
+                ) {
+                    self.reset_requested = true;
+                }
+            }
+            "VR" => vr_card(ui, &mut self.vr_left_handed, &mut self.vr_clip_angle, &mut self.vr_wrist_opacity, &mut self.vr_wrist_scale, &mut self.vr_hide_wrist, &mut self.vr_startup_card, &mut self.bindings_requested, accent),
+            "VR panels" => vr_panels_card(ui, &mut self.vr_hide_with_steamvr, &mut self.vr_grab_tilt, &mut self.vr_stick_axis_lock, &mut self.vr_render_scale, &mut self.vr_background_fps, &mut self.vr_size_keep, &mut self.pointer, accent),
+            "Pointer" => pointer_card(ui, &mut self.scroll_speed, &mut self.pointer, accent),
+            "Window input" => window_input_card(ui, &mut self.pointer, accent),
+            "Keyboard" => keyboard_card(ui, &mut self.kb_prefs, &mut self.kb_favs, accent),
+            "Microphone" => {
+                let st = self.mic_status();
+                microphone_card(ui, &mut self.mic_cfg, st.as_ref(), &mut self.bindings_requested, accent);
+            }
+            "Accessibility" => accessibility_card(ui, &mut self.cursor_smoothing, &mut self.vr_ui_scale, &mut self.vr_show_lasers, &mut self.vr_laser_angle, &mut self.vr_pointer_size, &mut self.reduce_motion, accent),
+            "Wrist look" => wrist_look_card(ui, &mut self.clock_format, &mut self.date_format, &mut self.wrist_bg, &mut self.media_theme, accent),
+            "Wrist toolbar" => wrist_toolbar_card(ui, &mut self.wrist_buttons, &mut self.wrist_compact, self.session.is_some().then_some(&mut self.session_reset), accent),
+            "Notifications" => {
+                let apps = self.notification_apps();
+                notifications_card(ui, &mut self.notif, &mut self.pending_sounds, &apps, &self.avatar_alerts, accent);
+            }
+            "Night light" => self.night_light.card(ui, minute_of_day(), accent),
+            "Gamepad" => gamepad_card(ui, &mut self.gamepad, self.gamepad_held, &mut self.gamepad_capture, accent),
+            "Updates" => self.updates.card(ui, accent),
+            "Import from XSOverlay" => self.xso.card(ui, accent),
+            "Help" => help_card(ui, &mut self.tutorial, accent),
+            "Steam Frame and PC" => sync_card(ui, &mut self.sync_enabled, &self.sync_line, accent),
+            "Discord" => discord_card(ui, &mut self.discord_presence, &mut self.discord, accent),
+            "Performance log" => self.perf_log.card(ui, accent),
+            "RSOverlay performance" => {
+                let snap = self.system.snapshot();
+                performance_card(ui, snap.as_ref(), self.frame_ms, &self.frame_ms_hist, self.last_fps, self.notifications_received, accent);
+            }
+            "Placement" => placement_card(ui, &mut self.placement, accent),
+            "Administrator" => {
+                if admin_card(ui, &mut self.run_as_admin, self.elevated, accent) {
+                    self.restart_elevated_requested = true;
+                }
+            }
+            "Reset" => {
+                let out = reset_card(ui, &mut self.reset_armed_at, &mut self.reset_bindings_armed_at, self.bindings_reset_done);
+                self.reset_requested |= out.settings;
+                self.reset_bindings_requested |= out.bindings;
+                self.updates.restart_requested |= out.restart;
+            }
+            _ => return false,
+        }
+        true
+    }
+
+    /// The row of Settings group tabs, above the scrolling cards.
+    fn settings_tabs_ui(&mut self, ui: &mut egui::Ui, accent: egui::Color32) {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = egui::vec2(6.0, 6.0);
+            for t in SettingsTab::ALL {
+                if crate::window_panel::pill(ui, t.label(), self.settings_tab == t, accent).clicked() {
+                    self.settings_tab = t;
+                }
+            }
+        });
+        ui.add_space(10.0);
+    }
+
+    /// The current Settings tab's cards: two columns when there's room,
+    /// each card going under whichever column is shorter so far.
+    fn settings_page(&mut self, ui: &mut egui::Ui, accent: egui::Color32) {
+        // Search picked a card in another tab: show that tab.
+        if let Some(c) = crate::widgets::highlighted_card(ui.ctx()) {
+            if let Some(t) = SettingsTab::of_card(&c) {
+                if self.settings_highlight.as_deref() != Some(c.as_str()) {
+                    self.settings_tab = t;
+                }
+            }
+            self.settings_highlight = Some(c);
+        } else {
+            self.settings_highlight = None;
+        }
+        // Plain top-down layouts: ui.columns() letter-justifies wrapped text.
+        const TWO_COLUMNS_MIN: f32 = 960.0;
+        let plain = egui::Layout::top_down(egui::Align::Min);
+        let gap = theme::GUTTER;
+        let width = ui.available_width();
+        let cards = self.settings_tab.cards();
+        let two = width >= TWO_COLUMNS_MIN && cards.len() > 1;
+        let col_w = if two { (width - gap) / 2.0 } else { width };
+        let top = ui.cursor().min;
+        let bottom = ui.max_rect().bottom().max(top.y + 1.0);
+        let column = |min: egui::Pos2| egui::Rect::from_min_max(min, egui::pos2(min.x + col_w, bottom.max(min.y + 1.0)));
+        let mut cols = vec![ui.child_ui(column(top), plain)];
+        if two {
+            cols.push(ui.child_ui(column(egui::pos2(top.x + col_w + gap, top.y)), plain));
+        }
+        let mut used = [false; 2];
+        for c in cards {
+            let i = usize::from(two && used[0] && (!used[1] || cols[1].min_rect().bottom() < cols[0].min_rect().bottom()));
+            if used[i] {
+                cols[i].add_space(gap);
+            }
+            self.settings_card(&mut cols[i], c, accent);
+            used[i] = true;
+        }
+        let mut area = cols[0].min_rect();
+        if two {
+            area = area.union(cols[1].min_rect());
+        }
+        // Hand the used area back so the scroll area knows the height.
+        ui.allocate_rect(area, egui::Sense::hover());
     }
 
     /// Drop on-screen toasts (history keeps them).
@@ -1600,8 +1673,12 @@ impl DevView {
         egui::CentralPanel::default()
             .frame(root.inner_margin(egui::Margin { left: 20.0, right: 20.0, top: 8.0, bottom: 16.0 }))
             .show(ctx, |ui| {
+                if self.page == crate::shell::Page::Settings {
+                    crate::shell::page_title(ui, self.page.label(), accent);
+                    self.settings_tabs_ui(ui, accent);
+                }
                 egui::ScrollArea::vertical()
-                    .id_source(("page", self.page.slug()))
+                    .id_source(("page", self.page.slug(), self.settings_tab as u8))
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         // Page enter: content rises 12 px…
@@ -1667,7 +1744,10 @@ impl DevView {
         accent: egui::Color32,
     ) {
         use crate::shell::{page_title, Page};
-        page_title(ui, self.page.label(), accent);
+        // Settings draws its title above the pinned tab row instead.
+        if self.page != Page::Settings {
+            page_title(ui, self.page.label(), accent);
+        }
         match self.page {
             Page::Home => {
                 // Two tile columns; each tile honours its Appearance toggle.
@@ -1758,108 +1838,7 @@ impl DevView {
                     self.clear_all_notifications();
                 }
             }
-            Page::Settings => {
-                {
-                    // Two columns when there's room; one when the window is
-                    // narrow (label + slider + value rows overflowed narrow
-                    // columns into their neighbour). Plain top-down layouts:
-                    // ui.columns() letter-justifies wrapped text.
-                    const TWO_COLUMNS_MIN: f32 = 960.0;
-                    let plain = egui::Layout::top_down(egui::Align::Min);
-                    let gap = theme::GUTTER;
-                    let width = ui.available_width();
-                    let narrow = width < TWO_COLUMNS_MIN;
-                    let col_w = if narrow { width } else { (width - gap) / 2.0 };
-                    let top = ui.cursor().min;
-                    let bottom = ui.max_rect().bottom().max(top.y + 1.0);
-                    let column = |min: egui::Pos2| egui::Rect::from_min_max(min, egui::pos2(min.x + col_w, bottom.max(min.y + 1.0)));
-                    let mut l = ui.child_ui(column(top), plain);
-                    let l = &mut l;
-                    if appearance_card(
-                        l,
-                        &mut self.accent,
-                        &mut self.show_mirror,
-                        &mut self.show_media,
-                        &mut self.show_chat,
-                        &mut self.show_keyboard,
-                        &mut self.show_history,
-                        &mut self.show_battery,
-                        &mut self.show_macros,
-                        &mut self.show_volume,
-                        &mut self.show_system,
-                        &mut self.language,
-                        &mut self.keyboard.layout,
-                        &mut self.theme_errors,
-                    ) {
-                        self.reset_requested = true;
-                    }
-                    l.add_space(theme::GUTTER);
-                    vr_card(l, &mut self.vr_left_handed, &mut self.vr_clip_angle, &mut self.vr_wrist_opacity, &mut self.vr_wrist_scale, &mut self.vr_hide_wrist, &mut self.vr_startup_card, &mut self.bindings_requested, accent);
-                    l.add_space(theme::GUTTER);
-                    vr_panels_card(l, &mut self.vr_hide_with_steamvr, &mut self.vr_grab_tilt, &mut self.vr_stick_axis_lock, &mut self.vr_render_scale, &mut self.vr_background_fps, &mut self.vr_size_keep, &mut self.pointer, accent);
-                    l.add_space(theme::GUTTER);
-                    pointer_card(l, &mut self.scroll_speed, &mut self.pointer, accent);
-                    l.add_space(theme::GUTTER);
-                    window_input_card(l, &mut self.pointer, accent);
-                    l.add_space(theme::GUTTER);
-                    keyboard_card(l, &mut self.kb_prefs, &mut self.kb_favs, accent);
-                    l.add_space(theme::GUTTER);
-                    let st = self.mic_status();
-                    microphone_card(l, &mut self.mic_cfg, st.as_ref(), &mut self.bindings_requested, accent);
-                    l.add_space(theme::GUTTER);
-                    accessibility_card(l, &mut self.cursor_smoothing, &mut self.vr_ui_scale, &mut self.vr_show_lasers, &mut self.vr_laser_angle, &mut self.vr_pointer_size, &mut self.reduce_motion, accent);
-                    // Right column: beside the left one, or below it when narrow.
-                    let r_min = if narrow { egui::pos2(top.x, l.min_rect().bottom() + gap) } else { egui::pos2(top.x + col_w + gap, top.y) };
-                    let mut r = ui.child_ui(column(r_min), plain);
-                    let r = &mut r;
-                    wrist_look_card(r, &mut self.clock_format, &mut self.date_format, &mut self.wrist_bg, &mut self.media_theme, accent);
-                    r.add_space(theme::GUTTER);
-                    wrist_toolbar_card(r, &mut self.wrist_buttons, &mut self.wrist_compact, self.session.is_some().then_some(&mut self.session_reset), accent);
-                    r.add_space(theme::GUTTER);
-                    let apps = self.notification_apps();
-                    notifications_card(r, &mut self.notif, &mut self.pending_sounds, &apps, &self.avatar_alerts, accent);
-                    r.add_space(theme::GUTTER);
-                    self.night_light.card(r, minute_of_day(), accent);
-                    r.add_space(theme::GUTTER);
-                    gamepad_card(r, &mut self.gamepad, self.gamepad_held, &mut self.gamepad_capture, accent);
-                    r.add_space(theme::GUTTER);
-                    self.updates.card(r, accent);
-                    r.add_space(theme::GUTTER);
-                    self.xso.card(r, accent);
-                    r.add_space(theme::GUTTER);
-                    help_card(r, &mut self.tutorial, accent);
-                    r.add_space(theme::GUTTER);
-                    sync_card(r, &mut self.sync_enabled, &self.sync_line, accent);
-                    r.add_space(theme::GUTTER);
-                    discord_card(r, &mut self.discord_presence, &mut self.discord, accent);
-                    r.add_space(theme::GUTTER);
-                    self.perf_log.card(r, accent);
-                    r.add_space(theme::GUTTER);
-                    let snap = self.system.snapshot();
-                    performance_card(r, snap.as_ref(), self.frame_ms, &self.frame_ms_hist, self.last_fps, self.notifications_received, accent);
-                    r.add_space(theme::GUTTER);
-                    // Rarely needed: tucked away, opened by search when a
-                    // result lands in here.
-                    let wanted = crate::widgets::highlighted_card(r.ctx()).is_some_and(|c| ["Placement", "Administrator", "Reset"].contains(&c.as_str()));
-                    egui::CollapsingHeader::new(theme::body_muted("Advanced"))
-                        .id_source("settings-advanced")
-                        .open(wanted.then_some(true))
-                        .show(r, |r| {
-                            placement_card(r, &mut self.placement, accent);
-                            r.add_space(theme::GUTTER);
-                            if admin_card(r, &mut self.run_as_admin, self.elevated, accent) {
-                                self.restart_elevated_requested = true;
-                            }
-                            r.add_space(theme::GUTTER);
-                            let out = reset_card(r, &mut self.reset_armed_at, &mut self.reset_bindings_armed_at, self.bindings_reset_done);
-                            self.reset_requested |= out.settings;
-                            self.reset_bindings_requested |= out.bindings;
-                            self.updates.restart_requested |= out.restart;
-                        });
-                    // Hand the used area back so the scroll area knows the height.
-                    ui.allocate_rect(l.min_rect().union(r.min_rect()), egui::Sense::hover());
-                }
-            }
+            Page::Settings => self.settings_page(ui, accent),
         }
     }
 }
@@ -3378,7 +3357,7 @@ fn appearance_card(
     show_macros: &mut bool,
     show_volume: &mut bool,
     show_system: &mut bool,
-    language: &mut crate::i18n::Lang,
+    language: &mut Option<crate::i18n::Lang>,
     keyboard_layout: &mut crate::keyboard_layout::LayoutId,
     theme_errors: &mut Vec<String>,
 ) -> bool {
@@ -3487,14 +3466,18 @@ fn appearance_card(
         // Language picker — shows the native-script name so a Russian
         // user sees Русский. Hidden until the UI text is actually
         // translated (see `i18n::UI_TRANSLATED`).
-        if crate::i18n::UI_TRANSLATED {
-            egui::ComboBox::from_label("Language")
-                .selected_text(language.native_name())
-                .show_ui(ui, |ui| {
-                    for l in crate::i18n::Lang::all() {
-                        ui.selectable_value(language, *l, l.native_name());
-                    }
-                });
+        let auto_name = format!("Automatic ({})", crate::i18n::system_lang().native_name());
+        let before = *language;
+        egui::ComboBox::from_label("Language")
+            .selected_text(language.map_or(auto_name.clone(), |l| l.native_name().to_owned()))
+            .show_ui(ui, |ui| {
+                ui.selectable_value(language, None, auto_name.as_str());
+                for l in crate::i18n::Lang::all() {
+                    ui.selectable_value(language, Some(*l), l.native_name());
+                }
+            });
+        if *language != before {
+            crate::i18n::set(language.unwrap_or_else(crate::i18n::system_lang));
         }
         egui::ComboBox::from_label("Layout")
             .selected_text(keyboard_layout.label())
@@ -3820,7 +3803,7 @@ mod search_integration_tests {
     }
 
     #[test]
-    fn search_opens_the_advanced_section_to_reach_its_cards() {
+    fn search_switches_to_the_cards_tab() {
         let ctx = egui::Context::default();
         crate::theme::install(&ctx);
         let mut dev = DevView { show_volume: false, show_system: false, ..Default::default() };
@@ -3835,13 +3818,29 @@ mod search_integration_tests {
             let _ = ctx.run(input, |c| dev.ui_with(c, None));
         };
         frame(&mut dev);
-        // Placement lives in the collapsed Advanced section (on every platform).
-        dev.apply_search(&ctx, Target::Card(Page::Settings, "Placement"));
-        for _ in 0..3 {
+        // Every Settings card, whatever tab is showing: search switches
+        // to the card's tab, draws it and scrolls to it.
+        for (i, cap) in SettingsTab::ALL.iter().flat_map(|t| t.cards().iter().copied()).enumerate() {
+            dev.settings_tab = SettingsTab::ALL[(i + 3) % SettingsTab::ALL.len()];
+            dev.apply_search(&ctx, Target::Card(Page::Settings, cap));
+            for _ in 0..3 {
+                frame(&mut dev);
+            }
+            assert_eq!(Some(dev.settings_tab), SettingsTab::of_card(cap), "{cap}");
+            let h = ctx.data(|d| d.get_temp::<(String, f64, bool)>(egui::Id::new("rso-highlight")));
+            assert_eq!(h.map(|(c, _, scrolled)| (c, scrolled)), Some((cap.to_string(), true)), "{cap} was drawn and scrolled to");
+            ctx.data_mut(|d| d.remove::<(String, f64, bool)>(egui::Id::new("rso-highlight")));
             frame(&mut dev);
         }
-        let h = ctx.data(|d| d.get_temp::<(String, f64, bool)>(egui::Id::new("rso-highlight")));
-        assert_eq!(h.map(|(c, _, scrolled)| (c, scrolled)), Some(("Placement".to_string(), true)), "card was drawn and scrolled to");
+    }
+
+    #[test]
+    fn every_settings_search_target_has_a_tab() {
+        for e in crate::search::index(&[], false) {
+            if let crate::search::Target::Card(Page::Settings, cap) = e.target {
+                assert!(SettingsTab::of_card(cap).is_some(), "{cap}");
+            }
+        }
     }
 }
 
