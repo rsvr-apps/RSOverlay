@@ -236,6 +236,9 @@ pub fn send(_cmd: MediaCommand) -> bool {
     false
 }
 
+/// Media theme accent for a cover without colour (greyscale art).
+pub const NEUTRAL_ACCENT: egui::Color32 = egui::Color32::from_rgb(0xE6, 0xE6, 0xE6);
+
 /// Most vivid colour of an image (BGRA or RGBA bytes), as an accent on
 /// true black. Pure. Hues are binned and scored by how much of the image
 /// is strongly coloured (saturation² × value, so a big vivid patch beats

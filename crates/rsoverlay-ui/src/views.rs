@@ -1136,8 +1136,11 @@ impl DevView {
     /// Accent in effect: the album-art colour while Media theme is on
     /// and something with art is playing, else the user's accent.
     pub fn effective_accent(&self) -> egui::Color32 {
-        match (self.media_theme, self.art.as_ref().and_then(|a| a.accent)) {
-            (true, Some(c)) if self.media.as_ref().is_some_and(|m| !m.title.is_empty()) => c,
+        match (self.media_theme, self.art.as_ref()) {
+            // A black-and-white cover has no colour to take: a soft white
+            // matches it, not the user's own accent (owner: "my media
+            // theme is pink" on a greyscale cover).
+            (true, Some(a)) if self.media.as_ref().is_some_and(|m| !m.title.is_empty()) => a.accent.unwrap_or(crate::media::NEUTRAL_ACCENT),
             _ => self.accent,
         }
     }
