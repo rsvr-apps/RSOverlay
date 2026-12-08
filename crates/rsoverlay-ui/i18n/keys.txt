@@ -1,6 +1,8 @@
  fps
  ms
  · keyboard
+"Get RSOverlay" button
+"In VR · 3 windows open" — a count only, never window titles
 + add
 1 alert
 12 h
@@ -32,6 +34,7 @@ Appearance
 Apps that send notifications show up here.
 Apps you hid from this list: show them again to open or unhide one
 Asks GitHub at startup and every few hours (one anonymous request).
+Attach rsoverlay.log when you report a problem
 Audio
 Auto-hide window toolbars
 Automatic
@@ -547,6 +550,7 @@ The content keeps its height: a wider window makes a wider panel
 The content keeps its width: a taller window makes a taller panel
 The import didn't finish: {0}
 The laser follows your hand exactly
+The log files help us find bugs: attach rsoverlay.log to your report
 The mic button on the VR keyboard.
 The mic button on the VR keyboard: speak, press it again, and the text is typed (or added to your VRChat message). Speech is recognised on this PC (Whisper); nothing is sent anywhere.
 The microphone apps listen to. Sets the Windows default (Default, Multimedia and Communications) so every app follows.
@@ -667,6 +671,7 @@ Your desktop asks what to share (a screen or a window). RSOverlay remembers scre
 Your layouts
 Your main monitor as one large curved screen in front of you, pinned
 Your mic is muted. Unmute it on the wrist, or let voice typing do it in Settings > Microphone.
+Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.
 Your wrist
 base = "{0}": use "amoled", "dark" or "light"
 capture unavailable

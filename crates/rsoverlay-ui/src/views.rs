@@ -1920,10 +1920,10 @@ fn discord_card(ui: &mut egui::Ui, on: &mut bool, share: &mut rsoverlay_core::co
         });
         ui.add_enabled_ui(status != Status::Unavailable && *on, |ui| {
             ui.indent("discord-share", |ui| {
-                ui.checkbox(&mut share.show_windows, tr("Number of open windows")).on_hover_text("\"In VR · 3 windows open\" — a count only, never window titles");
+                ui.checkbox(&mut share.show_windows, tr("Number of open windows")).on_hover_text(tr("\"In VR · 3 windows open\" — a count only, never window titles"));
                 ui.checkbox(&mut share.show_battery, tr("Headset battery")).on_hover_text("\"Headset 82% · ~1h 40m left\"");
                 ui.checkbox(&mut share.show_music, tr("What I'm listening to")).on_hover_text(tr("Song and artist, visible to everyone who can see your profile"));
-                ui.checkbox(&mut share.show_button, "\"Get RSOverlay\" button").on_hover_text(tr("Lets friends open the project page (Discord hides it on your own view)"));
+                ui.checkbox(&mut share.show_button, tr("\"Get RSOverlay\" button")).on_hover_text(tr("Lets friends open the project page (Discord hides it on your own view)"));
             });
         });
         let (text, color) = match status {
@@ -3416,7 +3416,7 @@ fn appearance_card(
         });
         ui.horizontal(|ui| {
             let dir = rsoverlay_core::config::themes_dir();
-            if ui.button(tr("Open themes folder")).on_hover_text("Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.").clicked() {
+            if ui.button(tr("Open themes folder")).on_hover_text(tr("Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.")).clicked() {
                 let _ = std::fs::create_dir_all(&dir);
                 let example = dir.join("my-theme.toml");
                 let empty = std::fs::read_dir(&dir).map_or(true, |mut d| d.next().is_none());

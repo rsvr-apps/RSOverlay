@@ -719,3 +719,8 @@ Look at your right wrist to begin	右手首を見て始めましょう
 Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	左手首を見てください。ツールバーがあります：ダッシュボード、ウィンドウ、キーボード、追加、リセンター。残りは「その他」で表示されます。
 Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	右手首を見てください。ツールバーがあります：ダッシュボード、ウィンドウ、キーボード、追加、リセンター。残りは「その他」で表示されます。
 Imported. Settings: {0} · controller binding sets: {1}	インポートしました。設定：{0} · コントローラーバインディング：{1}
+"Get RSOverlay" button	「Get RSOverlay」ボタン
+"In VR · 3 windows open" — a count only, never window titles	「In VR · 3 windows open」— 数だけで、ウィンドウのタイトルは表示しません
+Attach rsoverlay.log when you report a problem	問題を報告するときは rsoverlay.log を添付してください
+The log files help us find bugs: attach rsoverlay.log to your report	ログファイルはバグの発見に役立ちます。報告に rsoverlay.log を添付してください
+Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.	独自のカラーテーマ：1 つにつき .toml ファイル 1 つ。現在の色で作られた最初のファイルが用意されます。

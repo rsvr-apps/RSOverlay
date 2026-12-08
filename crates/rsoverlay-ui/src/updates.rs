@@ -327,7 +327,7 @@ impl Updates {
             if !self.supported {
                 ui.label(theme::body_muted(tr("Updates are handled by Steam.")));
                 ui.add_space(6.0);
-                if ui.button(tr("Open logs")).on_hover_text("Attach rsoverlay.log when you report a problem").clicked() {
+                if ui.button(tr("Open logs")).on_hover_text(tr("Attach rsoverlay.log when you report a problem")).clicked() {
                     update::open_logs_folder();
                 }
                 return;
@@ -369,7 +369,7 @@ impl Updates {
                 if ui.button(tr("Report a problem")).on_hover_text(tr("Opens a new bug report with your version filled in")).clicked() {
                     update::open_issues();
                 }
-                if ui.button(tr("Open logs")).on_hover_text("The log files help us find bugs: attach rsoverlay.log to your report").clicked() {
+                if ui.button(tr("Open logs")).on_hover_text(tr("The log files help us find bugs: attach rsoverlay.log to your report")).clicked() {
                     update::open_logs_folder();
                 }
             });

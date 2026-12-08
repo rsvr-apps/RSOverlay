@@ -719,3 +719,8 @@ Look at your right wrist to begin	Посмотрите на правое зап�
 Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	Посмотрите на левое запястье. Там панель: Дашборд, Окна, Клавиатура, Добавить и Центр. «Ещё» показывает остальное.
 Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	Посмотрите на правое запястье. Там панель: Дашборд, Окна, Клавиатура, Добавить и Центр. «Ещё» показывает остальное.
 Imported. Settings: {0} · controller binding sets: {1}	Импортировано. Настроек: {0} · наборов привязок контроллеров: {1}
+"Get RSOverlay" button	Кнопка «Get RSOverlay»
+"In VR · 3 windows open" — a count only, never window titles	«In VR · 3 windows open» — только количество, без названий окон
+Attach rsoverlay.log when you report a problem	Приложите rsoverlay.log, когда сообщаете о проблеме
+The log files help us find bugs: attach rsoverlay.log to your report	Файлы журнала помогают нам находить ошибки: приложите rsoverlay.log к своему сообщению
+Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.	Ваши собственные цветовые темы: по одному файлу .toml на тему. Там будет создан начальный файл с текущими цветами.

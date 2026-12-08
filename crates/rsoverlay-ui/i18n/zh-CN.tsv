@@ -719,3 +719,8 @@ Look at your right wrist to begin	看向你的右手腕即可开始
 Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	看向你的左手腕，工具栏就在那里：仪表板、窗口、键盘、添加和重新居中。点“更多”可查看其余按钮。
 Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	看向你的右手腕，工具栏就在那里：仪表板、窗口、键盘、添加和重新居中。点“更多”可查看其余按钮。
 Imported. Settings: {0} · controller binding sets: {1}	已导入。设置：{0} · 手柄绑定：{1}
+"Get RSOverlay" button	“Get RSOverlay”按钮
+"In VR · 3 windows open" — a count only, never window titles	“In VR · 3 windows open”——只显示数量，绝不显示窗口标题
+Attach rsoverlay.log when you report a problem	报告问题时请附上 rsoverlay.log
+The log files help us find bugs: attach rsoverlay.log to your report	日志文件能帮助我们找到错误：请在报告中附上 rsoverlay.log
+Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.	你自己的配色主题：每个主题一个 .toml 文件。这里会为你放一个使用当前颜色的起始文件。

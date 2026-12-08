@@ -719,3 +719,8 @@ Look at your right wrist to begin	오른쪽 손목을 보면 시작해요
 Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	왼쪽 손목을 보세요. 도구 모음이 있어요: 대시보드, 창, 키보드, 추가, 위치 재설정. 더보기를 누르면 나머지가 나와요.
 Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	오른쪽 손목을 보세요. 도구 모음이 있어요: 대시보드, 창, 키보드, 추가, 위치 재설정. 더보기를 누르면 나머지가 나와요.
 Imported. Settings: {0} · controller binding sets: {1}	가져왔어요. 설정: {0} · 컨트롤러 바인딩 세트: {1}
+"Get RSOverlay" button	"Get RSOverlay" 버튼
+"In VR · 3 windows open" — a count only, never window titles	"In VR · 3 windows open" — 개수만 표시하며 창 제목은 절대 표시하지 않음
+Attach rsoverlay.log when you report a problem	문제를 신고할 때 rsoverlay.log를 첨부하세요
+The log files help us find bugs: attach rsoverlay.log to your report	로그 파일은 버그를 찾는 데 도움이 됩니다. 신고에 rsoverlay.log를 첨부하세요
+Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.	나만의 색상 테마: 테마마다 .toml 파일 하나. 현재 색상으로 된 시작 파일이 만들어집니다.

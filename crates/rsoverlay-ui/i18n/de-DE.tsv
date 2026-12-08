@@ -719,3 +719,8 @@ Look at your right wrist to begin	Sieh auf dein rechtes Handgelenk, um zu beginn
 Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	Sieh auf dein linkes Handgelenk. Dort ist die Leiste: Dashboard, Fenster, Tastatur, Hinzufügen und Neu zentrieren. Mehr zeigt den Rest.
 Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	Sieh auf dein rechtes Handgelenk. Dort ist die Leiste: Dashboard, Fenster, Tastatur, Hinzufügen und Neu zentrieren. Mehr zeigt den Rest.
 Imported. Settings: {0} · controller binding sets: {1}	Importiert. Einstellungen: {0} · Controller-Belegungen: {1}
+"Get RSOverlay" button	Schaltfläche „Get RSOverlay“
+"In VR · 3 windows open" — a count only, never window titles	„In VR · 3 windows open“ – nur die Anzahl, nie Fenstertitel
+Attach rsoverlay.log when you report a problem	Hänge rsoverlay.log an, wenn du ein Problem meldest
+The log files help us find bugs: attach rsoverlay.log to your report	Die Logdateien helfen uns, Fehler zu finden: Hänge rsoverlay.log an deine Meldung an
+Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.	Deine eigenen Farbthemen: je eine .toml-Datei. Eine Startdatei mit den aktuellen Farben wird dort für dich angelegt.
