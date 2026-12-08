@@ -319,6 +319,58 @@ pub(crate) fn pc_stream_running() -> bool {
     }
 }
 
+/// Identity of the running SteamVR session: SteamVR's server process
+/// (`vrserver`) id and start time. Restarting RSOverlay keeps it; a new
+/// SteamVR start changes it. None if it can't be read.
+pub(crate) fn steamvr_session_id() -> Option<String> {
+    #[cfg(windows)]
+    {
+        use windows::Win32::Foundation::{CloseHandle, FILETIME};
+        use windows::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
+        use windows::Win32::System::Threading::{GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
+        // SAFETY: plain Win32 calls on locals; every handle is closed.
+        unsafe {
+            let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?;
+            let mut e = PROCESSENTRY32W { dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+            let mut pid = None;
+            let mut ok = Process32FirstW(snap, &mut e).is_ok();
+            while ok {
+                let len = e.szExeFile.iter().position(|c| *c == 0).unwrap_or(e.szExeFile.len());
+                if String::from_utf16_lossy(&e.szExeFile[..len]).eq_ignore_ascii_case("vrserver.exe") {
+                    pid = Some(e.th32ProcessID);
+                    break;
+                }
+                ok = Process32NextW(snap, &mut e).is_ok();
+            }
+            let _ = CloseHandle(snap);
+            let pid = pid?;
+            let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+            let (mut c, mut x, mut k, mut u) = (FILETIME::default(), FILETIME::default(), FILETIME::default(), FILETIME::default());
+            let times = GetProcessTimes(h, &mut c, &mut x, &mut k, &mut u);
+            let _ = CloseHandle(h);
+            times.ok()?;
+            Some(format!("{pid}:{}", (u64::from(c.dwHighDateTime) << 32) | u64::from(c.dwLowDateTime)))
+        }
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let dir = std::fs::read_dir("/proc").ok()?;
+        dir.flatten().find_map(|p| {
+            if std::fs::read_to_string(p.path().join("comm")).ok()?.trim() != "vrserver" {
+                return None;
+            }
+            let stat = std::fs::read_to_string(p.path().join("stat")).ok()?;
+            // Field 22 (starttime), counted after the ")" that ends comm.
+            let start = stat.rsplit_once(')')?.1.split_whitespace().nth(19)?.to_owned();
+            Some(format!("{}:{start}", p.file_name().to_string_lossy()))
+        })
+    }
+    #[cfg(not(any(windows, target_os = "linux")))]
+    {
+        None
+    }
+}
+
 pub(crate) fn window_shown(steamvr_menu: bool, windows_up: bool, pinned: bool, grabbed: bool, in_view: bool) -> bool {
     !steamvr_menu && (pinned || windows_up) && (grabbed || in_view)
 }
@@ -2369,5 +2421,18 @@ mod layout_recenter_tests {
         // Seen from your eyes, still as it was.
         let rel = (view.inverse() * m).translation;
         assert!(close(rel, Vec3A::new(0.0, -0.1, -1.2)), "{rel:?}");
+    }
+}
+
+#[cfg(test)]
+mod session_id_tests {
+    /// Prints the running SteamVR session's id (needs SteamVR up):
+    /// `cargo test -p rsoverlay-app steamvr_session -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn steamvr_session_is_found_and_stable() {
+        let a = super::steamvr_session_id().expect("SteamVR running");
+        println!("session {a}");
+        assert_eq!(super::steamvr_session_id().as_ref(), Some(&a));
     }
 }

@@ -4397,7 +4397,15 @@ mod imp {
             }
             if !splash_shown && level == 1 {
                 splash_shown = true;
-                if dev_view.vr_startup_card {
+                // Once per SteamVR session: restarting RSOverlay (an
+                // update, a crash) doesn't greet you again (owner).
+                let file = rsoverlay_core::config::Config::default_path().with_file_name("startup-card-session.txt");
+                let session = crate::vr_logic::steamvr_session_id();
+                let seen = session.as_ref().is_some_and(|id| std::fs::read_to_string(&file).is_ok_and(|s| s.trim() == id));
+                if let Some(id) = &session {
+                    let _ = std::fs::write(&file, id);
+                }
+                if dev_view.vr_startup_card && !seen {
                     dev_view.show_splash();
                 }
             }
