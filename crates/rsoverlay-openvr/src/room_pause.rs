@@ -22,7 +22,7 @@
 //! absolute transform sent is remembered (as the virtual pose) so it can
 //! be sent again when `D` changes.
 
-use crate::sys::{self, HmdMatrix34_t};
+use crate::sys::HmdMatrix34_t;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
@@ -239,8 +239,7 @@ impl Watcher {
 
 /// Reads the settings and applies the result.
 pub struct Reader<'a> {
-    pub(crate) table: *const sys::IVRSettingsFnTable,
-    pub(crate) _parent: std::marker::PhantomData<&'a crate::OpenVr>,
+    settings: rsvr_openvr::Settings<'a>,
     start: std::time::Instant,
     watcher: Watcher,
     last: Option<Reading>,
@@ -248,10 +247,9 @@ pub struct Reader<'a> {
 }
 
 impl<'a> Reader<'a> {
-    pub(crate) fn new(table: *const sys::IVRSettingsFnTable) -> Self {
+    pub(crate) fn new(settings: rsvr_openvr::Settings<'a>) -> Self {
         Reader {
-            table,
-            _parent: std::marker::PhantomData,
+            settings,
             start: std::time::Instant::now(),
             watcher: Watcher::default(),
             last: None,
@@ -260,19 +258,11 @@ impl<'a> Reader<'a> {
     }
 
     fn get_bool(&self, key: &str) -> bool {
-        let (Ok(s), Ok(k)) = (std::ffi::CString::new(SECTION), std::ffi::CString::new(key)) else { return false };
-        let mut err = sys::EVRSettingsError_None;
-        // SAFETY: slot 5 of the runtime's table (pinned in sys.rs).
-        let v = unsafe { ((*self.table).GetBool)(s.as_ptr(), k.as_ptr(), &mut err) };
-        v && err == sys::EVRSettingsError_None
+        self.settings.get_bool(SECTION, key).unwrap_or(false)
     }
 
     fn get_f32(&self, key: &str) -> Option<f32> {
-        let (s, k) = (std::ffi::CString::new(SECTION).ok()?, std::ffi::CString::new(key).ok()?);
-        let mut err = sys::EVRSettingsError_None;
-        // SAFETY: slot 7 of the runtime's table (pinned in sys.rs).
-        let v = unsafe { ((*self.table).GetFloat)(s.as_ptr(), k.as_ptr(), &mut err) };
-        (err == sys::EVRSettingsError_None && v.is_finite()).then_some(v)
+        self.settings.get_float(SECTION, key).ok().filter(|v| v.is_finite())
     }
 
     fn read_all(&self) -> Option<Reading> {

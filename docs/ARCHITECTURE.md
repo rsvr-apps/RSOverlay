@@ -166,7 +166,7 @@ cleanly:
 | `rsoverlay-osc` | ✅ | ✅ | UDP only |
 | `rsoverlay-capture` | ✅ | stub | DXGI Desktop Duplication is Windows-only. Linux needs a PipeWire screencast backend via xdg-desktop-portal. |
 | `rsoverlay-input` | ✅ | stub | `SendInput`. Linux needs uinput or ydotool. |
-| `rsoverlay-openvr` | ✅ | ⚠ | OpenVR has Linux builds of `libopenvr_api.so`, and the FFI already loads by platform-specific filename. Untested end-to-end on Linux. |
+| `rsoverlay-openvr` | ✅ | ⚠ | OpenVR has Linux builds of `libopenvr_api.so`, and `rsvr-openvr` already loads it by platform-specific filename. Untested end-to-end on Linux. |
 | `rsoverlay-app` | ✅ | ✅ | `cfg(windows)` gates the VR-mode D3D11 submission; Linux build will have Preview but `--vr` will err until the Linux submission path lands. |
 
 Minimum Linux milestones to reach parity with Windows:
@@ -177,8 +177,10 @@ Minimum Linux milestones to reach parity with Windows:
 
 ## Clean-room notes
 
-- OpenVR FFI is hand-rolled from the public C ABI (`openvr_capi.h`) and the
-  stable `FnTable:IVROverlay_NNN` interface accessor. No code from the
+- OpenVR goes through the shared `rsvr-openvr` crate (github.com/rsvr-apps/rsvr-openvr):
+  bindings generated from Valve's public `openvr_api.json`, reached through the
+  stable `FnTable:IVR*_NNN` accessors. `rsoverlay-openvr` is a thin facade on it
+  that pins the interface versions RSOverlay was built against. No code from the
   `openvr` or `openvr-sys` crates on crates.io is linked.
 - The notification websocket schema (`rsoverlay-notify::Notification`) matches
   XSOverlay's message shape by field name and type so existing clients work

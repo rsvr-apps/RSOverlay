@@ -478,7 +478,7 @@ Check them live in Settings › RSOverlay performance.
 crates/
 ├── rsoverlay-app/       binary: VR shell, desktop preview, VR preview
 ├── rsoverlay-ui/        egui UI: dashboard, wrist, keyboard, widgets, theme
-├── rsoverlay-openvr/    hand-rolled OpenVR FFI (overlay, input, system, apps)
+├── rsoverlay-openvr/    OpenVR facade on rsvr-openvr (overlay, input, system, apps)
 ├── rsoverlay-render/    wgpu context and render targets
 ├── rsoverlay-capture/   DXGI desktop + Windows Graphics Capture
 ├── rsoverlay-input/     SendInput, keyboard scan codes, elevation checks

@@ -27,6 +27,7 @@ publish = false
 authors = ["RSOverlay Contributors"]
 
 [workspace.dependencies]
+rsvr-openvr = { git = "https://github.com/rsvr-apps/rsvr-openvr", rev = "23f087578741c4ddec0b293901b493fbd9a38f09" }
 # Core
 anyhow = "1.0"
 thiserror = "1.0"
