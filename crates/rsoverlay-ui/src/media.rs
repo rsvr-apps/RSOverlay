@@ -25,6 +25,14 @@ struct WorkerShared {
     want_art: std::sync::atomic::AtomicBool,
 }
 
+/// One cover lookup in the log: which song, what came back, which try.
+fn log_art(key: &str, art: Option<&ArtLook>, attempt: u32) {
+    match art {
+        Some(a) => tracing::info!("media: cover for {key:?}: {}x{} (try {attempt})", a.cover.size[0], a.cover.size[1]),
+        None => tracing::info!("media: no cover yet for {key:?} (try {attempt})"),
+    }
+}
+
 impl MediaWorker {
     pub fn spawn() -> Self {
         let shared = std::sync::Arc::new(WorkerShared::default());
@@ -47,22 +55,28 @@ impl MediaWorker {
                 }
                 was_playing = playing;
                 let want = s.want_art.load(std::sync::atomic::Ordering::Relaxed);
-                let title = info.as_ref().map(|m| m.title.clone()).unwrap_or_default();
+                // Keyed by player + title: two players with one title (or a
+                // switch back to the first) must not share a miss.
+                let key = info.as_ref().filter(|m| !m.title.is_empty()).map(|m| format!("{} | {}", m.source, m.title)).unwrap_or_default();
                 if !want {
                     art_for.clear();
                     art = None;
-                } else if title != art_for {
-                    art_for = title;
+                } else if key != art_for {
+                    art_for = key;
                     art_retry = 0;
                     art = if art_for.is_empty() { None } else { art_look() };
+                    log_art(&art_for, art.as_ref(), 0);
                 } else if art.is_none() && !art_for.is_empty() {
                     // Players (Apple Music) publish the title before the
-                    // cover: asking once at the track change left the
-                    // wrist without a cover for the whole song. Ask again
-                    // every 2 s, for up to a minute.
+                    // cover, sometimes long before: ask again every 2 s for
+                    // as long as the song has none (one cheap call; a
+                    // one-minute cap still left songs coverless, owner).
                     art_retry += 1;
-                    if art_retry.is_multiple_of(4) && art_retry <= 120 {
+                    if art_retry.is_multiple_of(4) {
                         art = art_look();
+                        if art.is_some() || art_retry == 4 || art_retry.is_multiple_of(120) {
+                            log_art(&art_for, art.as_ref(), art_retry / 4);
+                        }
                     }
                 }
                 if let Ok(mut l) = s.latest.lock() {
