@@ -64,6 +64,7 @@ const WIN: PanelSize = PanelSize { tex: (1920, 1200), ppp: 1.5 };
 const WID: PanelSize = PanelSize { tex: (1200, 1000), ppp: 2.0 };
 const KB: PanelSize = PanelSize { tex: (2048, 800), ppp: 2.0 };
 const TUTORIAL: PanelSize = PanelSize { tex: (800, 540), ppp: 2.0 };
+const TOAST: PanelSize = PanelSize { tex: (1200, 800), ppp: 2.0 };
 const BEAM_TEX: (u32, u32) = (256, 16);
 const BEAM_THICKNESS_M: f32 = 0.0035;
 
@@ -85,6 +86,8 @@ enum Content {
     CropWindow(MockApp, [f32; 4], bool),
     /// The first-run card, on this step (1-based).
     Tutorial(u8),
+    /// The startup card on the toast panel, fully faded in.
+    Splash,
 }
 
 /// One panel in a preset: what it shows, where it is, and where the
@@ -139,6 +142,8 @@ enum Preset {
     /// The first-run tutorial card on step 1-6 (`--scene tutorial-3`), with
     /// what that step is about around it (not in `ALL`).
     Tutorial(u8),
+    /// The startup card in front of the eyes (not in `ALL`).
+    Splash,
 }
 
 impl Preset {
@@ -166,6 +171,7 @@ impl Preset {
             "resize-x" => Self::ResizeX,
             "dash-resize" => Self::DashResize,
             "keyboard-typing" => Self::KeyboardTyping,
+            "splash" => Self::Splash,
             t if t.starts_with("tutorial") => {
                 let step = t.rsplit('-').next().and_then(|n| n.parse().ok()).unwrap_or(1);
                 Self::Tutorial(step.clamp(1, rsoverlay_ui::tutorial::STEPS as u8))
@@ -198,6 +204,7 @@ impl Preset {
             Self::ResizeX => "resize-x",
             Self::DashResize => "dash-resize",
             Self::Tutorial(_) => "tutorial",
+            Self::Splash => "splash",
         }
     }
 
@@ -217,6 +224,7 @@ impl Preset {
             Self::Audio | Self::AudioOutputs => (-0.0, -0.16, -0.18),
             Self::Tutorial(2) => (-0.10, -0.45, -0.25),
             Self::Tutorial(_) => (0.08, -0.22, -0.28),
+            Self::Splash => (0.0, -0.12, -0.55),
         }
     }
 
@@ -325,6 +333,8 @@ impl Preset {
                 5 => vec![card(5, NEXT), keyboard(arc(-6.0, 0.48, 1.16), None)],
                 _ => vec![card(6, NEXT), dash(Page::Home, -42.0, 0.72, 1.48, None)],
             },
+            // Where the toast panel sits by default: ahead, at eye level.
+            Self::Splash => vec![Spec { content: Content::Splash, size: TOAST, width_m: 0.30, pose: face_head(arc(0.0, 0.45, 1.60)), laser: None, edge: None }],
             Self::DashResize => {
                 let mut d = dash(Page::Home, 0.0, 0.72, 1.48, None);
                 with_handle(&mut d, 1, 1, false);
@@ -684,6 +694,7 @@ pub fn run(
                                 t.wrist_side = "left";
                                 t.ui(ctx, accent);
                             }
+                            Content::Splash => dev_view.splash_preview(ctx, accent, 1.5),
                             Content::Keyboard => {
                                 let hands = [(Hand::Right, cursor, 0.0)];
                                 let _ = keyboard.frame(ctx, &hands, time, accent, false);

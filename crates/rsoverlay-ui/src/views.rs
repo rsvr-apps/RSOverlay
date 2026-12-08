@@ -464,6 +464,8 @@ pub struct DevView {
     low_battery: LowBatteryWatch,
     toasts: VecDeque<Toast>,
     toast_seq: u64,
+    /// Startup card: requested, and the egui time it first showed.
+    splash: Option<Option<f64>>,
     /// Page shown last frame + when the current one appeared, for the
     /// page-enter transition.
     last_page: crate::shell::Page,
@@ -648,6 +650,7 @@ impl Default for DevView {
             low_battery: LowBatteryWatch::default(),
             toasts: VecDeque::new(),
             toast_seq: 0,
+            splash: None,
             last_page: crate::shell::Page::default(),
             page_since: f64::NEG_INFINITY,
             reduce_motion: false,
@@ -824,7 +827,19 @@ impl DevView {
     }
 
     pub fn has_toasts(&self) -> bool {
-        !self.toasts.is_empty()
+        !self.toasts.is_empty() || self.splash.is_some()
+    }
+
+    /// Show the startup card ("RSOverlay is running") on the toast panel
+    /// the next time it's drawn: once the headset is there, so a first-time
+    /// user sees the overlay came up (XSO greets with its logo too).
+    pub fn show_splash(&mut self) {
+        self.splash = Some(None);
+    }
+
+    /// The startup card frozen `age` seconds in (VR preview renders).
+    pub fn splash_preview(&self, ctx: &egui::Context, accent: egui::Color32, age: f32) {
+        paint_splash(ctx, age, accent, if self.vr_left_handed { "right" } else { "left" });
     }
 
     /// The VR toast panel: just the toasts, centred, on a transparent
@@ -836,6 +851,17 @@ impl DevView {
         // Size is the notification's own width (it was a 260 pt card in a
         // 600 pt panel: 13 cm at the default 30 cm, owner: "really small").
         let width = (ctx.screen_rect().width() - 40.0).max(TOAST_CARD_W);
+        if let Some(born) = self.splash.as_mut() {
+            let t_now = ctx.input(|i| i.time);
+            let age = (t_now - *born.get_or_insert(t_now)) as f32;
+            if age >= SPLASH_SECS {
+                self.splash = None;
+            } else {
+                ctx.request_repaint();
+                let side = if self.vr_left_handed { "right" } else { "left" };
+                paint_splash(ctx, age, accent, side);
+            }
+        }
         self.paint_toasts(ctx, accent, 8.0, egui::Align2::CENTER_TOP, 0.0, width);
     }
 
@@ -3586,6 +3612,44 @@ fn fit(aspect: f32, max_w: f32, max_h: f32) -> (f32, f32) {
 
 /// A toast card's content width on the desktop.
 const TOAST_CARD_W: f32 = 260.0;
+
+/// How long the startup card stays up, fades included, s.
+pub const SPLASH_SECS: f32 = 4.5;
+
+/// The startup card: the RSOverlay mark, the name and a hint, fading
+/// and rising in, then fading out. Centred on the toast panel.
+fn paint_splash(ctx: &egui::Context, age: f32, accent: egui::Color32, wrist_side: &str) {
+    let (fade_in, fade_out) = (0.45, 0.6);
+    let a = if crate::motion::reduced() {
+        1.0
+    } else {
+        let t_in = crate::motion::ease_out((age / fade_in).min(1.0));
+        let t_out = ((SPLASH_SECS - age) / fade_out).clamp(0.0, 1.0);
+        t_in * crate::motion::ease_out(t_out)
+    };
+    let rise = if crate::motion::reduced() { 0.0 } else { (1.0 - crate::motion::ease_out((age / 0.6).min(1.0))) * 14.0 };
+    let fade = |c: egui::Color32| c.gamma_multiply(a);
+    egui::Area::new(egui::Id::new("rso-splash"))
+        .anchor(egui::Align2::CENTER_CENTER, egui::vec2(0.0, rise))
+        .interactable(false)
+        .show(ctx, |ui| {
+            egui::Frame::none()
+                .fill(fade(theme::bg_card()))
+                .stroke(egui::Stroke::new(1.0_f32, fade(theme::stroke_card())))
+                .rounding(theme::RADIUS_PILL * 1.5)
+                .inner_margin(egui::Margin::symmetric(56.0, 36.0))
+                .show(ui, |ui| {
+                    ui.vertical_centered(|ui| {
+                        ui.add(icon(icons::BRAND, 96.0, fade(accent)));
+                        ui.add_space(16.0);
+                        ui.label(egui::RichText::new("RSOverlay").font(theme::display(56.0)).color(fade(theme::fg_primary())));
+                        ui.label(egui::RichText::new("is running").size(22.0).color(fade(theme::fg_muted())));
+                        ui.add_space(20.0);
+                        ui.label(egui::RichText::new(format!("Look at your {wrist_side} wrist to begin")).size(17.0).color(fade(theme::fg_muted())));
+                    });
+                });
+        });
+}
 
 fn toast_card(ui: &mut egui::Ui, n: &Notification, accent: egui::Color32, width: f32) {
     theme::pill().show(ui, |ui| {

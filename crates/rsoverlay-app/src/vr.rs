@@ -1469,6 +1469,9 @@ mod imp {
         let mut toasts = VrPanel::new(&overlay, &gpu, "rsoverlay.toasts", "RSOverlay Notifications", TOAST_TEX, TOAST_PPP, 0.30, 0.0)?;
         let _ = overlay.set_sort_order(toasts.handle, 60);
         let mut toast_place: Option<(f32, f32, f32)> = None;
+        // The startup card waits until the headset is on a head (SteamVR
+        // often starts us while it's still on the desk), then shows once.
+        let mut splash_shown = false;
         let mut tutorial = TutorialShell::default();
         dev_view.toasts_external = true;
         let sounds_dir = rsoverlay_core::config::sounds_dir();
@@ -4354,6 +4357,10 @@ mod imp {
             if level != last_activity {
                 info!("headset activity level {level} ({})", if is_standby(level) { "slowing down" } else { "full rate" });
                 last_activity = level;
+            }
+            if !splash_shown && level == 1 {
+                splash_shown = true;
+                dev_view.show_splash();
             }
             let wait = match paced {
                 _ if is_standby(level) => STANDBY_TICK_S,
