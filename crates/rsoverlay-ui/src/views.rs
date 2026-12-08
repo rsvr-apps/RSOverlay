@@ -415,6 +415,8 @@ pub struct DevView {
     pub discord: rsoverlay_core::config::DiscordCfg,
     /// Settings › VR: hide the wrist toolbar.
     pub vr_hide_wrist: bool,
+    /// Show the startup card when VR starts (Settings › VR).
+    pub vr_startup_card: bool,
     pub show_macros: bool,
     pub macros: crate::macros::MacroDeck,
     pub show_volume: bool,
@@ -619,6 +621,7 @@ impl Default for DevView {
             steamvr_icons: true,
             discord: Default::default(),
             vr_hide_wrist: false,
+            vr_startup_card: true,
             show_macros: true,
             macros: crate::macros::MacroDeck::default(),
             show_volume: true,
@@ -891,6 +894,16 @@ impl DevView {
         let msgs = self.battery_osc.messages(&readings, Instant::now());
         self.pending_osc.extend(msgs);
         self.batteries = readings;
+    }
+
+    /// Battery history to keep across a restart (see `BatteryEstimator::save`).
+    pub fn battery_history(&self) -> String {
+        self.battery_est.save(self.started.elapsed().as_secs_f64(), &self.batteries)
+    }
+
+    /// Restore what [`Self::battery_history`] saved `saved_ago_s` ago.
+    pub fn restore_battery_history(&mut self, text: &str, saved_ago_s: f64) {
+        self.battery_est.restore(text, saved_ago_s);
     }
 
     /// Battery readings minus the devices the user hid.
@@ -1254,7 +1267,7 @@ impl DevView {
                         Some("appearance")
                     }
                     1 => {
-                        vr_card(ui, &mut self.vr_left_handed, &mut self.vr_clip_angle, &mut self.vr_wrist_opacity, &mut self.vr_wrist_scale, &mut self.vr_hide_wrist, &mut self.bindings_requested, accent);
+                        vr_card(ui, &mut self.vr_left_handed, &mut self.vr_clip_angle, &mut self.vr_wrist_opacity, &mut self.vr_wrist_scale, &mut self.vr_hide_wrist, &mut self.vr_startup_card, &mut self.bindings_requested, accent);
                         Some("vr")
                     }
                     2 => {
@@ -1776,7 +1789,7 @@ impl DevView {
                         self.reset_requested = true;
                     }
                     l.add_space(theme::GUTTER);
-                    vr_card(l, &mut self.vr_left_handed, &mut self.vr_clip_angle, &mut self.vr_wrist_opacity, &mut self.vr_wrist_scale, &mut self.vr_hide_wrist, &mut self.bindings_requested, accent);
+                    vr_card(l, &mut self.vr_left_handed, &mut self.vr_clip_angle, &mut self.vr_wrist_opacity, &mut self.vr_wrist_scale, &mut self.vr_hide_wrist, &mut self.vr_startup_card, &mut self.bindings_requested, accent);
                     l.add_space(theme::GUTTER);
                     vr_panels_card(l, &mut self.vr_hide_with_steamvr, &mut self.vr_grab_tilt, &mut self.vr_stick_axis_lock, &mut self.vr_render_scale, &mut self.vr_background_fps, &mut self.vr_size_keep, &mut self.pointer, accent);
                     l.add_space(theme::GUTTER);
@@ -2073,7 +2086,7 @@ fn accessibility_card(ui: &mut egui::Ui, steady: &mut f32, scale: &mut f32, lase
 }
 
 #[allow(clippy::too_many_arguments)]
-fn vr_card(ui: &mut egui::Ui, left_handed: &mut bool, clip: &mut f32, wrist_opacity: &mut f32, wrist_scale: &mut f32, hide_wrist: &mut bool, bindings: &mut bool, accent: egui::Color32) {
+fn vr_card(ui: &mut egui::Ui, left_handed: &mut bool, clip: &mut f32, wrist_opacity: &mut f32, wrist_scale: &mut f32, hide_wrist: &mut bool, startup_card: &mut bool, bindings: &mut bool, accent: egui::Color32) {
     theme::card().show(ui, |ui| {
         ui.set_width(ui.available_width());
         card_header(ui, icons::POINTER, "VR", accent);
@@ -2111,6 +2124,8 @@ fn vr_card(ui: &mut egui::Ui, left_handed: &mut bool, clip: &mut f32, wrist_opac
         .on_hover_text("How big the wrist toolbar is. In VR you can also grab it and push the stick left / right.");
         ui.checkbox(hide_wrist, "Hide wrist toolbar")
             .on_hover_text("No wrist overlay at all. Open the dashboard with a double-press of A / X (or the menu button) on the wrist hand.");
+        ui.checkbox(startup_card, "Startup logo")
+            .on_hover_text("A short \"RSOverlay is running\" card in front of you when you put the headset on.");
         if ui.button("Controller bindings").on_hover_text("SteamVR's bindings screen for RSOverlay: change which buttons click, grab, scroll and open the wrist. Opens in VR.").clicked() {
             *bindings = true;
         }

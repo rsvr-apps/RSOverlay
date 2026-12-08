@@ -1472,6 +1472,16 @@ mod imp {
         // The startup card waits until the headset is on a head (SteamVR
         // often starts us while it's still on the desk), then shows once.
         let mut splash_shown = false;
+        // Battery playtime history, carried across restarts (first line:
+        // unix seconds when it was written).
+        let battery_file = rsoverlay_core::config::Config::default_path().with_file_name("battery-history.txt");
+        if let Ok(text) = std::fs::read_to_string(&battery_file) {
+            let (stamp, rest) = text.split_once('\n').unwrap_or((&text, ""));
+            if let Ok(at) = stamp.trim().parse::<u64>() {
+                dev_view.restore_battery_history(rest, std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()).saturating_sub(at) as f64);
+            }
+        }
+        let mut battery_saved = Instant::now();
         let mut tutorial = TutorialShell::default();
         dev_view.toasts_external = true;
         let sounds_dir = rsoverlay_core::config::sounds_dir();
@@ -1599,6 +1609,13 @@ mod imp {
                         })
                         .collect();
                     dev_view.set_batteries(readings);
+                    if battery_saved.elapsed() >= Duration::from_secs(60) {
+                        battery_saved = Instant::now();
+                        let text = format!("{}\n{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()), dev_view.battery_history());
+                        if let Err(e) = std::fs::write(&battery_file, text) {
+                            warn!("save battery history: {e}");
+                        }
+                    }
 
                 }
             }
@@ -4360,7 +4377,9 @@ mod imp {
             }
             if !splash_shown && level == 1 {
                 splash_shown = true;
-                dev_view.show_splash();
+                if dev_view.vr_startup_card {
+                    dev_view.show_splash();
+                }
             }
             let wait = match paced {
                 _ if is_standby(level) => STANDBY_TICK_S,

@@ -68,6 +68,9 @@ pub struct BatteryEstimator {
     /// Device id → its kind (both hands are "controller"), for borrowing
     /// a sibling's drain rate.
     kinds: std::collections::HashMap<u32, String>,
+    /// Device label → (charging, samples as seconds-ago) from the last
+    /// run, waiting for that device to show up (see [`Self::restore`]).
+    carried: std::collections::HashMap<String, (bool, Vec<(f64, f32)>)>,
 }
 
 /// Both controllers of a pair are one kind; anything else is its own.
@@ -98,7 +101,15 @@ pub struct Estimate {
 impl BatteryEstimator {
     pub fn update(&mut self, now_s: f64, readings: &[BatteryReading]) {
         for r in readings.iter().filter(|r| !r.unknown) {
-            let (charging, q) = self.hist.entry(r.id).or_insert_with(|| (r.charging, Default::default()));
+            if !self.hist.contains_key(&r.id) {
+                // Seed from the last run if it's the same device in the
+                // same state (a restart dropped the playtime for the
+                // minutes it took to see 2 % again; owner).
+                let seed = self.carried.remove(&r.label).filter(|(c, _)| *c == r.charging);
+                let q = seed.map(|(_, s)| s.into_iter().map(|(ago, f)| (now_s - ago, f)).collect()).unwrap_or_default();
+                self.hist.insert(r.id, (r.charging, q));
+            }
+            let (charging, q) = self.hist.get_mut(&r.id).expect("inserted above");
             if *charging != r.charging {
                 *charging = r.charging;
                 q.clear();
@@ -117,6 +128,45 @@ impl BatteryEstimator {
         }
         self.hist.retain(|id, _| readings.iter().any(|r| r.id == *id));
         self.kinds = readings.iter().map(|r| (r.id, kind(&r.label))).collect();
+    }
+
+    /// The history as text, to carry it across a restart: one device per
+    /// line, `label<TAB>charging<TAB>secs_ago:fraction ...`. Labels that
+    /// aren't unique (several trackers of one model) are left out.
+    pub fn save(&self, now_s: f64, readings: &[BatteryReading]) -> String {
+        let mut out = String::new();
+        for r in readings {
+            if readings.iter().filter(|o| o.label == r.label).count() > 1 || r.label.contains(['\t', '\n']) {
+                continue;
+            }
+            let Some((charging, q)) = self.hist.get(&r.id) else { continue };
+            if q.is_empty() {
+                continue;
+            }
+            let samples: Vec<String> = q.iter().map(|(t, f)| format!("{:.0}:{f:.4}", now_s - t)).collect();
+            out += &format!("{}\t{}\t{}\n", r.label, u8::from(*charging), samples.join(" "));
+        }
+        out
+    }
+
+    /// Take back what [`Self::save`] wrote `saved_ago_s` seconds ago;
+    /// each device picks its history up when it next reports.
+    pub fn restore(&mut self, text: &str, saved_ago_s: f64) {
+        for line in text.lines() {
+            let mut parts = line.split('\t');
+            let (Some(label), Some(charging), Some(samples)) = (parts.next(), parts.next(), parts.next()) else { continue };
+            let samples: Vec<(f64, f32)> = samples
+                .split(' ')
+                .filter_map(|s| {
+                    let (ago, f) = s.split_once(':')?;
+                    Some((ago.parse::<f64>().ok()? + saved_ago_s.max(0.0), f.parse::<f32>().ok()?))
+                })
+                .filter(|(ago, f)| *ago <= EST_WINDOW_S && f.is_finite())
+                .collect();
+            if !samples.is_empty() {
+                self.carried.insert(label.to_owned(), (charging == "1", samples));
+            }
+        }
     }
 
     /// Playtime from the device's own history; until it has enough, a
@@ -498,6 +548,32 @@ mod tests {
 
     fn r(id: u32, fraction: f32, charging: bool) -> BatteryReading {
         BatteryReading { id, label: format!("dev{id}"), fraction, charging, ..Default::default() }
+    }
+
+    #[test]
+    fn playtime_survives_a_restart() {
+        // 10 minutes of a controller draining 80 % -> 75 %.
+        let mut e = BatteryEstimator::default();
+        for i in 0..=10 {
+            e.update(f64::from(i) * 60.0, &[r(3, 0.80 - 0.005 * i as f32, false)]);
+        }
+        assert!(e.estimate(&r(3, 0.75, false)).is_some());
+        let saved = e.save(600.0, &[r(3, 0.75, false)]);
+        // Restarted 30 s later; SteamVR gave it another index this time.
+        let mut e2 = BatteryEstimator::default();
+        e2.restore(&saved, 30.0);
+        e2.update(2.0, &[r(5, 0.75, false)].map(|mut x| {
+            x.label = "dev3".into();
+            x
+        }));
+        let est = e2.estimate(&BatteryReading { label: "dev3".into(), ..r(5, 0.75, false) }).expect("estimate right after the restart");
+        // 0.5 %/min: 75 % lasts about 150 min.
+        assert!((est.secs / 60.0 - 150.0).abs() < 10.0, "{}", est.secs / 60.0);
+        // Charging now: the drain history doesn't apply.
+        let mut e3 = BatteryEstimator::default();
+        e3.restore(&saved, 30.0);
+        e3.update(2.0, &[BatteryReading { label: "dev3".into(), ..r(5, 0.75, true) }]);
+        assert!(e3.estimate(&BatteryReading { label: "dev3".into(), ..r(5, 0.75, true) }).is_none());
     }
 
     #[test]
