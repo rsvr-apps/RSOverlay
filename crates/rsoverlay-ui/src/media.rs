@@ -32,6 +32,7 @@ impl MediaWorker {
         let _ = std::thread::Builder::new().name("rso-media".into()).spawn(move || {
             let mut art_for = String::new();
             let mut art = None;
+            let mut art_retry = 0u32;
             // Logged so a pause we didn't ask for can be lined up with
             // what the overlay was doing (tester: music paused / resumed
             // as the overlay opened / closed).
@@ -52,7 +53,17 @@ impl MediaWorker {
                     art = None;
                 } else if title != art_for {
                     art_for = title;
+                    art_retry = 0;
                     art = if art_for.is_empty() { None } else { art_look() };
+                } else if art.is_none() && !art_for.is_empty() {
+                    // Players (Apple Music) publish the title before the
+                    // cover: asking once at the track change left the
+                    // wrist without a cover for the whole song. Ask again
+                    // every 2 s, for up to a minute.
+                    art_retry += 1;
+                    if art_retry % 4 == 0 && art_retry <= 120 {
+                        art = art_look();
+                    }
                 }
                 if let Ok(mut l) = s.latest.lock() {
                     *l = (info, art.clone());
