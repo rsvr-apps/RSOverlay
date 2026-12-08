@@ -1,1 +1,721 @@
 # de-DE UI translation: English<TAB>translation per line.
+ fps	 fps
+ ms	 ms
+ · keyboard	 · Tastatur
++ add	+ hinzufügen
+1 alert	1 Warnung
+12 h	12 Std.
+24 h	24 Std.
+A second click this soon after the first, and close to it, lands exactly on it, so hand shake doesn't break double-clicks. 0 = off.	Ein zweiter Klick kurz nach dem ersten und in dessen Nähe landet genau darauf, damit zitternde Hände Doppelklicks nicht stören. 0 = aus.
+A short "RSOverlay is running" card in front of you when you put the headset on.	Ein kurzer Hinweis „RSOverlay läuft“ direkt vor dir, wenn du das Headset aufsetzt.
+A short soft chime, falling when the mic mutes and rising when it opens. Uses the alert volume (Settings > Notifications); silent at 0.	Ein kurzer, sanfter Ton: fallend, wenn das Mikro stumm geht, steigend, wenn es sich öffnet. Nutzt die Warnlautstärke (Einstellungen > Benachrichtigungen); bei 0 lautlos.
+A short walkthrough in VR: pointing, your wrist, windows, moving panels and the keyboard.	Eine kurze Einführung in VR: Zeigen, dein Handgelenk, Fenster, Panels verschieben und die Tastatur.
+A soft tap sound as well as the buzz	Ein leises Tipp-Geräusch zusätzlich zur Vibration
+A window's toolbar (dock, opacity, size, close) only appears while your laser is on it. Cleaner for watching a game or video.	Die Leiste eines Fensters (Andocken, Deckkraft, Größe, Schließen) erscheint nur, solange dein Laser darauf zeigt. Aufgeräumter beim Spielen oder Videoschauen.
+AMOLED	AMOLED
+Accent color	Akzentfarbe
+Accent colour follows the album art while music plays	Die Akzentfarbe folgt dem Albumcover, solange Musik läuft
+Accent, cards, placement, night light, VR, macros — back to defaults	Akzentfarbe, Karten, Platzierung, Nachtlicht, VR, Makros – zurück auf Standard
+Accessibility	Bedienungshilfen
+Accurate	Genau
+Add	Hinzufügen
+Add a window or monitor	Fenster oder Monitor hinzufügen
+Add window	Fenster hinzufügen
+Administrator	Administrator
+Aim your controller's laser at this card and pull the trigger. That's a click, and it's how everything here works.	Richte den Laser deines Controllers auf diese Karte und zieh den Trigger. Das ist ein Klick, und so funktioniert hier alles.
+Alerts	Warnungen
+All monitors	Alle Monitore
+All releases	Alle Releases
+Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.	Auch Vorabversionen für Tester laden (evtl. weniger stabil). Standardmäßig an, wenn du einen Test-Build nutzt.
+Also press Discord's mute key	Auch die Stummschalt-Taste von Discord drücken
+Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.	Jede Grafikkarte (NVIDIA, AMD, Intel) über Vulkan. Entlastet die CPU für das Spiel; das Modell liegt nur beim Diktieren im Videospeicher und wird nach ein bis zwei Minuten Leerlauf freigegeben. Wechselt von selbst auf die CPU, wenn keine nutzbare GPU da ist.
+Appearance	Darstellung
+Apps that send notifications show up here.	Apps, die Benachrichtigungen senden, erscheinen hier.
+Apps you hid from this list: show them again to open or unhide one	Apps, die du aus dieser Liste ausgeblendet hast: Zeig sie wieder, um eine zu öffnen oder einzublenden
+Asks GitHub at startup and every few hours (one anonymous request).	Fragt beim Start und alle paar Stunden bei GitHub nach (eine anonyme Anfrage).
+Audio	Audio
+Auto-hide window toolbars	Fenster-Leisten automatisch ausblenden
+Automatic	Automatisch
+Automatic ({0})	Automatisch ({0})
+Available from inside VR	In VR verfügbar
+Average load	Durchschnittliche Last
+Back	Zurück
+Background	Hintergrund
+Batteries	Akkus
+Batteries · show when devices report them	Akkus · anzeigen, wenn Geräte sie melden
+Battery	Akku
+Best	Beste
+Big screen	Großer Bildschirm
+Bindings reset. Restart RSOverlay to finish.	Belegung zurückgesetzt. Starte RSOverlay neu, um es abzuschließen.
+Black background with dark grey cards and controls	Schwarzer Hintergrund mit dunkelgrauen Karten und Reglern
+Block game input while pointing	Spieleingaben blockieren, während du zeigst
+Block game input while pointing (experimental)	Spieleingaben blockieren, während du zeigst (experimentell)
+Brightness	Helligkeit
+Bring a window in	Fenster holen
+Bring your settings and controller bindings over: Settings > Import from XSOverlay.	Übernimm deine Einstellungen und Controller-Belegung: Einstellungen > Von XSOverlay importieren.
+Budget	Budget
+Built-in	Integriert
+Built-in colour theme	Integriertes Farbdesign
+CPU	CPU
+CPU / GPU	CPU / GPU
+CPU frame	CPU-Frame
+CPU {0} · GPU {1}	CPU {0} · GPU {1}
+CPU {0} · GPU {1} ms	CPU {0} · GPU {1} ms
+Cable	Kabel
+Cable turns	Kabeldrehungen
+Cable turns --	Kabeldrehungen --
+Cancel	Abbrechen
+Capture a window or monitor	Fenster oder Monitor aufnehmen
+Chat	Chat
+Check again	Erneut prüfen
+Check for updates automatically	Automatisch nach Updates suchen
+Check now	Jetzt prüfen
+Checking and installing…	Prüfe und installiere …
+Checking…	Prüfe …
+Choose what the compact wrist shows	Wähle, was die kompakte Handgelenk-Leiste zeigt
+Clear	Leeren
+Clear accent, placement, card toggles back to defaults	Akzentfarbe, Platzierung und Karten-Schalter zurück auf Standard
+Clear all	Alle leeren
+Clear this slot	Diesen Platz leeren
+Click point	Klickpunkt
+Click to mute	Klicken zum Stummschalten
+Click to unmute	Klicken zum Einschalten
+Clock	Uhr
+Clock and date format	Uhr- und Datumsformat
+Close	Schließen
+Close all	Alle schließen
+Close all floating panels	Alle schwebenden Panels schließen
+Closes and reopens RSOverlay on the new version. Your settings and layouts are kept.	Schließt RSOverlay und öffnet es in der neuen Version wieder. Einstellungen und Layouts bleiben erhalten.
+Compact	Kompakt
+Compact wrist	Kompakte Handgelenk-Leiste
+Compact wrist shows	Kompakte Leiste zeigt
+Connected — showing on your profile	Verbunden – wird in deinem Profil angezeigt
+Controller	Controller
+Controller bindings	Controller-Belegung
+Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	Controller-Belegung zurück auf die Standardwerte von RSOverlay (die gemerkte Auswahl von SteamVR und aus XSOverlay importierte Belegungen werden vergessen), dazu die Gamepad-Kombinationen sowie Modus und Discord-Taste der Mikro-Belegung
+Controller vibration on clicks and grabs (0% = off)	Controller-Vibration bei Klicks und Greifen (0 % = aus)
+Copy	Kopieren
+Core	Kern
+Couldn't install it yet: {0}. Nothing was changed; it tries again at the next check.	Konnte noch nicht installiert werden: {0}. Es wurde nichts geändert; beim nächsten Check wird es erneut versucht.
+Couldn't open the DJ window (too many windows open?)	DJ-Fenster konnte nicht geöffnet werden (zu viele Fenster offen?)
+Couldn't reach GitHub. Try again later.	GitHub nicht erreichbar. Versuch es später noch einmal.
+Crop	Zuschnitt
+Crop a window	Fenster zuschneiden
+Crop: drag over the part of the window to keep	Zuschneiden: Zieh über den Teil des Fensters, der bleiben soll
+Crop: show only part of this window (the waveforms of a DJ app, a chat column) and make it big.	Zuschneiden: Nur einen Teil dieses Fensters zeigen (die Wellenformen einer DJ-App, eine Chat-Spalte) und groß darstellen.
+Cropped: only part of this window shows. Click to change the part or show the whole window again.	Zugeschnitten: Nur ein Teil dieses Fensters ist zu sehen. Klicken, um den Ausschnitt zu ändern oder das ganze Fenster wieder zu zeigen.
+Curve	Kurve
+Customise buttons	Tasten anpassen
+DEV	DEV
+DJ layout	DJ-Layout
+Dark	Dunkel
+Darken	Abdunkeln
+Darkens everything you see, games and the dashboard too, on top of your headset's own brightness (it doesn't change the screen's brightness itself). It stays after RSOverlay closes; set it back to 100 % to undo.	Dunkelt alles ab, was du siehst, auch Spiele und das Dashboard, zusätzlich zur Helligkeit deines Headsets (die Helligkeit des Displays selbst ändert sich nicht). Bleibt nach dem Schließen von RSOverlay erhalten; zum Rückgängigmachen wieder auf 100 % stellen.
+Darkens the image so the clock stays easy to read	Dunkelt das Bild ab, damit die Uhr gut lesbar bleibt
+Dashboard	Dashboard
+Date	Datum
+Default	Standard
+Default compact set	Kompakter Standardsatz
+Default follows the sounds above. Silent still shows the toast, just without sound; to hide an app's toasts too, use Mute in the history. An app that asks for no sound stays silent.	Standard folgt den Tönen oben. Lautlos zeigt den Hinweis weiterhin, nur ohne Ton; um auch die Hinweise einer App auszublenden, nutze Stumm im Verlauf. Eine App, die keinen Ton anfordert, bleibt lautlos.
+Default sharpness	Standard-Schärfe
+Delete	Löschen
+Desktop	Desktop
+Desktop and window capture	Desktop- und Fensteraufnahme
+Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share.	Desktop- und Fensteraufnahme ist hier nicht verfügbar. Sie braucht eine Desktop-Sitzung mit dem XDG-Desktop-Portal (GNOME, KDE, ...) und PipeWire oder eine X11-Sitzung; das Headset Steam Frame selbst hat keinen Desktop zum Teilen.
+Devices	Geräte
+Devices ({0} hidden)	Geräte ({0} ausgeblendet)
+Dim filter	Dimm-Filter
+Discord	Discord
+Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add "Toggle Mute" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.	Discord hat keine eigene Stummschalt-Taste: Öffne in Discord Benutzereinstellungen > Tastenkombinationen, füge „Stummschalten umschalten“ hinzu und nimm eine Kombination auf, die sonst nichts nutzt (F13 bis F24 sind sicher). Tippe dieselbe hier ein. RSOverlay drückt sie jedes Mal, wenn du mit der Mikro-Taste oder der Belegung stumm- oder wieder einschaltest (in den Halten-Modi beim Drücken und beim Loslassen), sodass Discord auch sein rotes Stumm anzeigt. Dein Windows-Mikro ist in jedem Fall stummgeschaltet; Discords Stummschaltung ändert nur sein Symbol und was der Server anzeigt. RSOverlay kann Discords Zustand nicht sehen: Wenn du Discords eigene Stummschaltung von Hand klickst, laufen beide auseinander, und ein weiterer Druck auf Mikro bringt sie wieder in Einklang.
+Discord's key	Discord-Taste
+Distance	Entfernung
+Distance walked	Gelaufene Strecke
+Dock	Andocken
+Dock to {0}	An {0} andocken
+Docked to the panels beside it — they move together. Unlink to move this one alone.	An die Panels daneben angedockt – sie bewegen sich zusammen. Lösen, um dieses allein zu bewegen.
+Done	Fertig
+Double-click delay	Doppelklick-Zeit
+Downloading {0} / {1} MB	Lade {0} / {1} MB herunter
+Downloading {0} MB	Lade {0} MB herunter
+Downloads the new version in the background, checks its SHA-256 and swaps it in. It starts the next time RSOverlay starts; nothing restarts on its own.	Lädt die neue Version im Hintergrund herunter, prüft ihren SHA-256 und tauscht sie ein. Sie startet beim nächsten Start von RSOverlay; nichts startet von selbst neu.
+Downloads the new version, checks it, and swaps it in. You restart when it suits you.	Lädt die neue Version herunter, prüft sie und tauscht sie ein. Du startest neu, wann es dir passt.
+Draw a beam from each controller while it points at a panel	Zeichnet einen Strahl von jedem Controller, solange er auf ein Panel zeigt
+Drop PNG or JPG images here, then Refresh	PNG- oder JPG-Bilder hier ablegen, dann Aktualisieren
+Drop a window beside another and their edges join: they move together until you Unlink. Off: windows never snap or link. Already linked windows stay linked until you Unlink them.	Leg ein Fenster neben ein anderes, und ihre Kanten verbinden sich: Sie bewegen sich zusammen, bis du sie löst. Aus: Fenster rasten nie ein und verbinden sich nicht. Bereits verbundene Fenster bleiben verbunden, bis du sie löst.
+Dropped frames	Verlorene Frames
+Dropped frames --	Verlorene Frames --
+Edit	Bearbeiten
+Every key press buzzes the controller, no sound	Jeder Tastendruck lässt den Controller vibrieren, kein Ton
+FPS	FPS
+Fade all RSOverlay panels out while SteamVR's own dashboard is up	Alle RSOverlay-Panels ausblenden, solange das eigene Dashboard von SteamVR offen ist
+Fast	Schnell
+Favourites	Favoriten
+Filter windows…	Fenster filtern …
+Finds the running rekordbox or Serato DJ window and floats it in front of you	Findet das laufende rekordbox- oder Serato-DJ-Fenster und lässt es vor dir schweben
+Finish editing the compact wrist	Bearbeiten der kompakten Handgelenk-Leiste beenden
+Focus	Fokus
+Focus mode: hold back notifications and dim the windows you aren't looking at	Fokus-Modus: Benachrichtigungen zurückhalten und Fenster abdunkeln, die du nicht ansiehst
+Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard	Fokussiertes Fenster läuft als Administrator – Windows (UAC) blockiert VR-Eingaben; nutze deine PC-Tastatur
+Follow Windows / your desktop: AMOLED when it's dark, Light when it's light	Folgt Windows / deinem Desktop: AMOLED, wenn es dunkel ist, Hell, wenn es hell ist
+For a button on your controller, bind "Microphone mute / push-to-talk" in SteamVR's controller bindings (nothing is bound by default).	Für eine Taste an deinem Controller binde „Mikrofon stumm / Push-to-Talk“ in der Controller-Belegung von SteamVR (standardmäßig ist nichts belegt).
+For noticeably shaky hands	Für deutlich zittrige Hände
+For shaky hands: the laser holds still while you aim and stays quick when you move on purpose. Stronger also lets a click wobble more before it becomes a drag.	Für zittrige Hände: Der Laser bleibt ruhig, während du zielst, und bleibt flink, wenn du dich absichtlich bewegst. Stärker lässt einen Klick auch mehr wackeln, bevor er zum Ziehen wird.
+For sims and seated play with a controller: button combinations that open the dashboard, recenter or show the keyboard. Off by default so your game's controls are never touched.	Für Simulationen und Spielen im Sitzen mit Controller: Tastenkombinationen, die das Dashboard öffnen, neu zentrieren oder die Tastatur zeigen. Standardmäßig aus, damit die Steuerung deines Spiels nie angetastet wird.
+For strong tremors: steadiest aim, clicks forgive the most wobble	Für starkes Zittern: ruhigstes Zielen, Klicks verzeihen am meisten Wackeln
+Forgets the imported bindings; RSOverlay's defaults are back the next time it starts in VR (restart SteamVR after)	Vergisst die importierten Belegungen; die Standards von RSOverlay sind beim nächsten Start in VR wieder da (danach SteamVR neu starten)
+Frame	Frame
+Frame rate, CPU and GPU frame times, reprojection, load and GPU temperature, once a second. Stays on this PC.	Framerate, CPU- und GPU-Frame-Zeiten, Reprojektion, Last und GPU-Temperatur, einmal pro Sekunde. Bleibt auf diesem PC.
+Frame time	Frame-Zeit
+Frame time --	Frame-Zeit --
+Frame time: CPU (game + SteamVR) and GPU, per frame. Red when either is over the budget below	Frame-Zeit: CPU (Spiel + SteamVR) und GPU, pro Frame. Rot, wenn eines über dem Budget unten liegt
+Frames	Frames
+Frames SteamVR had to reuse because the game wasn't ready in time	Frames, die SteamVR wiederverwenden musste, weil das Spiel nicht rechtzeitig fertig war
+Frames SteamVR had to reuse because the game wasn't ready in time (lower is better)	Frames, die SteamVR wiederverwenden musste, weil das Spiel nicht rechtzeitig fertig war (weniger ist besser)
+Friends see "Using RSOverlay" (Desktop / In VR) with a timer. Needs the Discord desktop app, with User Settings › Activity Privacy › Share my activity on.	Freunde sehen „Using RSOverlay“ (Desktop / In VR) mit einem Timer. Braucht die Discord-Desktop-App, mit Benutzereinstellungen › Aktivitätsdatenschutz › Meine Aktivität teilen an.
+From	Von
+Full	Voll
+Full brightness	Volle Helligkeit
+Full click	Voller Klick
+Full frame rate even out of the corner of your eye (videos, a game you watch). Uses a little more GPU.	Volle Framerate auch im Augenwinkel (Videos, ein Spiel, das du beobachtest). Braucht etwas mehr GPU.
+Full toolbar (after More)	Volle Leiste (nach Mehr)
+Full. Delete one to save another	Voll. Lösche einen, um einen anderen zu speichern
+GPU	GPU
+GPU frame	GPU-Frame
+GPU peak	GPU-Spitze
+GPU {0} · core {1}	GPU {0} · Kern {1}
+GPU-to-GPU capture — zero CPU frame copies	GPU-zu-GPU-Aufnahme – keine CPU-Frame-Kopien
+Game frame rate / headset refresh rate (SteamVR)	Spiel-Framerate / Bildwiederholrate des Headsets (SteamVR)
+Game frames per second / your headset's refresh rate	Spiel-Frames pro Sekunde / Bildwiederholrate deines Headsets
+Gamepad	Gamepad
+Gamepad shortcuts	Gamepad-Kombinationen
+General	Allgemein
+Grab smoothing	Greif-Glättung
+Grab this panel and drop it onto another widget to merge them into tabs	Greif dieses Panel und lass es auf einem anderen Widget fallen, um sie zu Tabs zusammenzuführen
+HMD	HMD
+HMD-locked	HMD-fixiert
+Haptics only (silent)	Nur Haptik (lautlos)
+Head	Kopf
+Head movement along the floor, small jitter ignored	Kopfbewegung entlang des Bodens, kleines Zittern wird ignoriert
+Headset battery	Headset-Akku
+Heavy avatar: {0}	Aufwendiger Avatar: {0}
+Height	Höhe
+Held back mostly by the {0}	Hauptsächlich ausgebremst durch {0}
+Help	Hilfe
+Hidden	Ausgeblendet
+Hidden devices don't show anywhere and don't raise low-battery alerts	Ausgeblendete Geräte erscheinen nirgends und lösen keine Warnung bei niedrigem Akku aus
+Hidden on the compact wrist — tap to show	Auf der kompakten Leiste ausgeblendet – tippen zum Anzeigen
+Hidden panels cost nothing — not rendered	Ausgeblendete Panels kosten nichts – sie werden nicht gerendert
+Hide	Ausblenden
+Hide beyond	Ausblenden ab
+Hide every {0} window from this list	Alle {0}-Fenster aus dieser Liste ausblenden
+Hide hidden	Ausgeblendete verbergen
+Hide keyboard	Tastatur ausblenden
+Hide panels beyond angle	Panels jenseits des Winkels ausblenden
+Hide the keyboard	Die Tastatur ausblenden
+Hide while the SteamVR menu is open	Ausblenden, solange das SteamVR-Menü offen ist
+Hide wrist toolbar	Handgelenk-Leiste ausblenden
+High	Hoch
+High contrast	Hoher Kontrast
+History	Verlauf
+Hold the trigger on a word's first letter and sweep through the rest, then let go: the word is typed with a space. The bar offers other readings; tap one to swap it in. English for now. A quick tap still types one letter.	Halte den Trigger auf dem ersten Buchstaben eines Wortes, streiche über die übrigen und lass los: Das Wort wird mit Leerzeichen getippt. Die Leiste bietet andere Lesarten an; tippe eine an, um sie einzusetzen. Vorerst Englisch. Ein kurzes Tippen schreibt weiterhin einen Buchstaben.
+Hold the trigger still to right-click. Moving first still drags; letting go early still clicks.	Halte den Trigger still für einen Rechtsklick. Vorher bewegen zieht weiterhin; früh loslassen klickt weiterhin.
+Hold to reset the session stats (cable turns, distance, frames)	Halten, um die Sitzungsstatistik zurückzusetzen (Kabeldrehungen, Strecke, Frames)
+Hold {0} on a panel to carry it. Push the {1} up or down to bring it closer or further, left or right to resize.	Halte {0} auf einem Panel, um es zu tragen. Schiebe den {1} hoch oder runter, um es näher oder weiter weg zu holen, nach links oder rechts, um die Größe zu ändern.
+Home	Start
+How big the wrist toolbar is. In VR you can also grab it and push the stick left / right.	Wie groß die Handgelenk-Leiste ist. In VR kannst du sie auch greifen und den Stick nach links / rechts schieben.
+How far you have physically turned since the start, so you know which way to untwist the headset cable	Wie weit du dich seit dem Start physisch gedreht hast, damit du weißt, in welche Richtung du das Headset-Kabel entdrehen musst
+How far you pull the trigger to click. Full click = only the trigger's own click (Index). Lower = lighter clicks.	Wie weit du den Trigger für einen Klick ziehst. Voller Klick = nur der eigene Klick des Triggers (Index). Niedriger = leichtere Klicks.
+How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.	Wie oft Panels, die du nicht ansiehst, aktualisiert werden. Niedriger spart GPU für dein Spiel; erhöhe es, um im Augenwinkel ein Video zu schauen.
+Import	Importieren
+Import again	Erneut importieren
+Import from XSOverlay	Von XSOverlay importieren
+Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).	Importierte Belegungen entfernt: Die von RSOverlay sind beim nächsten Start in VR wieder da (dann SteamVR neu starten).
+In VR, toasts float in front of you:	In VR schweben Hinweise vor dir:
+In use: shown after your first dictation	Im Einsatz: erscheint nach deinem ersten Diktat
+In use: {0}	Im Einsatz: {0}
+Include test builds	Test-Builds einbeziehen
+Input	Eingabe
+Input forwarding	Eingabe-Weiterleitung
+Install update	Update installieren
+Install updates automatically	Updates automatisch installieren
+It starts next time RSOverlay starts (Restart now in Settings > Updates).	Es startet beim nächsten Start von RSOverlay (Jetzt neu starten unter Einstellungen > Updates).
+It's waiting in VR now.	Es wartet jetzt in VR.
+KEYBOARD	TASTATUR
+Keep smooth when not looking	Flüssig halten, wenn nicht angesehen
+Keep that panel as it is; picks open new panels again	Dieses Panel so lassen; Auswahlen öffnen wieder neue Panels
+Key presses	Tastendrücke
+Keyboard	Tastatur
+Keyboard and voice	Tastatur und Sprache
+Keyboard layout	Tastaturlayout
+L hand	L-Hand
+LISTENING {0}s · press the mic again when you're done	ZUHÖREN {0}s · drücke das Mikro erneut, wenn du fertig bist
+Language	Sprache
+Laser angle	Laserwinkel
+Laser beams	Laserstrahlen
+Laser hand	Laser-Hand
+Layout	Layout
+Layout slots	Layout-Plätze
+Layouts	Layouts
+Layouts are saved and loaded from inside VR. Slots saved there show up here.	Layouts werden in VR gespeichert und geladen. Dort gespeicherte Plätze erscheinen hier.
+Left	Links
+Left hand	Linke Hand
+Less	Weniger
+Lets friends open the project page (Discord hides it on your own view)	Lässt Freunde die Projektseite öffnen (Discord blendet sie in deiner eigenen Ansicht aus)
+Light	Hell
+Light background, white cards, dark text	Heller Hintergrund, weiße Karten, dunkler Text
+Live. Hold the Mic binding to mute. Click to mute	Live. Halte die Mikro-Belegung zum Stummschalten. Klicken zum Stummschalten
+Load	Laden
+Load at VR startup	Beim VR-Start laden
+Load this slot	Diesen Platz laden
+Load this slot at startup	Diesen Platz beim Start laden
+Loading audio devices	Lade Audiogeräte
+Local build: update checks are off (only release builds update).	Lokaler Build: Update-Prüfung ist aus (nur Release-Builds aktualisieren sich).
+Long-press for right click	Lange drücken für Rechtsklick
+Long-press time	Haltedauer
+Macros	Makros
+Make page, toast and highlight transitions instant	Übergänge von Seiten, Hinweisen und Hervorhebungen sofort ausführen
+Make this panel big enough to read its text from where you are (up to 90° of your view)	Mach dieses Panel groß genug, um den Text von deinem Standort aus zu lesen (bis zu 90° deines Sichtfelds)
+Master	Master
+Media	Medien
+Media theme	Medien-Design
+Media · shows while something plays	Medien · erscheint, solange etwas läuft
+Medium	Mittel
+Mic	Mikro
+Microphone	Mikrofon
+Microphone mute	Mikrofon stumm
+Microphone mute and push-to-talk	Mikrofon stumm und Push-to-Talk
+Midnight	Mitternacht
+Minimal	Minimal
+Mirror	Spiegeln
+Mirrors what your desktop notifies (chat, mail, ...) as toasts. Reads notifications from the session bus; nothing is stored or sent anywhere. Muting an app below works for these too.	Spiegelt, was dein Desktop meldet (Chat, Mail, ...), als Hinweise. Liest Benachrichtigungen vom Session-Bus; nichts wird gespeichert oder irgendwohin gesendet. Das Stummschalten einer App weiter unten wirkt auch hier.
+Mode	Modus
+Model	Modell
+Monitor {0}	Monitor {0}
+More	Mehr
+Mouse follows the laser	Maus folgt dem Laser
+Move and resize	Verschieben und Größe ändern
+Moving · {0} cm wide · {1} m away	Verschieben · {0} cm breit · {1} m entfernt
+Moving/resizing a panel always shows an accent outline + size readout, with a haptic tick on grab and release.	Beim Verschieben oder Ändern der Größe eines Panels erscheinen immer ein Akzent-Umriss und eine Größenanzeige, mit haptischem Tick beim Greifen und Loslassen.
+Music volume down	Musik leiser
+Music volume up	Musik lauter
+Mute	Stumm
+Mute VRChat while dictating	VRChat beim Diktieren stummschalten
+Mute or unmute your microphone (Windows' own mute, so Discord and games go silent too)	Dein Mikrofon stumm- oder wieder einschalten (die Windows-Stummschaltung selbst, also werden auch Discord und Spiele still)
+Mute {0}: its notifications go to history only, no toast or sound	{0} stummschalten: Benachrichtigungen landen nur im Verlauf, ohne Hinweis oder Ton
+Muted	Stumm
+Muted until you hold the Mic binding. Click to leave it open	Stumm, bis du die Mikro-Belegung hältst. Klicken, um es offen zu lassen
+Muted. Click to unmute	Stumm. Klicken zum Einschalten
+Muted:	Stumm:
+Mutes your VRChat mic while you dictate and unmutes it after, so the world doesn't hear you (VRChat OSC on, Toggle Voice). Listens on VRChat's OSC output port 9001: turn this off if another OSC app needs that port.	Schaltet dein VRChat-Mikro beim Diktieren stumm und danach wieder ein, damit die Welt dich nicht hört (VRChat OSC an, Toggle Voice). Lauscht auf dem OSC-Ausgabeport 9001 von VRChat: Schalte das aus, wenn eine andere OSC-App diesen Port braucht.
+Mutes your Windows microphone itself, so Discord, VRChat and every other app go silent at once.	Schaltet dein Windows-Mikrofon selbst stumm, sodass Discord, VRChat und jede andere App sofort still sind.
+Mutes your system microphone itself, so Discord, VRChat and every other app go silent at once.	Schaltet dein System-Mikrofon selbst stumm, sodass Discord, VRChat und jede andere App sofort still sind.
+My theme	Mein Design
+Native Rust — no browser engine	Natives Rust – keine Browser-Engine
+New	Neu
+New version	Neue Version
+Next	Weiter
+Next slot	Nächster Platz
+Next track	Nächster Titel
+Night light	Nachtlicht
+No alerts	Keine Warnungen
+No devices found	Keine Geräte gefunden
+No microphone found	Kein Mikrofon gefunden
+No wrist overlay at all. Open the dashboard with a double-press of A / X (or the menu button) on the wrist hand.	Überhaupt kein Handgelenk-Overlay. Öffne das Dashboard mit einem Doppeldruck auf A / X (oder die Menütaste) an der Handgelenk-Hand.
+None	Keine
+None yet. In VR, put the keyboard where you like it, then tap the star on its bar and Save.	Noch keine. Platziere in VR die Tastatur, wo du willst, tippe dann auf den Stern in ihrer Leiste und auf Speichern.
+Not available in this build	In diesem Build nicht verfügbar
+Not connected	Nicht verbunden
+Not imported (no equivalent)	Nicht importiert (kein Äquivalent)
+Not now	Jetzt nicht
+Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.	In XSOverlay oder SteamVR wird nichts geändert. Die Einstellungen von RSOverlay werden zuvor gesichert.
+Nothing is shared yet: press the button above and pick a screen or window.	Noch nichts ist geteilt: Drücke die Taste oben und wähle einen Bildschirm oder ein Fenster.
+Nothing was changed.	Es wurde nichts geändert.
+Nothing was changed. You can get it from the release page instead.	Es wurde nichts geändert. Du kannst es stattdessen von der Release-Seite holen.
+Notification history	Benachrichtigungsverlauf
+Notifications	Benachrichtigungen
+Notifications · {0} unread	Benachrichtigungen · {0} ungelesen
+Now playing	Läuft gerade
+Number of open windows	Anzahl offener Fenster
+Numpad	Ziffernblock
+OSC /avatar/parameters/{0}/HMD, {1}/LeftHand, {2}/Charging/HMD ... (float 0-1 / bool)	OSC /avatar/parameters/{0}/HMD, {1}/LeftHand, {2}/Charging/HMD ... (float 0-1 / bool)
+Off	Aus
+Off. Turn it on to see how each session went, and what slowed it down.	Aus. Schalte es ein, um zu sehen, wie jede Sitzung lief und was sie ausgebremst hat.
+On	An
+On: pointing at a window moves your real mouse (hover menus, tooltips). Off: the mouse only moves when you click or drag, so it stays put while you look around.	An: Zeigen auf ein Fenster bewegt deine echte Maus (Hover-Menüs, Tooltips). Aus: Die Maus bewegt sich nur bei Klick oder Ziehen und bleibt still, während du dich umsiehst.
+One CSV per session (a row per second) for a spreadsheet. The last 100 sessions are kept.	Eine CSV pro Sitzung (eine Zeile pro Sekunde) für eine Tabellenkalkulation. Die letzten 100 Sitzungen bleiben erhalten.
+One stick action at a time	Jeweils nur eine Stick-Aktion
+Opacity	Deckkraft
+Open every monitor at once, arranged in an arc around you (left to right as on your desk)	Alle Monitore auf einmal öffnen, im Bogen um dich angeordnet (links nach rechts wie auf deinem Schreibtisch)
+Open folder	Ordner öffnen
+Open logs	Logs öffnen
+Open notifications	Benachrichtigungen öffnen
+Open or close the dashboard	Dashboard öffnen oder schließen
+Open sounds folder	Sounds-Ordner öffnen
+Open the dashboard by double-pressing {0} on your left controller, or with Dashboard on your wrist. Settings has the rest.	Öffne das Dashboard mit einem Doppeldruck auf {0} am linken Controller oder mit Dashboard am Handgelenk. Der Rest steht in den Einstellungen.
+Open the dashboard with Dashboard on your wrist. Settings has the rest.	Öffne das Dashboard mit Dashboard am Handgelenk. Der Rest steht in den Einstellungen.
+Open themes folder	Design-Ordner öffnen
+Open. Click to mute again	Offen. Klicken, um wieder stummzuschalten
+Opens a new bug report with your version filled in	Öffnet einen neuen Fehlerbericht mit deiner Version
+Opens the release in your browser	Öffnet das Release in deinem Browser
+Outline where typing goes	Umriss, wohin getippt wird
+PC performance	PC-Leistung
+Page	Seite
+Panel resolution	Panel-Auflösung
+Panels fade out when you look at them from further off-axis than this	Panels blenden aus, wenn du sie aus einem größeren Winkel als diesem ansiehst
+Paper	Papier
+Paste	Einfügen
+Pause	Pause
+Performance log	Leistungslog
+Pick a different window or monitor for this panel: it stays where it is (Settings › VR panels › Size preservation decides its new size)	Wähle ein anderes Fenster oder einen anderen Monitor für dieses Panel: Es bleibt, wo es ist (Einstellungen › VR-Panels › Größenerhalt bestimmt die neue Größe)
+Pick a window or monitor — it opens floating in front of you. Grip to carry it, dock it from its toolbar.	Wähle ein Fenster oder einen Monitor – es öffnet sich schwebend vor dir. Mit Grip tragen, über die Leiste andocken.
+Pick what the “{0}” panel shows instead	Wähle, was das Panel „{0}“ stattdessen zeigt
+Pin	Fixieren
+Pin to have the dashboard reopen right here instead of in front of you.	Fixieren, damit sich das Dashboard genau hier wieder öffnet statt vor dir.
+Pin to keep this one visible when the wrist Windows button hides your windows.	Fixieren, damit dieses sichtbar bleibt, wenn die Fenster-Taste am Handgelenk deine Fenster ausblendet.
+Pinned	Fixiert
+Pinned: stays visible when the wrist Windows button hides your windows. Click to unpin.	Fixiert: bleibt sichtbar, wenn die Fenster-Taste am Handgelenk deine Fenster ausblendet. Klicken zum Lösen.
+Pinned: the dashboard reopens right here instead of in front of you. Click to unpin.	Fixiert: Das Dashboard öffnet sich genau hier statt vor dir. Klicken zum Lösen.
+Place my DJ software	Meine DJ-Software platzieren
+Placed {0}	{0} platziert
+Placed {0} and its second window	{0} und sein zweites Fenster platziert
+Placement	Platzierung
+Play	Abspielen
+Play / pause	Wiedergabe / Pause
+Play a short chime in VR with the low-battery alert	Bei der Warnung vor niedrigem Akku einen kurzen Ton in VR abspielen
+Point and click	Zeigen und klicken
+Point at it to carry on.	Zeig darauf, um weiterzumachen.
+Point just outside a window's edge or corner: a handle appears next to it. Hold the trigger and drag to resize it.	Zeig knapp neben die Kante oder Ecke eines Fensters: Daneben erscheint ein Griff. Halte den Trigger und zieh, um die Größe zu ändern.
+Pointer	Zeiger
+Pointer size	Zeigergröße
+Pop out	Abtrennen
+Pop out as a floating widget	Als schwebendes Widget abtrennen
+Post ♪ Title — Artist to the chatbox on track change	♪ Titel — Interpret beim Titelwechsel in die Chatbox posten
+Press Add on your wrist, then pick a monitor or an open window. It appears in front of you.	Drücke am Handgelenk auf Hinzufügen und wähle dann einen Monitor oder ein offenes Fenster. Es erscheint vor dir.
+Press Next with the trigger to carry on.	Drücke mit dem Trigger auf Weiter, um fortzufahren.
+Press to mute, press again to unmute. RSOverlay leaves the mute as you set it, also when it closes.	Drücken zum Stummschalten, nochmal drücken zum Einschalten. RSOverlay lässt die Stummschaltung so, wie du sie gesetzt hast, auch beim Schließen.
+Pressed now: {0}	Jetzt gedrückt: {0}
+Previous	Vorherige
+Previous settings saved as {0}	Vorherige Einstellungen gesichert als {0}
+Previous slot	Vorheriger Platz
+Previous track	Vorheriger Titel
+Pull this tab out into its own panel	Diesen Tab in ein eigenes Panel herausziehen
+Push-to-mute: the mic is live except while you hold the Mic binding. Clicking the wrist button keeps it muted until you click again. When RSOverlay closes, the mic goes back to how it was before.	Push-to-Mute: Das Mikro ist live, außer solange du die Mikro-Belegung hältst. Ein Klick auf die Handgelenk-Taste hält es stumm, bis du erneut klickst. Beim Schließen von RSOverlay kehrt das Mikro in den vorherigen Zustand zurück.
+Push-to-talk: the mic is muted except while you hold the Mic binding. Clicking the wrist button leaves it open until you click again. When RSOverlay closes, the mic goes back to how it was before.	Push-to-Talk: Das Mikro ist stumm, außer solange du die Mikro-Belegung hältst. Ein Klick auf die Handgelenk-Taste lässt es offen, bis du erneut klickst. Beim Schließen von RSOverlay kehrt das Mikro in den vorherigen Zustand zurück.
+Put your headset on first	Setz zuerst dein Headset auf
+R hand	R-Hand
+RAM	RAM
+RAM --	RAM --
+RAM {0}/{1} GB	RAM {0}/{1} GB
+RSOverlay	RSOverlay
+RSOverlay performance	RSOverlay-Leistung
+RSOverlay {0} is installed	RSOverlay {0} ist installiert
+RSOverlay · {0}	RSOverlay · {0}
+RSOverlay's own footprint, for the curious. Your PC and game: the PC performance card.	Der eigene Fußabdruck von RSOverlay, für Neugierige. Dein PC und dein Spiel: die Karte PC-Leistung.
+Read the themes folder again after editing a file	Design-Ordner nach dem Bearbeiten einer Datei neu einlesen
+Readable size	Lesbare Größe
+Reads VRChat's own log and warns when someone loads an avatar heavy enough to lag everyone (dozens of particle systems, effects VRChat had to limit). Block them in VRChat to stop it. Nothing is changed in VRChat or sent anywhere.	Liest das eigene Log von VRChat und warnt, wenn jemand einen Avatar lädt, der so aufwendig ist, dass er alle ruckeln lässt (Dutzende Partikelsysteme, Effekte, die VRChat begrenzen musste). Blockiere ihn in VRChat, um das zu stoppen. In VRChat wird nichts geändert und nichts irgendwohin gesendet.
+Recenter	Neu zentrieren
+Recenter panels in front of you	Panels vor dir neu zentrieren
+Record how games run in VR	Aufzeichnen, wie Spiele in VR laufen
+Recording {0}	Aufzeichnung {0}
+Reduce motion	Bewegung reduzieren
+Refresh	Aktualisieren
+Refresh and size options for this window	Aktualisierungs- und Größenoptionen für dieses Fenster
+Release page	Release-Seite
+Reload	Neu laden
+Remove	Entfernen
+Reopen the windows and widgets you had open when VR last closed. A ★ startup slot takes precedence.	Öffnet die Fenster und Widgets wieder, die beim letzten VR-Ende offen waren. Ein ★-Startplatz hat Vorrang.
+Report a problem	Problem melden
+Reproj	Reproj
+Reprojected	Reprojiziert
+Reset	Zurücksetzen
+Reset all bindings	Alle Belegungen zurücksetzen
+Reset all settings	Alle Einstellungen zurücksetzen
+Reset defaults	Standard wiederherstellen
+Reset session stats	Sitzungsstatistik zurücksetzen
+Resetting bindings also forgets the ones imported from XSOverlay.	Beim Zurücksetzen der Belegungen werden auch die aus XSOverlay importierten vergessen.
+Resize handles on window edges	Griffe zur Größenänderung an Fensterkanten
+Resize the real window	Echtes Fenster in der Größe ändern
+Resizing · {0} cm wide	Größe ändern · {0} cm breit
+Resolution	Auflösung
+Restart as admin now	Jetzt als Admin neu starten
+Restart now	Jetzt neu starten
+Restore last session	Letzte Sitzung wiederherstellen
+Right	Rechts
+Right hand	Rechte Hand
+Run as administrator	Als Administrator ausführen
+Run on	Läuft auf
+Save	Speichern
+Save every floating window, widget and the keyboard — position, size and dock — into a slot. Tap a slot to load it; ★ loads it when VR starts.	Speichert jedes schwebende Fenster, Widget und die Tastatur – Position, Größe und Andockung – in einem Platz. Tippe einen Platz zum Laden; ★ lädt ihn beim VR-Start.
+Save here	Hier speichern
+Save report	Bericht speichern
+Save the current arrangement here	Aktuelle Anordnung hier speichern
+Save this keyboard as Favourite {0}	Diese Tastatur als Favorit {0} speichern
+Saved keyboard set-ups: where it floats, its size and layout, opacity, pin, repeat and VRChat mode. In VR, tap the star on the keyboard's bar to save the current one or switch.	Gespeicherte Tastatur-Setups: wo sie schwebt, Größe und Layout, Deckkraft, Fixierung, Wiederholung und VRChat-Modus. Tippe in VR auf den Stern in der Leiste der Tastatur, um die aktuelle zu speichern oder zu wechseln.
+Saved panel layouts	Gespeicherte Panel-Layouts
+Saves ready-to-paste text for VRChat's report form to Documents and opens it	Speichert einen fertigen Text für das Meldeformular von VRChat in Dokumente und öffnet ihn
+Scheduled	Geplant
+Scroll speed	Scroll-Tempo
+Search settings, pages, windows…	Einstellungen, Seiten, Fenster durchsuchen …
+See what's new in Settings > Updates.	Was neu ist, steht unter Einstellungen > Updates.
+Session timer	Sitzungs-Timer
+Set	Setzen
+Settings	Einstellungen
+Settings > Help shows this tutorial again.	Unter Einstellungen > Hilfe siehst du diese Einführung wieder.
+Settings > Updates	Einstellungen > Updates
+Settings > Updates to get it.	Einstellungen > Updates, um es zu holen.
+Settings are live now. Restart SteamVR so the new bindings show up in its binding screen.	Die Einstellungen sind jetzt aktiv. Starte SteamVR neu, damit die neuen Belegungen in dessen Belegungsansicht erscheinen.
+Share a screen or window…	Bildschirm oder Fenster teilen …
+Share now playing	Aktuelle Wiedergabe teilen
+Sharper text for high-resolution headsets (more GPU memory)	Schärferer Text für hochauflösende Headsets (mehr GPU-Speicher)
+Sharpest text, e.g. Bigscreen Beyond or Pimax (about 4× the GPU memory)	Schärfster Text, z. B. Bigscreen Beyond oder Pimax (etwa 4× GPU-Speicher)
+Show / hide cards	Karten ein- / ausblenden
+Show RSOverlay on my Discord profile	RSOverlay in meinem Discord-Profil zeigen
+Show all	Alle zeigen
+Show another window here	Hier ein anderes Fenster zeigen
+Show each device with the icon from your own SteamVR install (Index, Quest, Vive, trackers…). Off: RSOverlay's own icons.	Zeigt jedes Gerät mit dem Symbol aus deiner eigenen SteamVR-Installation (Index, Quest, Vive, Tracker …). Aus: eigene Symbole von RSOverlay.
+Show fewer	Weniger zeigen
+Show fewer options	Weniger Optionen zeigen
+Show hidden ({0})	Ausgeblendete zeigen ({0})
+Show more options	Mehr Optionen zeigen
+Show my desktop's notifications in VR	Benachrichtigungen meines Desktops in VR zeigen
+Show only the outlined part	Nur den umrandeten Teil zeigen
+Show or hide the keyboard	Tastatur ein- oder ausblenden
+Show or hide your windows and the keyboard, without the dashboard	Deine Fenster und die Tastatur ein- oder ausblenden, ohne das Dashboard
+Show the keyboard	Die Tastatur zeigen
+Show the tutorial again	Einführung erneut zeigen
+Show the whole window again	Das ganze Fenster wieder zeigen
+Show {0} in this list again	{0} wieder in dieser Liste zeigen
+Shown	Sichtbar
+Shown on the compact wrist — tap to hide	Auf der kompakten Leiste sichtbar – tippen zum Ausblenden
+Silent	Lautlos
+Size	Größe
+Size of the laser cursor and beam	Größe von Laser-Cursor und Strahl
+Size preservation	Größenerhalt
+Skip this version	Diese Version überspringen
+Skip tutorial	Einführung überspringen
+Skipped for now. Import whenever you like.	Vorerst übersprungen. Importiere, wann du willst.
+Slot {0}	Platz {0}
+Slot {0} · empty	Platz {0} · leer
+Snap	Einrasten
+Snap off: this window never joins other windows. Click to let it snap edge to edge again.	Einrasten aus: Dieses Fenster verbindet sich nie mit anderen. Klicken, damit es wieder Kante an Kante einrastet.
+Snap on: this window joins other windows edge to edge when you drop it beside them. Click to keep it apart.	Einrasten an: Dieses Fenster verbindet sich Kante an Kante mit anderen, wenn du es daneben ablegst. Klicken, um es getrennt zu halten.
+Snap windows together	Fenster aneinander einrasten
+Soft (default)	Weich (Standard)
+Song and artist, visible to everyone who can see your profile	Titel und Interpret, sichtbar für alle, die dein Profil sehen können
+Sound on mute / unmute	Ton beim Stumm- / Einschalten
+Sound pack	Sound-Paket
+Sound per app	Ton pro App
+Sound volume	Sound-Lautstärke
+Sounds + haptics	Töne + Haptik
+Split	Aufteilen
+Standard	Standard
+Start the cable turns, distance walked and dropped / reprojected frame counts from zero (on the wrist, hold one of those chips)	Kabeldrehungen, gelaufene Strecke und die Zähler für verlorene / reprojizierte Frames bei null neu starten (am Handgelenk einen dieser Chips halten)
+Start these counts from zero	Diese Zähler bei null beginnen
+Startup	Beim Start
+Startup logo	Startlogo
+Stats	Statistik
+Status chips	Status-Chips
+Steadier panels while you carry them (higher = calmer, a little more lag)	Ruhigere Panels beim Tragen (höher = ruhiger, etwas mehr Verzögerung)
+Steady pointer	Ruhiger Zeiger
+Steam Frame and PC	Steam Frame und PC
+SteamVR device icons	SteamVR-Gerätesymbole
+SteamVR draws the laser and decides clicks on RSOverlay's panels. The game doesn't get controller input while you point at a panel. Known to miss clicks on some setups; off uses RSOverlay's own laser.	SteamVR zeichnet den Laser und entscheidet über Klicks auf den Panels von RSOverlay. Das Spiel bekommt keine Controller-Eingaben, solange du auf ein Panel zeigst. Verpasst bekanntlich bei manchen Setups Klicks; aus nutzt den eigenen Laser von RSOverlay.
+SteamVR's bindings screen for RSOverlay. Opens in VR.	Belegungsansicht von SteamVR für RSOverlay. Öffnet sich in VR.
+SteamVR's bindings screen for RSOverlay: change which buttons click, grab, scroll and open the wrist. Opens in VR.	Belegungsansicht von SteamVR für RSOverlay: ändere, welche Tasten klicken, greifen, scrollen und das Handgelenk öffnen. Öffnet sich in VR.
+SteamVR's counts for the game since the start: {0}% dropped, {1}% reprojected of {2} frames shown	Zähler von SteamVR für das Spiel seit dem Start: {0} % verloren, {1} % reprojiziert von {2} gezeigten Frames
+Strong	Stark
+Swipe	Wischen
+Swipe typing	Wisch-Tippen
+Sync settings between your Steam Frame and PC	Einstellungen zwischen Steam Frame und PC synchronisieren
+System	System
+TRK	TRK
+TYPING INTO RSOVERLAY	TIPPEN IN RSOVERLAY
+TYPING INTO {0}	TIPPEN IN {0}
+Takes the edge off a slight tremor	Mildert leichtes Zittern
+Tap a text box and the keyboard opens, or press Keyboard on your wrist. The mic key on it types what you say.	Tippe auf ein Textfeld, und die Tastatur öffnet sich, oder drücke am Handgelenk auf Tastatur. Die Mikro-Taste darauf tippt, was du sagst.
+Tap again to reset bindings	Nochmal tippen, um die Belegung zurückzusetzen
+Tap again to reset everything	Nochmal tippen, um alles zurückzusetzen
+Test	Test
+Test build	Test-Build
+The content keeps its height: a wider window makes a wider panel	Der Inhalt behält seine Höhe: Ein breiteres Fenster ergibt ein breiteres Panel
+The content keeps its width: a taller window makes a taller panel	Der Inhalt behält seine Breite: Ein höheres Fenster ergibt ein höheres Panel
+The import didn't finish: {0}	Der Import wurde nicht abgeschlossen: {0}
+The laser follows your hand exactly	Der Laser folgt deiner Hand genau
+The mic button on the VR keyboard.	Die Mikro-Taste auf der VR-Tastatur.
+The mic button on the VR keyboard: speak, press it again, and the text is typed (or added to your VRChat message). Speech is recognised on this PC (Whisper); nothing is sent anywhere.	Die Mikro-Taste auf der VR-Tastatur: sprich, drück sie erneut, und der Text wird getippt (oder deiner VRChat-Nachricht angehängt). Sprache wird auf diesem PC erkannt (Whisper); nichts wird irgendwohin gesendet.
+The microphone apps listen to. Sets the Windows default (Default, Multimedia and Communications) so every app follows.	Das Mikrofon, auf das Apps hören. Setzt den Windows-Standard (Standard, Multimedia und Kommunikation), damit jede App folgt.
+The most video memory in use and the hottest the GPU got	Der meiste genutzte Videospeicher und die höchste GPU-Temperatur
+The new window fits inside the panel's current frame	Das neue Fenster passt in den aktuellen Rahmen des Panels
+The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse.	Der Trigger berührt das Fenster wie ein Finger (Tippen, Ziehen, Wischen) statt wie ein Mausklick. Für touchfreundliche Apps; Rechts- / Mittelklick und Scrollen nutzen weiter die Maus.
+The volume mixer	Der Lautstärkemixer
+Theme	Design
+Then press the buttons together on your gamepad	Drücke dann die Tasten gemeinsam auf deinem Gamepad
+This release can only be downloaded from its page.	Dieses Release kann nur von seiner Seite heruntergeladen werden.
+This session	Diese Sitzung
+This window is running as administrator	Dieses Fenster läuft als Administrator
+Tilt	Neigen
+Tilt off: a held window always turns to face you. Click to rotate windows with your controller.	Neigen aus: Ein gehaltenes Fenster dreht sich immer zu dir. Klicken, um Fenster mit dem Controller zu drehen.
+Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.	Neigen an: Ein gehaltenes Fenster dreht sich mit deinem Controller (Handgelenk drehen oder kippen). Klicken, damit Fenster dir zugewandt bleiben.
+Tilt panels with the controller	Panels mit dem Controller neigen
+Tilt the laser up/down to match how you hold your controller	Neige den Laser nach oben/unten passend zu deiner Controller-Haltung
+Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)	Zeit pro Frame bei der Bildwiederholrate deines Headsets und wie viel davon die GPU übrig lässt (negativ = über Budget)
+Touch input	Touch-Eingabe
+Touch input for windows	Touch-Eingabe für Fenster
+Tracker	Tracker
+True black everywhere: unlit pixels on OLED headsets	Echtes Schwarz überall: unbeleuchtete Pixel bei OLED-Headsets
+Try again	Erneut versuchen
+Try the Keyboard button to carry on.	Versuch es mit der Tastatur-Taste, um fortzufahren.
+Type the combination you gave "Toggle Mute" in Discord. The key also reaches the game in front of you, so pick one it ignores.	Gib die Kombination ein, die du in Discord „Stummschalten umschalten“ gegeben hast. Die Taste erreicht auch das Spiel vor dir, also wähle eine, die es ignoriert.
+Typical (half the frames are faster) and the slowest 1%. Red when the typical frame takes longer than the headset allows	Typisch (die Hälfte der Frames ist schneller) und das langsamste 1 %. Rot, wenn der typische Frame länger dauert, als das Headset erlaubt
+Ultra	Ultra
+Unhide	Einblenden
+Unlink	Lösen
+Unmute	Ton an
+Unmute: show toasts and play sounds again	Ton an: Hinweise wieder zeigen und Töne abspielen
+Until	Bis
+Unwatched panels	Nicht beobachtete Panels
+Unwatched panels refresh rate	Aktualisierungsrate nicht beobachteter Panels
+Up to five ways to finish the word you're typing, above the keys; tap one to type the rest. English for now. Words you finish rank higher until RSOverlay closes.	Bis zu fünf Möglichkeiten, das Wort zu beenden, das du tippst, über den Tasten; tippe eine an, um den Rest zu tippen. Vorerst Englisch. Wörter, die du beendest, ranken höher, bis RSOverlay schließt.
+Update	Update
+Update didn't finish: {0}	Update nicht abgeschlossen: {0}
+Updated to RSOverlay {0}	Auf RSOverlay {0} aktualisiert
+Updates	Updates
+Updates are handled by Steam.	Updates übernimmt Steam.
+Use RSOverlay's own bindings	Eigene Belegung von RSOverlay nutzen
+Use SteamVR's laser (experimental)	SteamVR-Laser nutzen (experimentell)
+Uses a few CPU cores while transcribing. Slower, but touches neither the GPU nor video memory.	Nutzt beim Transkribieren einige CPU-Kerne. Langsamer, berührt aber weder GPU noch Videospeicher.
+VR	VR
+VR FPS	VR-FPS
+VR fps --	VR-FPS --
+VR panels	VR-Panels
+VR text size	VR-Textgröße
+VR · SteamVR frame timing	VR · SteamVR-Frame-Timing
+VRAM	VRAM
+VRAM --	VRAM --
+VRAM {0}/{1} GB	VRAM {0}/{1} GB
+VRChat	VRChat
+VRChat chatbox	VRChat-Chatbox
+VRChat message… (Enter sends)	VRChat-Nachricht … (Enter sendet)
+Version	Version
+Vibration	Vibration
+Voice typing	Spracheingabe
+Voice typing failed: {0}	Spracheingabe fehlgeschlagen: {0}
+Voice typing opens a muted mic	Spracheingabe öffnet ein stummes Mikro
+Volume	Lautstärke
+Volume mixer	Lautstärkemixer
+Waiting for Discord — is the desktop app running?	Warte auf Discord – läuft die Desktop-App?
+Waiting for a game in VR	Warte auf ein Spiel in VR
+Waiting for your desktop…	Warte auf deinen Desktop …
+Walked	Gelaufen
+Walked --	Gelaufen --
+Walked {0}	Gelaufen {0}
+Warm the whole headset, games too	Das ganze Headset wärmer färben, auch Spiele
+Warmth	Wärme
+Warn about lag-heavy VRChat avatars	Vor aufwendigen VRChat-Avataren warnen
+What I'm listening to	Was ich gerade höre
+What the wrist shows before you press More. In VR: More, then Edit, and tap items to show / hide them.	Was das Handgelenk zeigt, bevor du auf Mehr drückst. In VR: Mehr, dann Bearbeiten, und Einträge antippen zum Zeigen / Ausblenden.
+What's new in this version	Neu in dieser Version
+What's new in {0}	Neu in {0}
+When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size	Wenn ein Fenster-Panel seine Form ändert (du hast ein anderes Fenster darin gezeigt oder die Größe des Fensters wurde geändert): was gleich groß bleibt
+Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes.	Wo der Ton abgespielt wird. Setzt den Windows-Standard (Standard, Multimedia und Kommunikation), damit jede App folgt. SteamVR stellt es beim Schließen eventuell auf dein übliches Gerät zurück.
+While grabbing, the panel rotates with your hand. Off: it stays upright and faces you.	Beim Greifen dreht sich das Panel mit deiner Hand. Aus: Es bleibt aufrecht und dir zugewandt.
+While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.	Beim Greifen: Heranholen/Wegschieben (Stick hoch/runter) und Größe ändern (Stick links/rechts) vertragen sich nicht. Die Richtung, die du zuerst drückst, gewinnt, bis der Stick wieder in der Mitte ist.
+While the Frame streams your PC, both copies of RSOverlay find each other on your home network and keep your preferences the same (theme, wrist buttons, keyboard, notifications, laser and more). Windows, capture, audio devices and performance settings stay per device. Nothing leaves your network.	Während Steam Frame deinen PC streamt, finden sich beide Kopien von RSOverlay im Heimnetz und halten deine Einstellungen gleich (Design, Handgelenk-Tasten, Tastatur, Benachrichtigungen, Laser und mehr). Fenster, Aufnahme, Audiogeräte und Leistungseinstellungen bleiben pro Gerät. Nichts verlässt dein Netzwerk.
+While the game was running; core = the busiest CPU core	Während das Spiel lief; Kern = der am stärksten ausgelastete CPU-Kern
+While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.	Solange die Tastatur offen ist, eine dünne Linie um das Fenster, an das deine Tasten gehen. Die Leiste der Tastatur nennt das Programm in jedem Fall.
+While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.	Während du auf der VR-Tastatur diktierst, ist das Mikro eingeschaltet, danach wieder stumm. Beachte: Discord und das Spiel hören es währenddessen offen. Aus: Spracheingabe bittet dich, zuerst die Stummschaltung aufzuheben.
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.	Solange dein Laser auf einem Panel ist, bekommt das Spiel deine Trigger- / Tastendrücke nicht (keine versehentlichen Schüsse oder Menüklicks). Nutzt den Laser-Maus-Modus von SteamVR, der evtl. auch den eigenen Zeiger von SteamVR zeigt. Bitte melde, wie es sich verhält.
+Whisper base, 60 MB download on first use. Quick and fine for short messages.	Whisper base, 60 MB Download bei der ersten Nutzung. Schnell und gut für kurze Nachrichten.
+Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.	Whisper large-v3-turbo, 574 MB Download bei der ersten Nutzung. Mit Abstand am besten bei Akzenten und lauten Räumen. Braucht die GPU und etwa 1,6 GB freien Videospeicher: ein paar Sekunden pro Nachricht, langsamer, wenn ein aufwendiges Spiel den Videospeicher füllt. Auf der CPU wird stattdessen Genau genutzt.
+Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.	Whisper small, 190 MB Download bei der ersten Nutzung. Besser bei Akzenten und anderen Sprachen; etwas langsamer.
+Width	Breite
+Window	Fenster
+Window input	Fenster-Eingabe
+Window opacity: see your game world through this window (the toolbar stays solid)	Fenster-Deckkraft: sieh durch dieses Fenster deine Spielwelt (die Leiste bleibt deckend)
+Window toolbar	Fenster-Leiste
+Windows	Fenster
+Windows (UAC) blocks VR input to it — use your PC's mouse/keyboard,	Windows (UAC) blockiert VR-Eingaben dafür – nutze Maus/Tastatur deines PCs,
+Windows blocks VR input to apps running as administrator unless RSOverlay is elevated too. Applies at next launch.	Windows blockiert VR-Eingaben für Apps, die als Administrator laufen, außer RSOverlay ist ebenfalls erhöht. Gilt ab dem nächsten Start.
+Windows default	Windows-Standard
+Windows hide with the dashboard	Fenster verschwinden mit dem Dashboard
+Windows on the wrist shows or hides them again.	Fenster am Handgelenk zeigt oder verbirgt sie wieder.
+Windows only for now.	Vorerst nur Windows.
+Word suggestions	Wortvorschläge
+World	Welt
+World-pinned	Welt-fixiert
+Wrist	Handgelenk
+Wrist background	Handgelenk-Hintergrund
+Wrist look	Handgelenk-Look
+Wrist opacity	Handgelenk-Deckkraft
+Wrist size	Handgelenk-Größe
+Wrist toolbar	Handgelenk-Leiste
+Wrist toolbar buttons	Handgelenk-Leistentasten
+XSOverlay found on this PC	XSOverlay auf diesem PC gefunden
+XSOverlay found: {0}.	XSOverlay gefunden: {0}.
+XSOverlay's files aren't there any more	Die Dateien von XSOverlay sind nicht mehr da
+XSOverlay's settings weren't found on this PC.	Die Einstellungen von XSOverlay wurden auf diesem PC nicht gefunden.
+You can also drag a window's corner. Its bar docks it to a hand, your head or the room.	Du kannst auch an der Ecke eines Fensters ziehen. Seine Leiste dockt es an eine Hand, deinen Kopf oder den Raum an.
+You're set	Alles bereit
+You're up to date.	Du bist auf dem neuesten Stand.
+Your desktop asks what to share (a screen or a window). RSOverlay remembers screens, so they come back next time without asking.	Dein Desktop fragt, was geteilt werden soll (ein Bildschirm oder ein Fenster). RSOverlay merkt sich Bildschirme, sodass sie beim nächsten Mal ohne Nachfrage zurückkommen.
+Your layouts	Deine Layouts
+Your main monitor as one large curved screen in front of you, pinned	Dein Hauptmonitor als ein großer gebogener Bildschirm vor dir, fixiert
+Your mic is muted. Unmute it on the wrist, or let voice typing do it in Settings > Microphone.	Dein Mikro ist stumm. Heb die Stummschaltung am Handgelenk auf oder lass die Spracheingabe es unter Einstellungen > Mikrofon tun.
+Your wrist	Dein Handgelenk
+base = "{0}": use "amoled", "dark" or "light"	base = "{0}": nutze "amoled", "dark" oder "light"
+capture unavailable	Aufnahme nicht verfügbar
+chime when low	Ton bei niedrigem Stand
+clay	Lehm
+clicks on the mirror are inert	Klicks auf die Spiegelung bleiben wirkungslos
+clicks on the mirror reach the real desktop	Klicks auf die Spiegelung erreichen den echten Desktop
+download is damaged (checksum mismatch)	Download ist beschädigt (Prüfsumme stimmt nicht)
+fps over time, line = {0} Hz	FPS im Zeitverlauf, Linie = {0} Hz
+full in ~{0}	voll in ~{0}
+grip button	Grip-Taste
+heather	Heide
+hold: real	Halten: echt
+input injection unavailable in this mode	Eingabeinjektion in diesem Modus nicht verfügbar
+is running	läuft
+kraft	Kraft
+looking for windows…	suche Fenster …
+menu button	Menütaste
+message VRChat chatbox…	Nachricht an VRChat-Chatbox …
+no audio output device	kein Audioausgabegerät
+no battery-reporting devices	keine Geräte mit Akkumeldung
+no macros — hit Edit to add one	keine Makros – tippe auf Bearbeiten, um eines hinzuzufügen
+no monitor captured	kein Monitor aufgenommen
+no notifications yet	noch keine Benachrichtigungen
+not elevated — admin windows are view-only	nicht erhöht – Admin-Fenster nur ansehbar
+nothing playing	nichts läuft
+olive	Olive
+or enable Settings → Administrator → Run as administrator.	oder aktiviere Einstellungen → Administrator → Als Administrator ausführen.
+overlay fps	Overlay-FPS
+peak {0} ms	Spitze {0} ms
+press the buttons together…	drücke die Tasten gemeinsam …
+rekordbox or Serato DJ, large and tilted at deck height in front of you, with its second window (the browser) beside it. Crop it to the waveforms from a window's toolbar, then save the result into a slot.	rekordbox oder Serato DJ, groß und geneigt auf Deckhöhe vor dir, mit seinem zweiten Fenster (dem Browser) daneben. Schneide es über die Leiste des Fensters auf die Wellenformen zu und speichere das Ergebnis dann in einem Platz.
+repeat: on	Wiederholen: an
+rose	Rose
+running elevated — input reaches admin windows	läuft erhöht – Eingaben erreichen Admin-Fenster
+send to VRChat avatar	an VRChat-Avatar senden
+sent {0}	gesendet {0}
+share now playing	aktuelle Wiedergabe teilen
+sky	Himmel
+tip: bind OBS scenes to f13–f24	Tipp: OBS-Szenen an f13–f24 binden
+unknown colour "{0}" (known: {1})	unbekannte Farbe „{0}“ (bekannt: {1})
+warn below	warnen unter
+white	Weiß
+ws bind	ws bind
+{0} battery low	{0} Akku niedrig
+{0} widget	{0}-Widget
+~{0} left	~{0} übrig
+★ startup	★ Start
+⚡ Headset {0}% · charging	⚡ Headset {0} % · lädt
+🔋 Headset {0}%	🔋 Headset {0} %
+🔋 Headset {0}% · ~{1} left	🔋 Headset {0} % · ~{1} übrig
+Gentle	Leicht
+Look at your left wrist to begin	Sieh auf dein linkes Handgelenk, um zu beginnen
+Look at your right wrist to begin	Sieh auf dein rechtes Handgelenk, um zu beginnen
+Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	Sieh auf dein linkes Handgelenk. Dort ist die Leiste: Dashboard, Fenster, Tastatur, Hinzufügen und Neu zentrieren. Mehr zeigt den Rest.
+Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	Sieh auf dein rechtes Handgelenk. Dort ist die Leiste: Dashboard, Fenster, Tastatur, Hinzufügen und Neu zentrieren. Mehr zeigt den Rest.
+Imported. Settings: {0} · controller binding sets: {1}	Importiert. Einstellungen: {0} · Controller-Belegungen: {1}

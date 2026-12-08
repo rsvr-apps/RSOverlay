@@ -102,7 +102,7 @@ Last reviewed: M77 (2026-11-26).
 | Do-not-disturb | ✅ | M73: Focus mode on the wrist (also dims the windows you aren't working in) |
 | OSC device events (battery etc. → VRChat) | ✅ | M37, see [OSC.md](OSC.md) |
 | Discord Rich Presence | ✅ | M25 + built-in app, live toggle and sharing choices in Settings › Discord |
-| Localization | ❌ | English only for now. Translation tables exist for 9 languages (~40 keys) but the UI doesn't use them yet, so the language picker is hidden. Planned: route every string through the tables, then translations (ideally checked by native speakers), with the language picked automatically on first start from the language Windows is displayed in, not region or location (Settings can override) |
+| Localization | ✅ | The whole UI in English, German, French, Spanish, Brazilian Portuguese, Japanese, Russian, Simplified Chinese and Korean, with localized dates and times. Automatic follows the language Windows is displayed in (not region or location), English when that language isn't translated; Settings › General › Appearance overrides it. Translations are machine-drafted: corrections from native speakers welcome (`crates/rsoverlay-ui/i18n/*.tsv`) |
 | Moving over from XSO | ✅ | M79: Settings › Import from XSOverlay (offered once when its files are found, re-runnable): laser hand, keyboard opacity / sounds, double-click delay, haptics, pointer size, scroll speed, clip angle, wrist hide / opacity, 24 h clock, accent, battery warning, night light, notification height / distance, wrist background image, and the SteamVR bindings you chose per controller type (Click, Trigger pull, Grab, Stick, right / middle click + modifiers, Show / hide dashboard). Reads XSO's data files only, RSOverlay's config is backed up first. Not importable: wrist pose / scale, grab / push / scale speeds, keyboard sound packs, input method, per-window defaults, `Global` and recenter / simulation actions |
 | Updates | ✅ | M71: GitHub builds install updates automatically in the background (applied at next start; can be turned off); Steam builds update through Steam |
 | Plugin applications | ❌ | WASM-only, see ROADMAP non-goals |
@@ -126,8 +126,6 @@ Last reviewed: M77 (2026-11-26).
 
 ## Remaining gaps (value ÷ cost)
 
-1. Translate the whole UI (move every string into the i18n tables), then
-   more languages; on first start use the language Windows is displayed
-   in (not region / location).
-2. Headset-test the experimental input blocking; promote or replace it.
-3. HOTAS / DirectInput sim bindings.
+1. Headset-test the experimental input blocking; promote or replace it.
+2. HOTAS / DirectInput sim bindings.
+3. Native-speaker review of the translations; more languages.

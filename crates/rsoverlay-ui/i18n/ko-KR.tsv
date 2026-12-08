@@ -1,1 +1,721 @@
 # ko-KR UI translation: English<TAB>translation per line.
+ fps	 fps
+ ms	 ms
+ · keyboard	 · 키보드
++ add	+ 추가
+1 alert	경고 1개
+12 h	12시간
+24 h	24시간
+A second click this soon after the first, and close to it, lands exactly on it, so hand shake doesn't break double-clicks. 0 = off.	첫 클릭 직후 가까운 위치에서 두 번째 클릭을 하면 같은 지점을 누른 것으로 처리해서, 손이 떨려도 더블클릭이 끊기지 않아요. 0 = 끔.
+A short "RSOverlay is running" card in front of you when you put the headset on.	헤드셋을 쓰면 눈앞에 "RSOverlay 실행 중" 카드를 잠깐 보여줘요.
+A short soft chime, falling when the mic mutes and rising when it opens. Uses the alert volume (Settings > Notifications); silent at 0.	마이크가 음소거되면 낮아지고 켜지면 높아지는 짧고 부드러운 알림음이에요. 경고음 볼륨(설정 > 알림)을 따르며 0이면 소리가 나지 않아요.
+A short walkthrough in VR: pointing, your wrist, windows, moving panels and the keyboard.	VR에서 해 보는 짧은 안내예요: 가리키기, 손목, 창, 패널 옮기기, 키보드.
+A soft tap sound as well as the buzz	진동과 함께 가벼운 탭 소리도 나요
+A window's toolbar (dock, opacity, size, close) only appears while your laser is on it. Cleaner for watching a game or video.	창 도구 모음(도킹, 불투명도, 크기, 닫기)은 레이저가 창 위에 있을 때만 나타나요. 게임이나 영상을 볼 때 더 깔끔해요.
+AMOLED	AMOLED
+Accent color	강조 색상
+Accent colour follows the album art while music plays	음악이 재생되는 동안 강조 색상이 앨범 아트를 따라가요
+Accent, cards, placement, night light, VR, macros — back to defaults	강조 색상, 카드, 배치, 야간 조명, VR, 매크로를 기본값으로 되돌려요
+Accessibility	접근성
+Accurate	정확
+Add	추가
+Add a window or monitor	창 또는 모니터 추가
+Add window	창 추가
+Administrator	관리자
+Aim your controller's laser at this card and pull the trigger. That's a click, and it's how everything here works.	컨트롤러 레이저를 이 카드에 겨누고 트리거를 당겨 보세요. 그게 클릭이고, 여기서는 모든 조작을 이렇게 해요.
+Alerts	경고
+All monitors	모든 모니터
+All releases	모든 릴리스
+Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.	테스터용 사전 릴리스 빌드도 받아요(덜 안정적일 수 있어요). 테스트 빌드를 쓰는 중이면 기본으로 켜져 있어요.
+Also press Discord's mute key	Discord 음소거 키도 함께 누르기
+Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.	Vulkan을 지원하는 모든 그래픽 카드(NVIDIA, AMD, Intel)에서 쓸 수 있어요. CPU를 게임에 양보하고, 모델은 받아쓰는 동안에만 비디오 메모리에 올라가며 1~2분 쉬면 해제돼요. 쓸 수 있는 GPU가 없으면 알아서 CPU로 전환해요.
+Appearance	모양
+Apps that send notifications show up here.	알림을 보내는 앱이 여기에 표시돼요.
+Apps you hid from this list: show them again to open or unhide one	목록에서 숨긴 앱이에요. 다시 표시하려면 선택하세요
+Asks GitHub at startup and every few hours (one anonymous request).	시작할 때와 몇 시간마다 GitHub에 확인해요(익명 요청 1회).
+Audio	오디오
+Auto-hide window toolbars	창 도구 모음 자동 숨김
+Automatic	자동
+Automatic ({0})	자동 ({0})
+Available from inside VR	VR 안에서 사용할 수 있어요
+Average load	평균 부하
+Back	뒤로
+Background	배경
+Batteries	배터리
+Batteries · show when devices report them	배터리 · 기기가 알려줄 때 표시
+Battery	배터리
+Best	최고
+Big screen	큰 화면
+Bindings reset. Restart RSOverlay to finish.	바인딩을 초기화했어요. RSOverlay를 다시 시작하면 끝나요.
+Black background with dark grey cards and controls	검은 배경에 어두운 회색 카드와 컨트롤
+Block game input while pointing	가리키는 동안 게임 입력 차단
+Block game input while pointing (experimental)	가리키는 동안 게임 입력 차단 (실험적)
+Brightness	밝기
+Bring a window in	창 가져오기
+Bring your settings and controller bindings over: Settings > Import from XSOverlay.	설정과 컨트롤러 바인딩을 가져와요: 설정 > XSOverlay에서 가져오기.
+Budget	예산
+Built-in	기본 제공
+Built-in colour theme	기본 제공 색상 테마
+CPU	CPU
+CPU / GPU	CPU / GPU
+CPU frame	CPU 프레임
+CPU {0} · GPU {1}	CPU {0} · GPU {1}
+CPU {0} · GPU {1} ms	CPU {0} · GPU {1} ms
+Cable	케이블
+Cable turns	케이블 꼬임
+Cable turns --	케이블 꼬임 --
+Cancel	취소
+Capture a window or monitor	창 또는 모니터 캡처
+Chat	채팅
+Check again	다시 확인
+Check for updates automatically	업데이트 자동 확인
+Check now	지금 확인
+Checking and installing…	확인 및 설치 중…
+Checking…	확인 중…
+Choose what the compact wrist shows	간단 손목에 표시할 항목 선택
+Clear	지우기
+Clear accent, placement, card toggles back to defaults	강조 색상, 배치, 카드 토글을 기본값으로 되돌려요
+Clear all	모두 지우기
+Clear this slot	이 슬롯 비우기
+Click point	클릭 지점
+Click to mute	클릭하여 음소거
+Click to unmute	클릭하여 음소거 해제
+Clock	시계
+Clock and date format	시계 및 날짜 형식
+Close	닫기
+Close all	모두 닫기
+Close all floating panels	떠 있는 패널 모두 닫기
+Closes and reopens RSOverlay on the new version. Your settings and layouts are kept.	RSOverlay를 닫았다가 새 버전으로 다시 열어요. 설정과 레이아웃은 그대로 유지돼요.
+Compact	간단
+Compact wrist	간단 손목
+Compact wrist shows	간단 손목 표시 항목
+Connected — showing on your profile	연결됨 — 프로필에 표시 중
+Controller	컨트롤러
+Controller bindings	컨트롤러 바인딩
+Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	컨트롤러 바인딩을 RSOverlay 기본값으로 되돌려요(SteamVR에 기억된 선택과 XSOverlay에서 가져온 바인딩은 지워져요). 게임패드 조합, 마이크 바인딩의 모드, Discord 키도 함께 초기화돼요
+Controller vibration on clicks and grabs (0% = off)	클릭과 잡기 때 컨트롤러 진동 (0% = 끔)
+Copy	복사
+Core	코어
+Couldn't install it yet: {0}. Nothing was changed; it tries again at the next check.	아직 설치하지 못했어요: {0}. 변경된 것은 없고, 다음 확인 때 다시 시도해요.
+Couldn't open the DJ window (too many windows open?)	DJ 창을 열 수 없어요(열린 창이 너무 많나요?)
+Couldn't reach GitHub. Try again later.	GitHub에 연결할 수 없어요. 나중에 다시 시도해 주세요.
+Crop	자르기
+Crop a window	창 자르기
+Crop: drag over the part of the window to keep	자르기: 남길 창 부분을 드래그하세요
+Crop: show only part of this window (the waveforms of a DJ app, a chat column) and make it big.	자르기: 이 창의 일부(DJ 앱의 파형, 채팅 열 등)만 크게 보여줘요.
+Cropped: only part of this window shows. Click to change the part or show the whole window again.	잘림: 창의 일부만 보여요. 클릭하면 부분을 바꾸거나 전체 창으로 되돌려요.
+Curve	곡선
+Customise buttons	버튼 사용자 지정
+DEV	DEV
+DJ layout	DJ 레이아웃
+Dark	다크
+Darken	어둡게
+Darkens everything you see, games and the dashboard too, on top of your headset's own brightness (it doesn't change the screen's brightness itself). It stays after RSOverlay closes; set it back to 100 % to undo.	게임과 대시보드를 포함해 보이는 모든 것을 헤드셋 자체 밝기 위에서 더 어둡게 해요(화면 밝기 자체는 바뀌지 않아요). RSOverlay를 닫아도 유지돼요. 되돌리려면 100 %로 설정하세요.
+Darkens the image so the clock stays easy to read	시계가 잘 보이도록 이미지를 어둡게 해요
+Dashboard	대시보드
+Date	날짜
+Default	기본
+Default compact set	기본 간단 구성
+Default follows the sounds above. Silent still shows the toast, just without sound; to hide an app's toasts too, use Mute in the history. An app that asks for no sound stays silent.	'기본'은 위의 소리 설정을 따라요. '무음'도 토스트는 표시하지만 소리만 없어요. 앱의 토스트까지 숨기려면 기록에서 음소거를 사용하세요. 소리를 요청하지 않는 앱은 계속 무음이에요.
+Default sharpness	기본 선명도
+Delete	삭제
+Desktop	데스크톱
+Desktop and window capture	데스크톱 및 창 캡처
+Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share.	여기서는 데스크톱 및 창 캡처를 사용할 수 없어요. XDG 데스크톱 포털(GNOME, KDE 등)과 PipeWire가 있는 데스크톱 세션이나 X11 세션이 필요하며, Steam Frame 헤드셋 자체에는 공유할 데스크톱이 없어요.
+Devices	기기
+Devices ({0} hidden)	기기 ({0}개 숨김)
+Dim filter	디밍 필터
+Discord	Discord
+Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add "Toggle Mute" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.	Discord에는 자체 음소거 키가 없어요. Discord의 사용자 설정 > 단축키에서 "음소거 전환"을 추가하고 다른 곳에서 쓰지 않는 조합(F13~F24가 안전해요)을 기록한 다음, 같은 키를 여기에 입력하세요. 마이크 버튼이나 바인딩으로 음소거하거나 해제할 때마다 RSOverlay가 그 키를 눌러서 Discord에도 빨간 음소거 표시가 떠요(누르고 있는 동안 동작하는 모드에서는 누를 때와 뗄 때). Windows 마이크는 어느 쪽이든 음소거되고, Discord의 음소거는 아이콘과 서버에 보이는 상태만 바꿔요. RSOverlay는 Discord의 상태를 볼 수 없어서, Discord에서 직접 음소거를 누르면 둘이 어긋나요. 이때는 마이크를 한 번 더 누르면 맞춰져요.
+Discord's key	Discord 키
+Distance	거리
+Distance walked	이동 거리
+Dock	도킹
+Dock to {0}	{0}에 도킹
+Docked to the panels beside it — they move together. Unlink to move this one alone.	옆 패널에 도킹되어 함께 움직여요. 이 패널만 옮기려면 연결을 해제하세요.
+Done	완료
+Double-click delay	더블클릭 지연
+Downloading {0} / {1} MB	다운로드 중 {0} / {1} MB
+Downloading {0} MB	다운로드 중 {0} MB
+Downloads the new version in the background, checks its SHA-256 and swaps it in. It starts the next time RSOverlay starts; nothing restarts on its own.	새 버전을 백그라운드에서 내려받고 SHA-256을 확인한 뒤 교체해요. 다음에 RSOverlay를 시작할 때 적용되며, 저절로 재시작되지는 않아요.
+Downloads the new version, checks it, and swaps it in. You restart when it suits you.	새 버전을 내려받아 확인하고 교체해요. 재시작은 원할 때 하면 돼요.
+Draw a beam from each controller while it points at a panel	패널을 가리키는 동안 각 컨트롤러에서 빔을 그려요
+Drop PNG or JPG images here, then Refresh	PNG 또는 JPG 이미지를 여기에 놓은 다음 새로 고침을 누르세요
+Drop a window beside another and their edges join: they move together until you Unlink. Off: windows never snap or link. Already linked windows stay linked until you Unlink them.	창을 다른 창 옆에 놓으면 가장자리가 붙어서 연결을 해제할 때까지 함께 움직여요. 끄면 창이 붙거나 연결되지 않아요. 이미 연결된 창은 연결을 해제하기 전까지 유지돼요.
+Dropped frames	누락된 프레임
+Dropped frames --	누락된 프레임 --
+Edit	편집
+Every key press buzzes the controller, no sound	키를 누를 때마다 컨트롤러가 진동하고 소리는 없어요
+FPS	FPS
+Fade all RSOverlay panels out while SteamVR's own dashboard is up	SteamVR 대시보드가 열려 있는 동안 RSOverlay 패널을 모두 흐리게 해요
+Fast	빠름
+Favourites	즐겨찾기
+Filter windows…	창 필터…
+Finds the running rekordbox or Serato DJ window and floats it in front of you	실행 중인 rekordbox 또는 Serato DJ 창을 찾아 눈앞에 띄워요
+Finish editing the compact wrist	간단 손목 편집 마치기
+Focus	집중
+Focus mode: hold back notifications and dim the windows you aren't looking at	집중 모드: 알림을 보류하고 보고 있지 않은 창을 어둡게 해요
+Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard	입력 중인 창이 관리자 권한으로 실행 중이에요 — Windows(UAC)가 VR 입력을 막으니 PC 키보드를 사용하세요
+Follow Windows / your desktop: AMOLED when it's dark, Light when it's light	Windows / 데스크톱 설정을 따라가요: 어두우면 AMOLED, 밝으면 라이트
+For a button on your controller, bind "Microphone mute / push-to-talk" in SteamVR's controller bindings (nothing is bound by default).	컨트롤러 버튼으로 쓰려면 SteamVR 컨트롤러 바인딩에서 "마이크 음소거 / 푸시투토크"를 바인딩하세요(기본으로 바인딩된 것은 없어요).
+For noticeably shaky hands	손 떨림이 눈에 띄는 경우
+For shaky hands: the laser holds still while you aim and stays quick when you move on purpose. Stronger also lets a click wobble more before it becomes a drag.	손 떨림용: 조준하는 동안 레이저가 가만히 있고, 일부러 움직이면 빠르게 따라와요. 강하게 하면 클릭 중 흔들림도 더 허용해서 드래그로 바뀌지 않아요.
+For sims and seated play with a controller: button combinations that open the dashboard, recenter or show the keyboard. Off by default so your game's controls are never touched.	시뮬레이션이나 앉아서 컨트롤러로 하는 게임용: 버튼 조합으로 대시보드를 열고, 위치를 재설정하고, 키보드를 보여줘요. 게임 조작에 영향이 없도록 기본은 꺼져 있어요.
+For strong tremors: steadiest aim, clicks forgive the most wobble	심한 떨림용: 가장 안정적인 조준, 클릭 시 흔들림을 가장 많이 허용
+Forgets the imported bindings; RSOverlay's defaults are back the next time it starts in VR (restart SteamVR after)	가져온 바인딩을 지워요. 다음에 VR에서 시작할 때 RSOverlay 기본값으로 돌아와요(이후 SteamVR을 재시작하세요)
+Frame	프레임
+Frame rate, CPU and GPU frame times, reprojection, load and GPU temperature, once a second. Stays on this PC.	프레임 레이트, CPU와 GPU 프레임 시간, 리프로젝션, 부하, GPU 온도를 1초마다 기록해요. 이 PC에만 저장돼요.
+Frame time	프레임 시간
+Frame time --	프레임 시간 --
+Frame time: CPU (game + SteamVR) and GPU, per frame. Red when either is over the budget below	프레임 시간: 프레임당 CPU(게임 + SteamVR)와 GPU 시간. 둘 중 하나가 아래 예산을 넘으면 빨갛게 표시돼요
+Frames	프레임
+Frames SteamVR had to reuse because the game wasn't ready in time	게임이 제때 준비되지 않아 SteamVR이 재사용해야 했던 프레임
+Frames SteamVR had to reuse because the game wasn't ready in time (lower is better)	게임이 제때 준비되지 않아 SteamVR이 재사용해야 했던 프레임 (낮을수록 좋아요)
+Friends see "Using RSOverlay" (Desktop / In VR) with a timer. Needs the Discord desktop app, with User Settings › Activity Privacy › Share my activity on.	친구에게 타이머와 함께 "RSOverlay 사용 중"(데스크톱 / VR)이 보여요. Discord 데스크톱 앱이 필요하고, 사용자 설정 › 활동 개인 정보 › 내 활동 공유가 켜져 있어야 해요.
+From	부터
+Full	전체
+Full brightness	최대 밝기
+Full click	완전히 누름
+Full frame rate even out of the corner of your eye (videos, a game you watch). Uses a little more GPU.	곁눈질로 보는 것(영상, 지켜보는 게임)도 풀 프레임 레이트로 그려요. GPU를 조금 더 써요.
+Full toolbar (after More)	전체 도구 모음 (더보기 다음)
+Full. Delete one to save another	가득 참. 하나를 삭제해야 다른 걸 저장할 수 있어요
+GPU	GPU
+GPU frame	GPU 프레임
+GPU peak	GPU 최고치
+GPU {0} · core {1}	GPU {0} · 코어 {1}
+GPU-to-GPU capture — zero CPU frame copies	GPU 간 캡처 — CPU 프레임 복사 없음
+Game frame rate / headset refresh rate (SteamVR)	게임 프레임 레이트 / 헤드셋 주사율 (SteamVR)
+Game frames per second / your headset's refresh rate	초당 게임 프레임 / 헤드셋 주사율
+Gamepad	게임패드
+Gamepad shortcuts	게임패드 단축키
+General	일반
+Grab smoothing	잡기 스무딩
+Grab this panel and drop it onto another widget to merge them into tabs	이 패널을 잡아 다른 위젯 위에 놓으면 탭으로 합쳐져요
+HMD	HMD
+HMD-locked	HMD 고정
+Haptics only (silent)	진동만 (무음)
+Head	머리
+Head movement along the floor, small jitter ignored	바닥을 따라 머리가 움직인 거리예요. 작은 떨림은 무시해요
+Headset battery	헤드셋 배터리
+Heavy avatar: {0}	무거운 아바타: {0}
+Height	높이
+Held back mostly by the {0}	주요 원인: {0}
+Help	도움말
+Hidden	숨김
+Hidden devices don't show anywhere and don't raise low-battery alerts	숨긴 기기는 어디에도 표시되지 않고 배터리 부족 알림도 울리지 않아요
+Hidden on the compact wrist — tap to show	간단 손목에서 숨김 — 탭하여 표시
+Hidden panels cost nothing — not rendered	숨긴 패널은 렌더링하지 않아 부담이 없어요
+Hide	숨기기
+Hide beyond	범위 밖 숨기기
+Hide every {0} window from this list	{0} 창을 모두 이 목록에서 숨기기
+Hide hidden	숨긴 항목 접기
+Hide keyboard	키보드 숨기기
+Hide panels beyond angle	각도 밖 패널 숨기기
+Hide the keyboard	키보드 숨기기
+Hide while the SteamVR menu is open	SteamVR 메뉴가 열려 있는 동안 숨기기
+Hide wrist toolbar	손목 도구 모음 숨기기
+High	높음
+High contrast	고대비
+History	기록
+Hold the trigger on a word's first letter and sweep through the rest, then let go: the word is typed with a space. The bar offers other readings; tap one to swap it in. English for now. A quick tap still types one letter.	단어의 첫 글자에서 트리거를 누른 채 나머지 글자를 훑고 놓으면 단어가 띄어쓰기와 함께 입력돼요. 막대에 다른 후보도 나오니 탭해서 바꿀 수 있어요. 지금은 영어만 지원해요. 짧게 탭하면 글자 하나만 입력돼요.
+Hold the trigger still to right-click. Moving first still drags; letting go early still clicks.	트리거를 가만히 누르고 있으면 오른쪽 클릭이에요. 먼저 움직이면 여전히 드래그되고, 일찍 놓으면 여전히 클릭돼요.
+Hold to reset the session stats (cable turns, distance, frames)	길게 눌러 세션 통계(케이블 꼬임, 거리, 프레임)를 초기화해요
+Hold {0} on a panel to carry it. Push the {1} up or down to bring it closer or further, left or right to resize.	패널을 들려면 {0} 버튼을 누르고 있으세요. {1}: 위/아래로 밀면 가까이/멀리, 좌/우로 밀면 크기가 바뀌어요.
+Home	홈
+How big the wrist toolbar is. In VR you can also grab it and push the stick left / right.	손목 도구 모음의 크기예요. VR에서는 잡고 스틱을 좌/우로 밀어도 돼요.
+How far you have physically turned since the start, so you know which way to untwist the headset cable	시작한 뒤 실제로 몸을 얼마나 돌렸는지 보여줘서 헤드셋 케이블을 어느 쪽으로 풀지 알 수 있어요
+How far you pull the trigger to click. Full click = only the trigger's own click (Index). Lower = lighter clicks.	클릭하려면 트리거를 얼마나 당길지 정해요. 완전히 누름 = 트리거 자체의 클릭만(Index). 낮을수록 가볍게 클릭돼요.
+How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.	보지 않는 패널을 얼마나 자주 갱신할지 정해요. 낮추면 게임에 GPU를 더 쓸 수 있고, 높이면 곁눈질로 영상을 볼 수 있어요.
+Import	가져오기
+Import again	다시 가져오기
+Import from XSOverlay	XSOverlay에서 가져오기
+Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).	가져온 바인딩을 삭제했어요. 다음에 VR에서 시작할 때 RSOverlay 자체 바인딩이 돌아와요(이후 SteamVR을 재시작하세요).
+In VR, toasts float in front of you:	VR에서 토스트가 눈앞에 떠요:
+In use: shown after your first dictation	사용 중: 첫 받아쓰기 후에 표시돼요
+In use: {0}	사용 중: {0}
+Include test builds	테스트 빌드 포함
+Input	입력
+Input forwarding	입력 전달
+Install update	업데이트 설치
+Install updates automatically	업데이트 자동 설치
+It starts next time RSOverlay starts (Restart now in Settings > Updates).	다음에 RSOverlay를 시작할 때 적용돼요(설정 > 업데이트에서 지금 재시작).
+It's waiting in VR now.	지금 VR에서 기다리고 있어요.
+KEYBOARD	키보드
+Keep smooth when not looking	보지 않을 때도 부드럽게
+Keep that panel as it is; picks open new panels again	그 패널은 그대로 두고, 선택한 항목은 새 패널로 열려요
+Key presses	키 입력
+Keyboard	키보드
+Keyboard and voice	키보드와 음성
+Keyboard layout	키보드 레이아웃
+L hand	왼손
+LISTENING {0}s · press the mic again when you're done	듣는 중 {0}초 · 끝나면 마이크를 다시 누르세요
+Language	언어
+Laser angle	레이저 각도
+Laser beams	레이저 빔
+Laser hand	레이저 손
+Layout	레이아웃
+Layout slots	레이아웃 슬롯
+Layouts	레이아웃
+Layouts are saved and loaded from inside VR. Slots saved there show up here.	레이아웃은 VR 안에서 저장하고 불러와요. 거기서 저장한 슬롯이 여기에 표시돼요.
+Left	왼쪽
+Left hand	왼손
+Less	적게
+Lets friends open the project page (Discord hides it on your own view)	친구가 프로젝트 페이지를 열 수 있게 해요(Discord는 내 화면에서는 숨겨요)
+Light	라이트
+Light background, white cards, dark text	밝은 배경, 흰색 카드, 어두운 글자
+Live. Hold the Mic binding to mute. Click to mute	켜짐. 음소거하려면 마이크 바인딩을 누르고 있으세요. 클릭하면 음소거
+Load	불러오기
+Load at VR startup	VR 시작 시 불러오기
+Load this slot	이 슬롯 불러오기
+Load this slot at startup	시작할 때 이 슬롯 불러오기
+Loading audio devices	오디오 장치 불러오는 중
+Local build: update checks are off (only release builds update).	로컬 빌드: 업데이트 확인이 꺼져 있어요(릴리스 빌드만 업데이트돼요).
+Long-press for right click	길게 눌러 오른쪽 클릭
+Long-press time	길게 누르는 시간
+Macros	매크로
+Make page, toast and highlight transitions instant	페이지, 토스트, 강조 전환을 즉시 처리해요
+Make this panel big enough to read its text from where you are (up to 90° of your view)	지금 있는 곳에서 글자가 읽힐 만큼 이 패널을 크게 만들어요(시야의 최대 90°)
+Master	마스터
+Media	미디어
+Media theme	미디어 테마
+Media · shows while something plays	미디어 · 재생 중일 때 표시
+Medium	중간
+Mic	마이크
+Microphone	마이크
+Microphone mute	마이크 음소거
+Microphone mute and push-to-talk	마이크 음소거 및 푸시투토크
+Midnight	미드나이트
+Minimal	최소
+Mirror	미러
+Mirrors what your desktop notifies (chat, mail, ...) as toasts. Reads notifications from the session bus; nothing is stored or sent anywhere. Muting an app below works for these too.	데스크톱 알림(채팅, 메일 등)을 토스트로 보여줘요. 세션 버스에서 알림을 읽고, 저장하거나 어디로 보내지 않아요. 아래에서 앱을 음소거하면 여기에도 적용돼요.
+Mode	모드
+Model	모델
+Monitor {0}	모니터 {0}
+More	더보기
+Mouse follows the laser	마우스가 레이저를 따라감
+Move and resize	이동 및 크기 조절
+Moving · {0} cm wide · {1} m away	이동 중 · 너비 {0} cm · {1} m 거리
+Moving/resizing a panel always shows an accent outline + size readout, with a haptic tick on grab and release.	패널을 이동/크기 조절할 때 항상 강조 윤곽선과 크기 표시가 나타나고, 잡을 때와 놓을 때 촉각 틱이 느껴져요.
+Music volume down	음악 볼륨 낮추기
+Music volume up	음악 볼륨 높이기
+Mute	음소거
+Mute VRChat while dictating	받아쓰는 동안 VRChat 음소거
+Mute or unmute your microphone (Windows' own mute, so Discord and games go silent too)	마이크를 음소거하거나 해제해요(Windows 자체 음소거라서 Discord와 게임도 조용해져요)
+Mute {0}: its notifications go to history only, no toast or sound	{0} 음소거: 알림이 기록에만 남고 토스트와 소리는 없어요
+Muted	음소거됨
+Muted until you hold the Mic binding. Click to leave it open	마이크 바인딩을 누르고 있을 때까지 음소거돼요. 클릭하면 켜진 상태로 둬요
+Muted. Click to unmute	음소거됨. 클릭하여 해제
+Muted:	음소거:
+Mutes your VRChat mic while you dictate and unmutes it after, so the world doesn't hear you (VRChat OSC on, Toggle Voice). Listens on VRChat's OSC output port 9001: turn this off if another OSC app needs that port.	받아쓰는 동안 VRChat 마이크를 음소거하고 끝나면 해제해서 월드에 내 목소리가 들리지 않게 해요(VRChat OSC 켜짐, Toggle Voice). VRChat의 OSC 출력 포트 9001을 사용하니, 다른 OSC 앱이 그 포트를 써야 하면 이 옵션을 끄세요.
+Mutes your Windows microphone itself, so Discord, VRChat and every other app go silent at once.	Windows 마이크 자체를 음소거해서 Discord, VRChat 등 모든 앱이 한꺼번에 조용해져요.
+Mutes your system microphone itself, so Discord, VRChat and every other app go silent at once.	시스템 마이크 자체를 음소거해서 Discord, VRChat 등 모든 앱이 한꺼번에 조용해져요.
+My theme	내 테마
+Native Rust — no browser engine	네이티브 Rust — 브라우저 엔진 없음
+New	새로 만들기
+New version	새 버전
+Next	다음
+Next slot	다음 슬롯
+Next track	다음 곡
+Night light	야간 조명
+No alerts	경고 없음
+No devices found	기기를 찾을 수 없어요
+No microphone found	마이크를 찾을 수 없어요
+No wrist overlay at all. Open the dashboard with a double-press of A / X (or the menu button) on the wrist hand.	손목 오버레이를 아예 쓰지 않아요. 손목 쪽 손의 A / X(또는 메뉴 버튼)를 두 번 눌러 대시보드를 열어요.
+None	없음
+None yet. In VR, put the keyboard where you like it, then tap the star on its bar and Save.	아직 없어요. VR에서 키보드를 원하는 곳에 두고 막대의 별을 탭한 다음 저장하세요.
+Not available in this build	이 빌드에서는 사용할 수 없어요
+Not connected	연결 안 됨
+Not imported (no equivalent)	가져오지 않음 (대응 항목 없음)
+Not now	나중에
+Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.	XSOverlay와 SteamVR은 바뀌지 않아요. RSOverlay 설정은 먼저 백업해요.
+Nothing is shared yet: press the button above and pick a screen or window.	아직 공유 중인 것이 없어요. 위 버튼을 누르고 화면이나 창을 고르세요.
+Nothing was changed.	바뀐 것은 없어요.
+Nothing was changed. You can get it from the release page instead.	바뀐 것은 없어요. 대신 릴리스 페이지에서 받을 수 있어요.
+Notification history	알림 기록
+Notifications	알림
+Notifications · {0} unread	알림 · 읽지 않음 {0}개
+Now playing	지금 재생 중
+Number of open windows	열린 창 수
+Numpad	숫자패드
+OSC /avatar/parameters/{0}/HMD, {1}/LeftHand, {2}/Charging/HMD ... (float 0-1 / bool)	OSC /avatar/parameters/{0}/HMD, {1}/LeftHand, {2}/Charging/HMD ... (float 0-1 / bool)
+Off	끔
+Off. Turn it on to see how each session went, and what slowed it down.	꺼져 있어요. 켜면 각 세션이 어땠는지, 무엇이 느리게 했는지 볼 수 있어요.
+On	켬
+On: pointing at a window moves your real mouse (hover menus, tooltips). Off: the mouse only moves when you click or drag, so it stays put while you look around.	켜짐: 창을 가리키면 실제 마우스가 움직여요(호버 메뉴, 툴팁). 꺼짐: 클릭하거나 드래그할 때만 마우스가 움직여서 둘러보는 동안 가만히 있어요.
+One CSV per session (a row per second) for a spreadsheet. The last 100 sessions are kept.	세션당 CSV 하나(초당 한 행)로 스프레드시트에서 열 수 있어요. 최근 100개 세션을 보관해요.
+One stick action at a time	스틱 동작은 한 번에 하나
+Opacity	불투명도
+Open every monitor at once, arranged in an arc around you (left to right as on your desk)	모든 모니터를 한꺼번에 열어 내 주위에 호 모양으로 배치해요(책상에서처럼 왼쪽에서 오른쪽으로)
+Open folder	폴더 열기
+Open logs	로그 열기
+Open notifications	알림 열기
+Open or close the dashboard	대시보드 열기 또는 닫기
+Open sounds folder	소리 폴더 열기
+Open the dashboard by double-pressing {0} on your left controller, or with Dashboard on your wrist. Settings has the rest.	왼쪽 컨트롤러에서 {0} 두 번 누르기 또는 손목의 대시보드로 대시보드를 열어요. 나머지는 설정에 있어요.
+Open the dashboard with Dashboard on your wrist. Settings has the rest.	손목의 대시보드로 대시보드를 열어요. 나머지는 설정에 있어요.
+Open themes folder	테마 폴더 열기
+Open. Click to mute again	켜짐. 클릭하면 다시 음소거
+Opens a new bug report with your version filled in	버전이 채워진 새 버그 보고를 열어요
+Opens the release in your browser	브라우저에서 릴리스를 열어요
+Outline where typing goes	입력 위치에 윤곽선 표시
+PC performance	PC 성능
+Page	페이지
+Panel resolution	패널 해상도
+Panels fade out when you look at them from further off-axis than this	이 각도보다 더 비스듬히 볼 때 패널이 흐려져요
+Paper	종이
+Paste	붙여넣기
+Pause	일시정지
+Performance log	성능 로그
+Pick a different window or monitor for this panel: it stays where it is (Settings › VR panels › Size preservation decides its new size)	이 패널에 다른 창이나 모니터를 골라요. 패널은 제자리에 있어요(새 크기는 설정 › VR 패널 › 크기 유지에서 정해요)
+Pick a window or monitor — it opens floating in front of you. Grip to carry it, dock it from its toolbar.	창이나 모니터를 고르면 눈앞에 떠서 열려요. 그립으로 들고 다니고, 도구 모음에서 도킹할 수 있어요.
+Pick what the “{0}” panel shows instead	"{0}" 패널에 대신 표시할 항목을 고르세요
+Pin	고정
+Pin to have the dashboard reopen right here instead of in front of you.	고정하면 대시보드가 눈앞이 아니라 바로 이 자리에서 다시 열려요.
+Pin to keep this one visible when the wrist Windows button hides your windows.	손목의 창 버튼이 창을 숨겨도 이것은 계속 보이게 고정해요.
+Pinned	고정됨
+Pinned: stays visible when the wrist Windows button hides your windows. Click to unpin.	고정됨: 손목의 창 버튼이 창을 숨겨도 계속 보여요. 클릭하여 고정 해제.
+Pinned: the dashboard reopens right here instead of in front of you. Click to unpin.	고정됨: 대시보드가 눈앞이 아니라 이 자리에서 다시 열려요. 클릭하여 고정 해제.
+Place my DJ software	DJ 소프트웨어 배치
+Placed {0}	{0} 배치함
+Placed {0} and its second window	{0} 및 두 번째 창 배치함
+Placement	배치
+Play	재생
+Play / pause	재생 / 일시정지
+Play a short chime in VR with the low-battery alert	배터리 부족 알림과 함께 VR에서 짧은 알림음을 재생해요
+Point and click	가리키고 클릭
+Point at it to carry on.	가리키면 계속돼요.
+Point just outside a window's edge or corner: a handle appears next to it. Hold the trigger and drag to resize it.	창 가장자리나 모서리 바로 바깥을 가리키면 핸들이 나타나요. 트리거를 누른 채 드래그하면 크기를 조절해요.
+Pointer	포인터
+Pointer size	포인터 크기
+Pop out	분리
+Pop out as a floating widget	떠 있는 위젯으로 분리
+Post ♪ Title — Artist to the chatbox on track change	트랙이 바뀔 때 ♪ 제목 — 아티스트를 채팅 상자에 보내요
+Press Add on your wrist, then pick a monitor or an open window. It appears in front of you.	손목에서 추가를 누르고 모니터나 열린 창을 고르세요. 눈앞에 나타나요.
+Press Next with the trigger to carry on.	트리거로 다음을 눌러 계속하세요.
+Press to mute, press again to unmute. RSOverlay leaves the mute as you set it, also when it closes.	누르면 음소거, 다시 누르면 해제돼요. RSOverlay는 종료할 때도 설정한 음소거 상태를 그대로 둬요.
+Pressed now: {0}	지금 누름: {0}
+Previous	이전
+Previous settings saved as {0}	이전 설정을 {0}에 저장했어요
+Previous slot	이전 슬롯
+Previous track	이전 곡
+Pull this tab out into its own panel	이 탭을 따로 패널로 빼내요
+Push-to-mute: the mic is live except while you hold the Mic binding. Clicking the wrist button keeps it muted until you click again. When RSOverlay closes, the mic goes back to how it was before.	푸시투뮤트: 마이크 바인딩을 누르고 있는 동안만 빼고 마이크가 켜져 있어요. 손목 버튼을 클릭하면 다시 클릭할 때까지 음소거돼요. RSOverlay를 닫으면 마이크가 이전 상태로 돌아가요.
+Push-to-talk: the mic is muted except while you hold the Mic binding. Clicking the wrist button leaves it open until you click again. When RSOverlay closes, the mic goes back to how it was before.	푸시투토크: 마이크 바인딩을 누르고 있는 동안만 빼고 마이크가 음소거돼요. 손목 버튼을 클릭하면 다시 클릭할 때까지 켜져 있어요. RSOverlay를 닫으면 마이크가 이전 상태로 돌아가요.
+Put your headset on first	먼저 헤드셋을 쓰세요
+R hand	오른손
+RAM	RAM
+RAM --	RAM --
+RAM {0}/{1} GB	RAM {0}/{1} GB
+RSOverlay	RSOverlay
+RSOverlay performance	RSOverlay 성능
+RSOverlay {0} is installed	RSOverlay {0} 설치됨
+RSOverlay · {0}	RSOverlay · {0}
+RSOverlay's own footprint, for the curious. Your PC and game: the PC performance card.	RSOverlay 자체가 쓰는 자원이에요. PC와 게임은 PC 성능 카드에서 확인하세요.
+Read the themes folder again after editing a file	파일을 수정한 뒤 테마 폴더를 다시 읽어요
+Readable size	읽기 좋은 크기
+Reads VRChat's own log and warns when someone loads an avatar heavy enough to lag everyone (dozens of particle systems, effects VRChat had to limit). Block them in VRChat to stop it. Nothing is changed in VRChat or sent anywhere.	VRChat 자체 로그를 읽어서 누군가 모두를 렉 걸리게 할 만큼 무거운 아바타(수십 개의 파티클 시스템, VRChat이 제한해야 했던 효과)를 불러오면 알려줘요. 막으려면 VRChat에서 차단하세요. VRChat에서 바뀌는 것도, 어디로 전송되는 것도 없어요.
+Recenter	위치 재설정
+Recenter panels in front of you	패널을 눈앞으로 다시 모아요
+Record how games run in VR	VR에서 게임이 어떻게 돌아가는지 기록해요
+Recording {0}	기록 중 {0}
+Reduce motion	모션 줄이기
+Refresh	새로 고침
+Refresh and size options for this window	이 창의 새로 고침 및 크기 옵션
+Release page	릴리스 페이지
+Reload	다시 불러오기
+Remove	제거
+Reopen the windows and widgets you had open when VR last closed. A ★ startup slot takes precedence.	VR이 마지막으로 종료됐을 때 열려 있던 창과 위젯을 다시 열어요. ★ 시작 슬롯이 있으면 그쪽이 우선이에요.
+Report a problem	문제 신고
+Reproj	리프로
+Reprojected	리프로젝션됨
+Reset	초기화
+Reset all bindings	모든 바인딩 초기화
+Reset all settings	모든 설정 초기화
+Reset defaults	기본값으로
+Reset session stats	세션 통계 초기화
+Resetting bindings also forgets the ones imported from XSOverlay.	바인딩을 초기화하면 XSOverlay에서 가져온 바인딩도 지워져요.
+Resize handles on window edges	창 가장자리의 크기 조절 핸들
+Resize the real window	실제 창 크기 조절
+Resizing · {0} cm wide	크기 조절 중 · 너비 {0} cm
+Resolution	해상도
+Restart as admin now	지금 관리자 권한으로 재시작
+Restart now	지금 재시작
+Restore last session	마지막 세션 복원
+Right	오른쪽
+Right hand	오른손
+Run as administrator	관리자 권한으로 실행
+Run on	실행 위치
+Save	저장
+Save every floating window, widget and the keyboard — position, size and dock — into a slot. Tap a slot to load it; ★ loads it when VR starts.	떠 있는 창, 위젯, 키보드를 모두(위치, 크기, 도킹 포함) 슬롯에 저장해요. 슬롯을 탭하면 불러오고, ★는 VR을 시작할 때 불러와요.
+Save here	여기에 저장
+Save report	보고서 저장
+Save the current arrangement here	현재 배치를 여기에 저장
+Save this keyboard as Favourite {0}	이 키보드를 즐겨찾기 {0}에 저장
+Saved keyboard set-ups: where it floats, its size and layout, opacity, pin, repeat and VRChat mode. In VR, tap the star on the keyboard's bar to save the current one or switch.	저장된 키보드 설정: 떠 있는 위치, 크기와 레이아웃, 불투명도, 고정, 반복, VRChat 모드. VR에서 키보드 막대의 별을 탭하면 현재 설정을 저장하거나 전환할 수 있어요.
+Saved panel layouts	저장된 패널 레이아웃
+Saves ready-to-paste text for VRChat's report form to Documents and opens it	VRChat 신고 양식에 붙여넣을 텍스트를 문서 폴더에 저장하고 열어요
+Scheduled	예약됨
+Scroll speed	스크롤 속도
+Search settings, pages, windows…	설정, 페이지, 창 검색…
+See what's new in Settings > Updates.	새 소식은 설정 > 업데이트에서 확인하세요.
+Session timer	세션 타이머
+Set	지정
+Settings	설정
+Settings > Help shows this tutorial again.	설정 > 도움말에서 이 튜토리얼을 다시 볼 수 있어요.
+Settings > Updates	설정 > 업데이트
+Settings > Updates to get it.	받으려면 설정 > 업데이트로 가세요.
+Settings are live now. Restart SteamVR so the new bindings show up in its binding screen.	설정이 적용됐어요. 바인딩 화면에 새 바인딩이 보이도록 SteamVR을 재시작하세요.
+Share a screen or window…	화면 또는 창 공유…
+Share now playing	지금 재생 중 공유
+Sharper text for high-resolution headsets (more GPU memory)	고해상도 헤드셋용으로 더 선명한 글자(GPU 메모리를 더 사용)
+Sharpest text, e.g. Bigscreen Beyond or Pimax (about 4× the GPU memory)	가장 선명한 글자, 예: Bigscreen Beyond 또는 Pimax (GPU 메모리 약 4배)
+Show / hide cards	카드 표시 / 숨김
+Show RSOverlay on my Discord profile	내 Discord 프로필에 RSOverlay 표시
+Show all	모두 표시
+Show another window here	여기에 다른 창 표시
+Show each device with the icon from your own SteamVR install (Index, Quest, Vive, trackers…). Off: RSOverlay's own icons.	내 SteamVR 설치에 있는 아이콘으로 기기를 표시해요(Index, Quest, Vive, 트래커 등). 끄면 RSOverlay 자체 아이콘을 써요.
+Show fewer	적게 보기
+Show fewer options	옵션 적게 보기
+Show hidden ({0})	숨긴 항목 표시 ({0})
+Show more options	옵션 더 보기
+Show my desktop's notifications in VR	데스크톱 알림을 VR에서 표시
+Show only the outlined part	윤곽선 부분만 표시
+Show or hide the keyboard	키보드 표시 또는 숨기기
+Show or hide your windows and the keyboard, without the dashboard	대시보드 없이 창과 키보드를 표시하거나 숨겨요
+Show the keyboard	키보드 표시
+Show the tutorial again	튜토리얼 다시 보기
+Show the whole window again	전체 창 다시 표시
+Show {0} in this list again	이 목록에 {0} 다시 표시
+Shown	표시됨
+Shown on the compact wrist — tap to hide	간단 손목에 표시됨 — 탭하여 숨기기
+Silent	무음
+Size	크기
+Size of the laser cursor and beam	레이저 커서와 빔의 크기
+Size preservation	크기 유지
+Skip this version	이 버전 건너뛰기
+Skip tutorial	튜토리얼 건너뛰기
+Skipped for now. Import whenever you like.	지금은 건너뛰었어요. 원할 때 가져오세요.
+Slot {0}	슬롯 {0}
+Slot {0} · empty	슬롯 {0} · 비어 있음
+Snap	스냅
+Snap off: this window never joins other windows. Click to let it snap edge to edge again.	스냅 꺼짐: 이 창은 다른 창에 붙지 않아요. 클릭하면 다시 가장자리끼리 붙어요.
+Snap on: this window joins other windows edge to edge when you drop it beside them. Click to keep it apart.	스냅 켜짐: 이 창을 다른 창 옆에 놓으면 가장자리끼리 붙어요. 클릭하면 떼어 둬요.
+Snap windows together	창끼리 붙이기
+Soft (default)	부드럽게 (기본)
+Song and artist, visible to everyone who can see your profile	내 프로필을 볼 수 있는 모든 사람에게 곡과 아티스트가 보여요
+Sound on mute / unmute	음소거 / 해제 시 소리
+Sound pack	사운드 팩
+Sound per app	앱별 소리
+Sound volume	소리 볼륨
+Sounds + haptics	소리 + 진동
+Split	분할
+Standard	표준
+Start the cable turns, distance walked and dropped / reprojected frame counts from zero (on the wrist, hold one of those chips)	케이블 꼬임, 이동 거리, 누락 / 리프로젝션 프레임 수를 0부터 다시 세요(손목에서는 그 칩을 길게 누르세요)
+Start these counts from zero	이 수치를 0부터 다시 시작
+Startup	시작
+Startup logo	시작 로고
+Stats	통계
+Status chips	상태 칩
+Steadier panels while you carry them (higher = calmer, a little more lag)	패널을 들고 있을 때 더 안정적으로 (높을수록 차분하고 약간 더 늦어요)
+Steady pointer	안정된 포인터
+Steam Frame and PC	Steam Frame과 PC
+SteamVR device icons	SteamVR 기기 아이콘
+SteamVR draws the laser and decides clicks on RSOverlay's panels. The game doesn't get controller input while you point at a panel. Known to miss clicks on some setups; off uses RSOverlay's own laser.	SteamVR이 RSOverlay 패널의 레이저를 그리고 클릭을 판단해요. 패널을 가리키는 동안 게임은 컨트롤러 입력을 받지 못해요. 일부 환경에서 클릭을 놓치는 것으로 알려져 있어요. 끄면 RSOverlay 자체 레이저를 써요.
+SteamVR's bindings screen for RSOverlay. Opens in VR.	RSOverlay용 SteamVR 바인딩 화면이에요. VR에서 열려요.
+SteamVR's bindings screen for RSOverlay: change which buttons click, grab, scroll and open the wrist. Opens in VR.	RSOverlay용 SteamVR 바인딩 화면: 클릭, 잡기, 스크롤, 손목 열기에 쓸 버튼을 바꿔요. VR에서 열려요.
+SteamVR's counts for the game since the start: {0}% dropped, {1}% reprojected of {2} frames shown	시작 이후 게임에 대한 SteamVR의 집계: 표시된 {2}프레임 중 {0}% 누락, {1}% 리프로젝션
+Strong	강하게
+Swipe	스와이프
+Swipe typing	스와이프 입력
+Sync settings between your Steam Frame and PC	Steam Frame과 PC 간 설정 동기화
+System	시스템
+TRK	TRK
+TYPING INTO RSOVERLAY	RSOVERLAY에 입력 중
+TYPING INTO {0}	{0}에 입력 중
+Takes the edge off a slight tremor	가벼운 떨림을 줄여줘요
+Tap a text box and the keyboard opens, or press Keyboard on your wrist. The mic key on it types what you say.	텍스트 상자를 탭하면 키보드가 열리고, 손목의 키보드를 눌러도 열려요. 키보드의 마이크 키로 말한 내용을 입력해요.
+Tap again to reset bindings	한 번 더 탭하면 바인딩 초기화
+Tap again to reset everything	한 번 더 탭하면 모두 초기화
+Test	테스트
+Test build	테스트 빌드
+The content keeps its height: a wider window makes a wider panel	콘텐츠 높이를 유지해요: 창이 넓어지면 패널도 넓어져요
+The content keeps its width: a taller window makes a taller panel	콘텐츠 너비를 유지해요: 창이 높아지면 패널도 높아져요
+The import didn't finish: {0}	가져오기를 끝내지 못했어요: {0}
+The laser follows your hand exactly	레이저가 손을 그대로 따라가요
+The mic button on the VR keyboard.	VR 키보드의 마이크 버튼이에요.
+The mic button on the VR keyboard: speak, press it again, and the text is typed (or added to your VRChat message). Speech is recognised on this PC (Whisper); nothing is sent anywhere.	VR 키보드의 마이크 버튼: 말하고 다시 누르면 텍스트가 입력돼요(또는 VRChat 메시지에 추가돼요). 음성은 이 PC(Whisper)에서 인식하고 어디로도 전송되지 않아요.
+The microphone apps listen to. Sets the Windows default (Default, Multimedia and Communications) so every app follows.	앱이 듣는 마이크예요. Windows 기본값(기본, 멀티미디어, 통신)으로 설정되어 모든 앱이 따라가요.
+The most video memory in use and the hottest the GPU got	사용한 비디오 메모리 최대치와 GPU 최고 온도
+The new window fits inside the panel's current frame	새 창이 패널의 현재 프레임 안에 맞춰져요
+The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse.	트리거가 마우스 클릭 대신 손가락처럼(탭, 드래그, 스와이프) 창을 터치해요. 터치를 지원하는 앱용이며, 오른쪽/가운데 클릭과 스크롤은 계속 마우스를 써요.
+The volume mixer	볼륨 믹서
+Theme	테마
+Then press the buttons together on your gamepad	그런 다음 게임패드에서 버튼을 함께 누르세요
+This release can only be downloaded from its page.	이 릴리스는 해당 페이지에서만 내려받을 수 있어요.
+This session	이번 세션
+This window is running as administrator	이 창은 관리자 권한으로 실행 중이에요
+Tilt	기울임
+Tilt off: a held window always turns to face you. Click to rotate windows with your controller.	기울임 꺼짐: 잡은 창은 항상 나를 향해요. 클릭하면 컨트롤러로 창을 회전해요.
+Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.	기울임 켜짐: 잡은 창이 컨트롤러와 함께 회전해요(손목을 비틀거나 기울이기). 클릭하면 창이 나를 향해요.
+Tilt panels with the controller	컨트롤러로 패널 기울이기
+Tilt the laser up/down to match how you hold your controller	컨트롤러를 쥐는 방식에 맞게 레이저를 위/아래로 기울여요
+Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)	헤드셋 주사율 기준의 프레임당 시간과 GPU에 남는 여유(음수 = 예산 초과)
+Touch input	터치 입력
+Touch input for windows	창 터치 입력
+Tracker	트래커
+True black everywhere: unlit pixels on OLED headsets	어디서나 완전한 검정: OLED 헤드셋에서 꺼진 픽셀
+Try again	다시 시도
+Try the Keyboard button to carry on.	키보드 버튼을 눌러 계속하세요.
+Type the combination you gave "Toggle Mute" in Discord. The key also reaches the game in front of you, so pick one it ignores.	Discord에서 "음소거 전환"에 지정한 조합을 입력하세요. 이 키는 눈앞의 게임에도 전달되니 게임이 무시하는 키를 고르세요.
+Typical (half the frames are faster) and the slowest 1%. Red when the typical frame takes longer than the headset allows	일반적인 값(프레임의 절반이 이보다 빠름)과 가장 느린 1%. 일반 프레임이 헤드셋 허용치보다 길면 빨갛게 표시돼요
+Ultra	울트라
+Unhide	숨김 해제
+Unlink	연결 해제
+Unmute	음소거 해제
+Unmute: show toasts and play sounds again	음소거 해제: 토스트와 소리를 다시 표시해요
+Until	까지
+Unwatched panels	보지 않는 패널
+Unwatched panels refresh rate	보지 않는 패널 갱신 속도
+Up to five ways to finish the word you're typing, above the keys; tap one to type the rest. English for now. Words you finish rank higher until RSOverlay closes.	입력 중인 단어를 완성하는 방법을 키 위에 최대 다섯 가지 보여줘요. 하나를 탭하면 나머지가 입력돼요. 지금은 영어만 지원해요. 완성한 단어는 RSOverlay를 닫을 때까지 더 위에 나와요.
+Update	업데이트
+Update didn't finish: {0}	업데이트를 끝내지 못했어요: {0}
+Updated to RSOverlay {0}	RSOverlay {0} 버전으로 업데이트했어요
+Updates	업데이트
+Updates are handled by Steam.	업데이트는 Steam이 처리해요.
+Use RSOverlay's own bindings	RSOverlay 자체 바인딩 사용
+Use SteamVR's laser (experimental)	SteamVR 레이저 사용 (실험적)
+Uses a few CPU cores while transcribing. Slower, but touches neither the GPU nor video memory.	받아쓰는 동안 CPU 코어를 몇 개 사용해요. 느리지만 GPU와 비디오 메모리는 쓰지 않아요.
+VR	VR
+VR FPS	VR FPS
+VR fps --	VR fps --
+VR panels	VR 패널
+VR text size	VR 글자 크기
+VR · SteamVR frame timing	VR · SteamVR 프레임 타이밍
+VRAM	VRAM
+VRAM --	VRAM --
+VRAM {0}/{1} GB	VRAM {0}/{1} GB
+VRChat	VRChat
+VRChat chatbox	VRChat 채팅 상자
+VRChat message… (Enter sends)	VRChat 메시지… (Enter로 전송)
+Version	버전
+Vibration	진동
+Voice typing	음성 입력
+Voice typing failed: {0}	음성 입력 실패: {0}
+Voice typing opens a muted mic	음성 입력이 음소거된 마이크를 켜요
+Volume	볼륨
+Volume mixer	볼륨 믹서
+Waiting for Discord — is the desktop app running?	Discord를 기다리는 중 — 데스크톱 앱이 실행 중인가요?
+Waiting for a game in VR	VR에서 게임을 기다리는 중
+Waiting for your desktop…	데스크톱을 기다리는 중…
+Walked	이동함
+Walked --	이동함 --
+Walked {0}	이동함 {0}
+Warm the whole headset, games too	게임을 포함해 헤드셋 전체를 따뜻하게 해요
+Warmth	따뜻함
+Warn about lag-heavy VRChat avatars	렉 유발 VRChat 아바타 경고
+What I'm listening to	내가 듣는 음악
+What the wrist shows before you press More. In VR: More, then Edit, and tap items to show / hide them.	더보기를 누르기 전에 손목에 보이는 항목이에요. VR에서 더보기, 편집을 누르고 항목을 탭해 표시 / 숨김을 바꿔요.
+What's new in this version	이 버전의 새 소식
+What's new in {0}	{0}의 새 소식
+When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size	창 패널의 모양이 바뀔 때(다른 창을 표시했거나 창 크기가 바뀐 경우) 무엇을 같은 크기로 유지할지 정해요
+Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes.	소리가 나오는 곳이에요. Windows 기본값(기본, 멀티미디어, 통신)으로 설정되어 모든 앱이 따라가요. SteamVR이 닫힐 때 평소 기기로 되돌릴 수 있어요.
+While grabbing, the panel rotates with your hand. Off: it stays upright and faces you.	잡는 동안 패널이 손과 함께 회전해요. 끄면 똑바로 선 채 나를 향해요.
+While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.	잡는 동안: 밀고 당기기(스틱 위/아래)와 크기 조절(스틱 좌/우)은 섞이지 않아요. 먼저 민 방향이 스틱이 중앙으로 돌아올 때까지 적용돼요.
+While the Frame streams your PC, both copies of RSOverlay find each other on your home network and keep your preferences the same (theme, wrist buttons, keyboard, notifications, laser and more). Windows, capture, audio devices and performance settings stay per device. Nothing leaves your network.	Frame이 PC를 스트리밍하는 동안 두 RSOverlay가 홈 네트워크에서 서로를 찾아 환경설정(테마, 손목 버튼, 키보드, 알림, 레이저 등)을 똑같이 맞춰요. 창, 캡처, 오디오 장치, 성능 설정은 기기별로 유지돼요. 네트워크 밖으로는 아무것도 나가지 않아요.
+While the game was running; core = the busiest CPU core	게임이 실행되는 동안; 코어 = 가장 바쁜 CPU 코어
+While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.	키보드가 열려 있는 동안 키 입력이 가는 창 둘레에 가는 선을 표시해요. 키보드 막대는 어느 쪽이든 그 프로그램 이름을 보여줘요.
+While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.	VR 키보드로 받아쓰는 동안 마이크가 켜졌다가 다시 음소거돼요. 그동안 Discord와 게임에는 마이크가 켜진 것이 들려요. 끄면 음성 입력이 먼저 음소거를 해제하라고 안내해요.
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.	레이저가 패널 위에 있는 동안 게임이 트리거 / 버튼 입력을 받지 않아요(실수로 쏘거나 메뉴를 클릭하지 않아요). SteamVR의 레이저 마우스 모드를 쓰므로 SteamVR 자체 포인터도 보일 수 있어요. 동작이 어떤지 알려 주세요.
+Whisper base, 60 MB download on first use. Quick and fine for short messages.	Whisper base, 처음 사용할 때 60 MB 다운로드. 짧은 메시지에는 빠르고 충분해요.
+Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.	Whisper large-v3-turbo, 처음 사용할 때 574 MB 다운로드. 억양이 있거나 시끄러운 환경에서 단연 가장 좋아요. GPU와 여유 비디오 메모리 약 1.6 GB가 필요해요: 메시지당 몇 초 걸리고, 무거운 게임이 비디오 메모리를 채우면 더 느려져요. CPU에서는 대신 정확이 사용돼요.
+Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.	Whisper small, 처음 사용할 때 190 MB 다운로드. 억양과 다른 언어에 더 좋고 조금 느려요.
+Width	너비
+Window	창
+Window input	창 입력
+Window opacity: see your game world through this window (the toolbar stays solid)	창 불투명도: 이 창 너머로 게임 월드를 볼 수 있어요(도구 모음은 그대로 보여요)
+Window toolbar	창 도구 모음
+Windows	창
+Windows (UAC) blocks VR input to it — use your PC's mouse/keyboard,	Windows(UAC)가 VR 입력을 막아요 — PC 마우스/키보드를 사용하세요,
+Windows blocks VR input to apps running as administrator unless RSOverlay is elevated too. Applies at next launch.	RSOverlay도 관리자 권한이 아니면 Windows가 관리자 권한으로 실행 중인 앱에 대한 VR 입력을 막아요. 다음 실행 때 적용돼요.
+Windows default	Windows 기본값
+Windows hide with the dashboard	대시보드와 함께 창 숨김
+Windows on the wrist shows or hides them again.	손목의 창 버튼을 다시 누르면 창이 표시되거나 숨겨져요.
+Windows only for now.	지금은 Windows만 지원해요.
+Word suggestions	단어 추천
+World	월드
+World-pinned	월드 고정
+Wrist	손목
+Wrist background	손목 배경
+Wrist look	손목 모양
+Wrist opacity	손목 불투명도
+Wrist size	손목 크기
+Wrist toolbar	손목 도구 모음
+Wrist toolbar buttons	손목 도구 모음 버튼
+XSOverlay found on this PC	이 PC에서 XSOverlay를 찾았어요
+XSOverlay found: {0}.	XSOverlay를 찾았어요: {0}.
+XSOverlay's files aren't there any more	XSOverlay 파일이 더 이상 없어요
+XSOverlay's settings weren't found on this PC.	이 PC에서 XSOverlay 설정을 찾지 못했어요.
+You can also drag a window's corner. Its bar docks it to a hand, your head or the room.	창 모서리를 드래그해도 돼요. 창 막대로 손, 머리, 방에 도킹할 수 있어요.
+You're set	준비 완료
+You're up to date.	최신 버전이에요.
+Your desktop asks what to share (a screen or a window). RSOverlay remembers screens, so they come back next time without asking.	데스크톱이 공유할 대상(화면 또는 창)을 물어봐요. RSOverlay는 화면을 기억해서 다음에는 묻지 않고 다시 열어요.
+Your layouts	내 레이아웃
+Your main monitor as one large curved screen in front of you, pinned	주 모니터를 눈앞에 고정된 하나의 큰 곡면 화면으로 보여줘요
+Your mic is muted. Unmute it on the wrist, or let voice typing do it in Settings > Microphone.	마이크가 음소거되어 있어요. 손목에서 해제하거나, 설정 > 마이크에서 음성 입력이 해제하도록 설정하세요.
+Your wrist	내 손목
+base = "{0}": use "amoled", "dark" or "light"	base = "{0}": "amoled", "dark", "light" 중 하나를 사용하세요
+capture unavailable	캡처 불가
+chime when low	부족할 때 알림음
+clay	점토
+clicks on the mirror are inert	미러를 클릭해도 반응하지 않아요
+clicks on the mirror reach the real desktop	미러를 클릭하면 실제 데스크톱에 전달돼요
+download is damaged (checksum mismatch)	다운로드한 파일이 손상됐어요(체크섬 불일치)
+fps over time, line = {0} Hz	시간별 fps, 선 = {0} Hz
+full in ~{0}	충전 완료까지 ~{0}
+grip button	그립 버튼
+heather	헤더
+hold: real	누름 유지
+input injection unavailable in this mode	입력 주입을 이 모드에서는 사용할 수 없어요
+is running	실행 중
+kraft	크래프트
+looking for windows…	창 찾는 중…
+menu button	메뉴 버튼
+message VRChat chatbox…	VRChat 채팅 상자에 메시지 보내기…
+no audio output device	오디오 출력 장치 없음
+no battery-reporting devices	배터리를 보고하는 기기 없음
+no macros — hit Edit to add one	매크로 없음 — 편집을 눌러 추가하세요
+no monitor captured	캡처된 모니터 없음
+no notifications yet	아직 알림이 없어요
+not elevated — admin windows are view-only	관리자 권한 아님 — 관리자 창은 보기만 가능
+nothing playing	재생 중인 항목 없음
+olive	올리브
+or enable Settings → Administrator → Run as administrator.	또는 설정 → 관리자 → 관리자 권한으로 실행을 켜세요.
+overlay fps	오버레이 fps
+peak {0} ms	최고 {0} ms
+press the buttons together…	버튼을 함께 누르세요…
+rekordbox or Serato DJ, large and tilted at deck height in front of you, with its second window (the browser) beside it. Crop it to the waveforms from a window's toolbar, then save the result into a slot.	rekordbox 또는 Serato DJ를 크고 비스듬하게 눈앞의 덱 높이에 두고, 두 번째 창(브라우저)은 옆에 놓아요. 창 도구 모음에서 파형만 보이게 자른 다음 결과를 슬롯에 저장하세요.
+repeat: on	반복: 켬
+rose	로즈
+running elevated — input reaches admin windows	관리자 권한으로 실행 중 — 입력이 관리자 창에 전달돼요
+send to VRChat avatar	VRChat 아바타로 보내기
+sent {0}	{0} 보냄
+share now playing	지금 재생 중 공유
+sky	하늘
+tip: bind OBS scenes to f13–f24	팁: OBS 장면을 f13–f24에 바인딩하세요
+unknown colour "{0}" (known: {1})	알 수 없는 색 "{0}" (사용 가능: {1})
+warn below	이하일 때 경고
+white	흰색
+ws bind	ws bind
+{0} battery low	{0} 배터리 부족
+{0} widget	{0} 위젯
+~{0} left	~{0} 남음
+★ startup	★ 시작
+⚡ Headset {0}% · charging	⚡ 헤드셋 {0}% · 충전 중
+🔋 Headset {0}%	🔋 헤드셋 {0}%
+🔋 Headset {0}% · ~{1} left	🔋 헤드셋 {0}% · ~{1} 남음
+Gentle	약하게
+Look at your left wrist to begin	왼쪽 손목을 보면 시작해요
+Look at your right wrist to begin	오른쪽 손목을 보면 시작해요
+Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	왼쪽 손목을 보세요. 도구 모음이 있어요: 대시보드, 창, 키보드, 추가, 위치 재설정. 더보기를 누르면 나머지가 나와요.
+Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	오른쪽 손목을 보세요. 도구 모음이 있어요: 대시보드, 창, 키보드, 추가, 위치 재설정. 더보기를 누르면 나머지가 나와요.
+Imported. Settings: {0} · controller binding sets: {1}	가져왔어요. 설정: {0} · 컨트롤러 바인딩 세트: {1}

@@ -119,7 +119,15 @@ pub fn seed_dev_view(
     dev.show_history = cfg.appearance.show_history;
     dev.forward_input = cfg.appearance.forward_input;
     dev.language = rsoverlay_ui::i18n::Lang::from_bcp47(&cfg.appearance.ui_language);
-    rsoverlay_ui::i18n::apply(&cfg.appearance.ui_language);
+    // RSO_LANG=ja-JP overrides the setting (screenshots in each language).
+    match std::env::var("RSO_LANG") {
+        Ok(l) if !l.is_empty() => {
+            rsoverlay_ui::i18n::apply(&l);
+        }
+        _ => {
+            rsoverlay_ui::i18n::apply(&cfg.appearance.ui_language);
+        }
+    }
     dev.keyboard.layout = parse_layout(&cfg.appearance.keyboard_layout);
     dev.now_playing.enabled = cfg.appearance.chat_now_playing;
     dev.show_battery = cfg.appearance.show_battery;

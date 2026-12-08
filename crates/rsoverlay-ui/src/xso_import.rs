@@ -95,7 +95,7 @@ impl XsoImport {
                 }
                 State::Done(r) => {
                     let n = r.settings.len();
-                    ui.label(egui::RichText::new(tf("Imported {0} setting{1} and {2} controller binding set{3}.", &[&n, &if n == 1 { "" } else { "s" }, &r.bindings.len(), &if r.bindings.len() == 1 { "" } else { "s" }])).color(accent).size(theme::SIZE_BODY + 1.0));
+                    ui.label(egui::RichText::new(tf("Imported. Settings: {0} · controller binding sets: {1}", &[&n, &r.bindings.len()])).color(accent).size(theme::SIZE_BODY + 1.0));
                     if !r.bindings.is_empty() {
                         ui.label(theme::caption(tr("Settings are live now. Restart SteamVR so the new bindings show up in its binding screen.")));
                     }
@@ -211,7 +211,7 @@ mod tests {
         let mut x = XsoImport::default();
         x.demo("done");
         let texts = frame(&c, &mut x, 0.0, vec![]);
-        assert!(texts.iter().any(|(t, _)| t.starts_with("Imported 6 settings")), "{texts:?}");
+        assert!(texts.iter().any(|(t, _)| t.starts_with("Imported. Settings: 6")), "{texts:?}");
         assert!(texts.iter().any(|(t, _)| t.contains("Restart SteamVR")));
         click(&c, &mut x, "Use RSOverlay's own bindings", 1.0);
         assert_eq!(x.take_request(), Some(Request::ForgetBindings));

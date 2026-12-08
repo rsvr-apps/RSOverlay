@@ -182,8 +182,16 @@ fn quick_actions(ui: &mut egui::Ui, keyboard_open: bool, accent: egui::Color32) 
                 ui.painter().rect_stroke(rect, theme::RADIUS_CONTROL, egui::Stroke::new(1.0_f32, stroke));
                 let tint = if on { accent } else { motion::mix(theme::fg_muted(), theme::fg_primary(), hover) };
                 icon(src, 20.0, tint).paint_at(ui, egui::Rect::from_center_size(rect.center() - egui::vec2(0.0, 10.0), egui::vec2(20.0, 20.0)));
-                ui.painter().text(rect.center() + egui::vec2(0.0, 14.0), egui::Align2::CENTER_CENTER, label,
-                    egui::FontId::proportional(theme::SIZE_CAPTION), motion::mix(theme::fg_muted(), theme::fg_primary(), hover.max(on as u8 as f32)));
+                // Longer translations shrink to fit the tile.
+                let color = motion::mix(theme::fg_muted(), theme::fg_primary(), hover.max(on as u8 as f32));
+                let mut size = theme::SIZE_CAPTION;
+                let mut galley = ui.painter().layout_no_wrap(label.to_owned(), egui::FontId::proportional(size), color);
+                let room = rect.width() - 10.0;
+                if galley.size().x > room {
+                    size = (size * room / galley.size().x).max(8.0);
+                    galley = ui.painter().layout_no_wrap(label.to_owned(), egui::FontId::proportional(size), color);
+                }
+                ui.painter().galley(rect.center() + egui::vec2(0.0, 14.0) - galley.size() / 2.0, galley, color);
                 if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     match id {
                         0 => out.toggle_keyboard = true,

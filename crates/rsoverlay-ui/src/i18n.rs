@@ -245,7 +245,7 @@ fn table(lang: Lang) -> &'static Table {
 }
 
 /// Translate `en` into `lang`; the English when there's no translation.
-pub fn tr_in<'a>(lang: Lang, en: &'a str) -> &'a str {
+pub fn tr_in(lang: Lang, en: &str) -> &str {
     if lang == Lang::EnUs {
         return en;
     }
@@ -254,7 +254,7 @@ pub fn tr_in<'a>(lang: Lang, en: &'a str) -> &'a str {
 
 /// Translate an English UI string into the current language. Text that
 /// isn't a known English string (a window title, a song) comes back as is.
-pub fn tr<'a>(en: &'a str) -> &'a str {
+pub fn tr(en: &str) -> &str {
     tr_in(current(), en)
 }
 

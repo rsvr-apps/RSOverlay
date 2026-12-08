@@ -1,1 +1,721 @@
 # zh-CN UI translation: English<TAB>translation per line.
+ fps	 fps
+ ms	 ms
+ · keyboard	 · 键盘
++ add	+ 添加
+1 alert	1 条警报
+12 h	12 小时制
+24 h	24 小时制
+A second click this soon after the first, and close to it, lands exactly on it, so hand shake doesn't break double-clicks. 0 = off.	第一次点击后很短时间内、位置相近的第二次点击会落在同一点上，这样手抖也不会打断双击。0 = 关闭。
+A short "RSOverlay is running" card in front of you when you put the headset on.	戴上头显时，在你面前显示一张简短的“RSOverlay 正在运行”卡片。
+A short soft chime, falling when the mic mutes and rising when it opens. Uses the alert volume (Settings > Notifications); silent at 0.	一声轻柔的短提示音：麦克风静音时音调下降，开启时上升。使用警报音量（设置 > 通知），为 0 时无声。
+A short walkthrough in VR: pointing, your wrist, windows, moving panels and the keyboard.	在 VR 中的简短引导：指向、手腕、窗口、移动面板和键盘。
+A soft tap sound as well as the buzz	除振动外再加一声轻轻的点按音
+A window's toolbar (dock, opacity, size, close) only appears while your laser is on it. Cleaner for watching a game or video.	窗口工具栏（停靠、不透明度、大小、关闭）只在激光指向它时出现。看游戏或视频时更清爽。
+AMOLED	AMOLED
+Accent color	强调色
+Accent colour follows the album art while music plays	播放音乐时，强调色跟随专辑封面
+Accent, cards, placement, night light, VR, macros — back to defaults	强调色、卡片、位置、夜间模式、VR、宏——全部恢复默认
+Accessibility	辅助功能
+Accurate	精确
+Add	添加
+Add a window or monitor	添加窗口或显示器
+Add window	添加窗口
+Administrator	管理员
+Aim your controller's laser at this card and pull the trigger. That's a click, and it's how everything here works.	用手柄的激光对准这张卡片，扣下扳机，这就是一次点击，这里的所有操作都是这样进行的。
+Alerts	警报
+All monitors	所有显示器
+All releases	所有版本
+Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.	同时获取面向测试者的预发布版本（可能不够稳定）。运行测试版时默认开启。
+Also press Discord's mute key	同时按下 Discord 的静音键
+Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.	通过 Vulkan 支持任意显卡（NVIDIA、AMD、Intel）。让 CPU 专心运行游戏；模型只在你语音输入时占用显存，闲置一两分钟后释放。没有可用 GPU 时会自动改用 CPU。
+Appearance	外观
+Apps that send notifications show up here.	发送通知的应用会显示在这里。
+Apps you hid from this list: show them again to open or unhide one	你从列表中隐藏的应用：重新显示即可打开或取消隐藏
+Asks GitHub at startup and every few hours (one anonymous request).	启动时以及之后每隔几小时向 GitHub 查询一次（一次匿名请求）。
+Audio	音频
+Auto-hide window toolbars	自动隐藏窗口工具栏
+Automatic	自动
+Automatic ({0})	自动（{0}）
+Available from inside VR	可在 VR 中使用
+Average load	平均负载
+Back	返回
+Background	背景
+Batteries	电量
+Batteries · show when devices report them	电量 · 设备上报时显示
+Battery	电池
+Best	最佳
+Big screen	大屏幕
+Bindings reset. Restart RSOverlay to finish.	绑定已重置。重启 RSOverlay 后生效。
+Black background with dark grey cards and controls	黑色背景，深灰色卡片和控件
+Block game input while pointing	指向时屏蔽游戏输入
+Block game input while pointing (experimental)	指向时屏蔽游戏输入（实验性）
+Brightness	亮度
+Bring a window in	调入一个窗口
+Bring your settings and controller bindings over: Settings > Import from XSOverlay.	把你的设置和手柄绑定迁移过来：设置 > 从 XSOverlay 导入。
+Budget	预算
+Built-in	内置
+Built-in colour theme	内置配色主题
+CPU	CPU
+CPU / GPU	CPU / GPU
+CPU frame	CPU 帧
+CPU {0} · GPU {1}	CPU {0} · GPU {1}
+CPU {0} · GPU {1} ms	CPU {0} · GPU {1} ms
+Cable	线缆
+Cable turns	线缆圈数
+Cable turns --	线缆圈数 --
+Cancel	取消
+Capture a window or monitor	捕获窗口或显示器
+Chat	聊天
+Check again	重新检查
+Check for updates automatically	自动检查更新
+Check now	立即检查
+Checking and installing…	正在检查并安装…
+Checking…	正在检查…
+Choose what the compact wrist shows	选择精简手腕工具栏显示的内容
+Clear	清除
+Clear accent, placement, card toggles back to defaults	将强调色、位置、卡片开关恢复默认
+Clear all	全部清除
+Clear this slot	清空此槽位
+Click point	点击点
+Click to mute	点击静音
+Click to unmute	点击取消静音
+Clock	时钟
+Clock and date format	时间和日期格式
+Close	关闭
+Close all	全部关闭
+Close all floating panels	关闭所有悬浮面板
+Closes and reopens RSOverlay on the new version. Your settings and layouts are kept.	关闭 RSOverlay 并以新版本重新打开。你的设置和布局会保留。
+Compact	精简
+Compact wrist	精简手腕
+Compact wrist shows	精简手腕显示
+Connected — showing on your profile	已连接——正在显示在你的个人资料上
+Controller	手柄
+Controller bindings	手柄绑定
+Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	将手柄绑定恢复为 RSOverlay 的默认值（SteamVR 记住的选择和从 XSOverlay 导入的绑定都会被清除），同时重置游戏手柄组合键以及麦克风绑定的模式和 Discord 按键
+Controller vibration on clicks and grabs (0% = off)	点击和抓取时的手柄振动（0% = 关闭）
+Copy	复制
+Core	核心
+Couldn't install it yet: {0}. Nothing was changed; it tries again at the next check.	暂时无法安装：{0}。没有做任何更改，下次检查时会再试。
+Couldn't open the DJ window (too many windows open?)	无法打开 DJ 窗口（打开的窗口太多了？）
+Couldn't reach GitHub. Try again later.	无法连接 GitHub，请稍后再试。
+Crop	裁剪
+Crop a window	裁剪窗口
+Crop: drag over the part of the window to keep	裁剪：拖选窗口中要保留的部分
+Crop: show only part of this window (the waveforms of a DJ app, a chat column) and make it big.	裁剪：只显示此窗口的一部分（DJ 软件的波形、聊天栏），并放大显示。
+Cropped: only part of this window shows. Click to change the part or show the whole window again.	已裁剪：只显示此窗口的一部分。点击可更改区域或重新显示整个窗口。
+Curve	曲线
+Customise buttons	自定义按钮
+DEV	设备
+DJ layout	DJ 布局
+Dark	深色
+Darken	调暗
+Darkens everything you see, games and the dashboard too, on top of your headset's own brightness (it doesn't change the screen's brightness itself). It stays after RSOverlay closes; set it back to 100 % to undo.	在头显自身亮度之上，把你看到的一切调暗，包括游戏和仪表板（不会改变屏幕本身的亮度）。RSOverlay 关闭后依然生效；调回 100 % 即可还原。
+Darkens the image so the clock stays easy to read	调暗图像，让时钟更易读
+Dashboard	仪表板
+Date	日期
+Default	默认
+Default compact set	默认精简组合
+Default follows the sounds above. Silent still shows the toast, just without sound; to hide an app's toasts too, use Mute in the history. An app that asks for no sound stays silent.	“默认”跟随上方的声音设置。“静音”仍会显示弹出通知，只是没有声音；若想连某个应用的弹出通知也隐藏，请在历史记录中使用“静音”。要求无声的应用会保持无声。
+Default sharpness	默认清晰度
+Delete	删除
+Desktop	桌面
+Desktop and window capture	桌面和窗口捕获
+Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share.	这里无法使用桌面和窗口捕获。它需要带有 XDG desktop portal（GNOME、KDE 等）和 PipeWire 的桌面会话，或 X11 会话；Steam Frame 头显本身没有可共享的桌面。
+Devices	设备
+Devices ({0} hidden)	设备（已隐藏 {0} 个）
+Dim filter	调暗滤镜
+Discord	Discord
+Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add "Toggle Mute" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.	Discord 没有专用的静音键：请在 Discord 中打开“用户设置 > 按键绑定”，添加“切换静音”并录入一个没有其他用途的组合键（F13 到 F24 都很安全），然后在这里输入同一个按键。每当你用“麦克风”按钮或绑定来静音或取消静音时，RSOverlay 都会按下它（在按住模式下，按下和松开时各按一次），这样 Discord 也会显示红色的静音状态。无论如何，你的 Windows 麦克风都会被静音；Discord 的静音只会改变它的图标和服务器上显示的状态。RSOverlay 无法获知 Discord 的状态：如果你手动点了 Discord 自己的静音，两边就会不同步，再按一次“麦克风”即可恢复一致。
+Discord's key	Discord 按键
+Distance	距离
+Distance walked	步行距离
+Dock	停靠
+Dock to {0}	停靠到{0}
+Docked to the panels beside it — they move together. Unlink to move this one alone.	已与旁边的面板停靠在一起——它们会一起移动。取消链接即可单独移动此面板。
+Done	完成
+Double-click delay	双击间隔
+Downloading {0} / {1} MB	正在下载 {0} / {1} MB
+Downloading {0} MB	正在下载 {0} MB
+Downloads the new version in the background, checks its SHA-256 and swaps it in. It starts the next time RSOverlay starts; nothing restarts on its own.	在后台下载新版本，校验其 SHA-256 后替换。下次启动 RSOverlay 时生效，不会自动重启。
+Downloads the new version, checks it, and swaps it in. You restart when it suits you.	下载新版本、校验并替换。你可以在方便的时候重启。
+Draw a beam from each controller while it points at a panel	手柄指向面板时，从每个手柄发出一道光束
+Drop PNG or JPG images here, then Refresh	把 PNG 或 JPG 图片拖到这里，然后点击刷新
+Drop a window beside another and their edges join: they move together until you Unlink. Off: windows never snap or link. Already linked windows stay linked until you Unlink them.	把一个窗口放到另一个旁边，边缘就会贴合：它们会一起移动，直到你取消链接。关闭：窗口不会吸附或链接。已链接的窗口会保持链接，直到你取消链接。
+Dropped frames	丢帧
+Dropped frames --	丢帧 --
+Edit	编辑
+Every key press buzzes the controller, no sound	每次按键手柄都会振动，没有声音
+FPS	帧率
+Fade all RSOverlay panels out while SteamVR's own dashboard is up	SteamVR 自带仪表板打开时，淡出所有 RSOverlay 面板
+Fast	快速
+Favourites	收藏
+Filter windows…	筛选窗口…
+Finds the running rekordbox or Serato DJ window and floats it in front of you	找到正在运行的 rekordbox 或 Serato DJ 窗口，并悬浮到你面前
+Finish editing the compact wrist	完成精简手腕的编辑
+Focus	专注
+Focus mode: hold back notifications and dim the windows you aren't looking at	专注模式：暂缓通知，并调暗你没在看的窗口
+Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard	当前窗口以管理员身份运行——Windows（UAC）会阻止 VR 输入；请使用电脑键盘
+Follow Windows / your desktop: AMOLED when it's dark, Light when it's light	跟随 Windows / 桌面：深色时用 AMOLED，浅色时用浅色
+For a button on your controller, bind "Microphone mute / push-to-talk" in SteamVR's controller bindings (nothing is bound by default).	若要用手柄上的某个按键，请在 SteamVR 的手柄绑定中绑定“麦克风静音 / 按键说话”（默认没有绑定任何按键）。
+For noticeably shaky hands	适合手抖明显的情况
+For shaky hands: the laser holds still while you aim and stays quick when you move on purpose. Stronger also lets a click wobble more before it becomes a drag.	适合手抖的人：瞄准时激光保持稳定，有意移动时仍然灵敏。越强，点击时允许的晃动越大，才会变成拖动。
+For sims and seated play with a controller: button combinations that open the dashboard, recenter or show the keyboard. Off by default so your game's controls are never touched.	适合用手柄玩模拟类游戏和坐姿游玩：用按键组合打开仪表板、重新居中或显示键盘。默认关闭，不会干扰游戏本身的操作。
+For strong tremors: steadiest aim, clicks forgive the most wobble	适合明显震颤：瞄准最稳，点击最能容忍晃动
+Forgets the imported bindings; RSOverlay's defaults are back the next time it starts in VR (restart SteamVR after)	清除导入的绑定；下次在 VR 中启动时会恢复 RSOverlay 的默认绑定（之后请重启 SteamVR）
+Frame	帧
+Frame rate, CPU and GPU frame times, reprojection, load and GPU temperature, once a second. Stays on this PC.	帧率、CPU 和 GPU 帧时间、重投影、负载和 GPU 温度，每秒记录一次。数据只保存在这台电脑上。
+Frame time	帧时间
+Frame time --	帧时间 --
+Frame time: CPU (game + SteamVR) and GPU, per frame. Red when either is over the budget below	帧时间：每帧的 CPU（游戏 + SteamVR）和 GPU 耗时。任一项超出下方预算时显示红色
+Frames	帧数
+Frames SteamVR had to reuse because the game wasn't ready in time	因游戏未能及时准备好而被 SteamVR 重复使用的帧
+Frames SteamVR had to reuse because the game wasn't ready in time (lower is better)	因游戏未能及时准备好而被 SteamVR 重复使用的帧（越低越好）
+Friends see "Using RSOverlay" (Desktop / In VR) with a timer. Needs the Discord desktop app, with User Settings › Activity Privacy › Share my activity on.	好友会看到带计时的“正在使用 RSOverlay”（桌面 / VR 中）。需要 Discord 桌面版，并在 用户设置 › 活动隐私 中开启“分享我的活动”。
+From	从
+Full	完整
+Full brightness	全亮度
+Full click	完全按下
+Full frame rate even out of the corner of your eye (videos, a game you watch). Uses a little more GPU.	即使在余光里也保持满帧率（视频、你在看的游戏）。会多占用一点 GPU。
+Full toolbar (after More)	完整工具栏（点“更多”后）
+Full. Delete one to save another	已满。删除一个后才能保存新的
+GPU	GPU
+GPU frame	GPU 帧
+GPU peak	GPU 峰值
+GPU {0} · core {1}	GPU {0} · 核心 {1}
+GPU-to-GPU capture — zero CPU frame copies	GPU 到 GPU 捕获——无需 CPU 复制画面
+Game frame rate / headset refresh rate (SteamVR)	游戏帧率 / 头显刷新率（SteamVR）
+Game frames per second / your headset's refresh rate	游戏每秒帧数 / 头显刷新率
+Gamepad	游戏手柄
+Gamepad shortcuts	游戏手柄快捷键
+General	常规
+Grab smoothing	抓取平滑
+Grab this panel and drop it onto another widget to merge them into tabs	抓起此面板并放到另一个小组件上，即可合并为标签页
+HMD	头显
+HMD-locked	锁定头显
+Haptics only (silent)	仅振动（无声）
+Head	头部
+Head movement along the floor, small jitter ignored	头部沿地面的移动，忽略小幅抖动
+Headset battery	头显电量
+Heavy avatar: {0}	高负载形象：{0}
+Height	高度
+Held back mostly by the {0}	主要被{0}拖慢
+Help	帮助
+Hidden	已隐藏
+Hidden devices don't show anywhere and don't raise low-battery alerts	隐藏的设备不会在任何地方显示，也不会触发低电量警报
+Hidden on the compact wrist — tap to show	在精简手腕中已隐藏——点击显示
+Hidden panels cost nothing — not rendered	隐藏的面板不占资源——不会被渲染
+Hide	隐藏
+Hide beyond	超出则隐藏
+Hide every {0} window from this list	从此列表中隐藏所有{0}窗口
+Hide hidden	收起已隐藏项
+Hide keyboard	隐藏键盘
+Hide panels beyond angle	隐藏超出角度的面板
+Hide the keyboard	隐藏键盘
+Hide while the SteamVR menu is open	SteamVR 菜单打开时隐藏
+Hide wrist toolbar	隐藏手腕工具栏
+High	高
+High contrast	高对比度
+History	历史记录
+Hold the trigger on a word's first letter and sweep through the rest, then let go: the word is typed with a space. The bar offers other readings; tap one to swap it in. English for now. A quick tap still types one letter.	在单词的首字母上按住扳机，滑过其余字母后松开：这个词会连同空格一起输入。候选栏会给出其他可能的词，点一下即可替换。目前仅支持英文。快速点按仍然只输入一个字母。
+Hold the trigger still to right-click. Moving first still drags; letting go early still clicks.	按住扳机不动即可右键点击。先移动仍是拖动；提前松开仍是点击。
+Hold to reset the session stats (cable turns, distance, frames)	长按以重置本次统计（线缆圈数、距离、帧数）
+Hold {0} on a panel to carry it. Push the {1} up or down to bring it closer or further, left or right to resize.	在面板上按住{0}即可拿起它。上下推动{1}可拉近或推远，左右推动可调整大小。
+Home	主页
+How big the wrist toolbar is. In VR you can also grab it and push the stick left / right.	手腕工具栏的大小。在 VR 中也可以抓住它并左右推动摇杆来调整。
+How far you have physically turned since the start, so you know which way to untwist the headset cable	你从开始至今实际转了多少圈，方便你知道头显线缆该往哪边解开
+How far you pull the trigger to click. Full click = only the trigger's own click (Index). Lower = lighter clicks.	扳机扣到多深才算点击。“完全按下”= 只在扳机自身发出咔哒声时算点击（Index）。数值越低，点击越轻。
+How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.	你没在看的面板的刷新频率。调低可为游戏节省 GPU；调高则可以用余光看视频。
+Import	导入
+Import again	重新导入
+Import from XSOverlay	从 XSOverlay 导入
+Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).	已移除导入的绑定：下次在 VR 中启动时会恢复 RSOverlay 自己的绑定（之后请重启 SteamVR）。
+In VR, toasts float in front of you:	在 VR 中，弹出通知会悬浮在你面前：
+In use: shown after your first dictation	使用中：首次语音输入后显示
+In use: {0}	使用中：{0}
+Include test builds	包含测试版
+Input	输入
+Input forwarding	输入转发
+Install update	安装更新
+Install updates automatically	自动安装更新
+It starts next time RSOverlay starts (Restart now in Settings > Updates).	下次启动 RSOverlay 时生效（可在 设置 > 更新 中点击“立即重启”）。
+It's waiting in VR now.	它正在 VR 中等你。
+KEYBOARD	键盘
+Keep smooth when not looking	不看时也保持流畅
+Keep that panel as it is; picks open new panels again	保持该面板不变；之后的选择会重新打开新面板
+Key presses	按键次数
+Keyboard	键盘
+Keyboard and voice	键盘和语音
+Keyboard layout	键盘布局
+L hand	左手
+LISTENING {0}s · press the mic again when you're done	正在聆听 {0} 秒 · 说完后请再按一次麦克风
+Language	语言
+Laser angle	激光角度
+Laser beams	激光光束
+Laser hand	激光手
+Layout	布局
+Layout slots	布局槽位
+Layouts	布局
+Layouts are saved and loaded from inside VR. Slots saved there show up here.	布局在 VR 中保存和载入。在那里保存的槽位会显示在这里。
+Left	左
+Left hand	左手
+Less	更少
+Lets friends open the project page (Discord hides it on your own view)	让好友可以打开项目页面（Discord 在你自己的视图中会隐藏它）
+Light	浅色
+Light background, white cards, dark text	浅色背景，白色卡片，深色文字
+Live. Hold the Mic binding to mute. Click to mute	麦克风开启。按住麦克风绑定键可静音。点击静音
+Load	载入
+Load at VR startup	VR 启动时载入
+Load this slot	载入此槽位
+Load this slot at startup	启动时载入此槽位
+Loading audio devices	正在加载音频设备
+Local build: update checks are off (only release builds update).	本地构建：已关闭更新检查（只有发布版本才会更新）。
+Long-press for right click	长按触发右键
+Long-press time	长按时间
+Macros	宏
+Make page, toast and highlight transitions instant	让页面、弹出通知和高亮的过渡立即完成
+Make this panel big enough to read its text from where you are (up to 90° of your view)	把此面板放大到在你当前位置就能看清文字（最多占视野 90°）
+Master	主音量
+Media	媒体
+Media theme	媒体主题
+Media · shows while something plays	媒体 · 播放时显示
+Medium	中
+Mic	麦克风
+Microphone	麦克风
+Microphone mute	麦克风静音
+Microphone mute and push-to-talk	麦克风静音和按键说话
+Midnight	午夜
+Minimal	极简
+Mirror	镜像
+Mirrors what your desktop notifies (chat, mail, ...) as toasts. Reads notifications from the session bus; nothing is stored or sent anywhere. Muting an app below works for these too.	把桌面上的通知（聊天、邮件等）以弹出通知的形式镜像过来。通过会话总线读取通知；不会存储或发送到任何地方。下方对某个应用设置的静音对这些通知同样有效。
+Mode	模式
+Model	模型
+Monitor {0}	显示器 {0}
+More	更多
+Mouse follows the laser	鼠标跟随激光
+Move and resize	移动和调整大小
+Moving · {0} cm wide · {1} m away	移动中 · 宽 {0} cm · 距离 {1} m
+Moving/resizing a panel always shows an accent outline + size readout, with a haptic tick on grab and release.	移动或调整面板大小时，始终会显示强调色轮廓和尺寸读数，并在抓取和松开时给出一次振动反馈。
+Music volume down	音乐音量减小
+Music volume up	音乐音量增大
+Mute	静音
+Mute VRChat while dictating	语音输入时将 VRChat 静音
+Mute or unmute your microphone (Windows' own mute, so Discord and games go silent too)	静音或取消静音你的麦克风（使用 Windows 自身的静音，所以 Discord 和游戏也会同时没声音）
+Mute {0}: its notifications go to history only, no toast or sound	静音{0}：它的通知只进入历史记录，不弹出也不发声
+Muted	已静音
+Muted until you hold the Mic binding. Click to leave it open	已静音，按住麦克风绑定键时才会开启。点击可保持开启
+Muted. Click to unmute	已静音。点击取消静音
+Muted:	已静音：
+Mutes your VRChat mic while you dictate and unmutes it after, so the world doesn't hear you (VRChat OSC on, Toggle Voice). Listens on VRChat's OSC output port 9001: turn this off if another OSC app needs that port.	在你语音输入时将 VRChat 麦克风静音，结束后再取消静音，这样世界里的人听不到你（需开启 VRChat OSC，使用 Toggle Voice）。监听 VRChat 的 OSC 输出端口 9001：如果其他 OSC 应用需要该端口，请关闭此项。
+Mutes your Windows microphone itself, so Discord, VRChat and every other app go silent at once.	直接将你的 Windows 麦克风静音，所以 Discord、VRChat 和其他所有应用都会同时没声音。
+Mutes your system microphone itself, so Discord, VRChat and every other app go silent at once.	直接将你的系统麦克风静音，所以 Discord、VRChat 和其他所有应用都会同时没声音。
+My theme	我的主题
+Native Rust — no browser engine	原生 Rust——没有浏览器引擎
+New	新建
+New version	新版本
+Next	下一步
+Next slot	下一个槽位
+Next track	下一首
+Night light	夜间模式
+No alerts	无警报
+No devices found	未找到设备
+No microphone found	未找到麦克风
+No wrist overlay at all. Open the dashboard with a double-press of A / X (or the menu button) on the wrist hand.	完全不显示手腕浮层。在戴手腕工具栏的那只手上双击 A / X（或菜单键）即可打开仪表板。
+None	无
+None yet. In VR, put the keyboard where you like it, then tap the star on its bar and Save.	还没有。在 VR 中把键盘放到你喜欢的位置，然后点击键盘栏上的星标并保存。
+Not available in this build	此版本不可用
+Not connected	未连接
+Not imported (no equivalent)	未导入（没有对应项）
+Not now	暂不
+Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.	不会更改 XSOverlay 或 SteamVR 中的任何内容。RSOverlay 的设置会先备份。
+Nothing is shared yet: press the button above and pick a screen or window.	还没有共享任何内容：请点击上方按钮并选择一个屏幕或窗口。
+Nothing was changed.	没有做任何更改。
+Nothing was changed. You can get it from the release page instead.	没有做任何更改。你可以改为从发布页面获取。
+Notification history	通知历史记录
+Notifications	通知
+Notifications · {0} unread	通知 · {0} 条未读
+Now playing	正在播放
+Number of open windows	已打开的窗口数
+Numpad	数字键盘
+OSC /avatar/parameters/{0}/HMD, {1}/LeftHand, {2}/Charging/HMD ... (float 0-1 / bool)	OSC /avatar/parameters/{0}/HMD、{1}/LeftHand、{2}/Charging/HMD ...（浮点数 0-1 / 布尔值）
+Off	关
+Off. Turn it on to see how each session went, and what slowed it down.	已关闭。开启后可查看每次游玩的情况，以及是什么拖慢了它。
+On	开
+On: pointing at a window moves your real mouse (hover menus, tooltips). Off: the mouse only moves when you click or drag, so it stays put while you look around.	开启：指向窗口时会移动你真实的鼠标（悬停菜单、提示）。关闭：鼠标只在点击或拖动时移动，所以你环顾四周时它不会乱动。
+One CSV per session (a row per second) for a spreadsheet. The last 100 sessions are kept.	每次游玩生成一个 CSV（每秒一行），可用表格软件打开。保留最近 100 次。
+One stick action at a time	摇杆一次只做一种操作
+Opacity	不透明度
+Open every monitor at once, arranged in an arc around you (left to right as on your desk)	一次打开所有显示器，围绕你排成弧形（左右顺序与你桌面上一致）
+Open folder	打开文件夹
+Open logs	打开日志
+Open notifications	打开通知
+Open or close the dashboard	打开或关闭仪表板
+Open sounds folder	打开声音文件夹
+Open the dashboard by double-pressing {0} on your left controller, or with Dashboard on your wrist. Settings has the rest.	在左手柄上双击{0}，或点手腕上的“仪表板”即可打开仪表板。其余功能都在“设置”里。
+Open the dashboard with Dashboard on your wrist. Settings has the rest.	点手腕上的“仪表板”即可打开仪表板。其余功能都在“设置”里。
+Open themes folder	打开主题文件夹
+Open. Click to mute again	已开启。点击再次静音
+Opens a new bug report with your version filled in	打开一份新的问题报告，并自动填好你的版本
+Opens the release in your browser	在浏览器中打开该版本
+Outline where typing goes	标出输入的去向
+PC performance	电脑性能
+Page	页面
+Panel resolution	面板分辨率
+Panels fade out when you look at them from further off-axis than this	当你从超过此角度的偏斜方向看面板时，面板会淡出
+Paper	纸张
+Paste	粘贴
+Pause	暂停
+Performance log	性能日志
+Pick a different window or monitor for this panel: it stays where it is (Settings › VR panels › Size preservation decides its new size)	为此面板换一个窗口或显示器：面板位置不变（新的大小由 设置 › VR 面板 › 大小保持 决定）
+Pick a window or monitor — it opens floating in front of you. Grip to carry it, dock it from its toolbar.	选择一个窗口或显示器，它会悬浮在你面前打开。按握把键可拿起它，也可在它的工具栏中停靠。
+Pick what the “{0}” panel shows instead	选择“{0}”面板改为显示什么
+Pin	固定
+Pin to have the dashboard reopen right here instead of in front of you.	固定后，仪表板会在这里重新打开，而不是出现在你面前。
+Pin to keep this one visible when the wrist Windows button hides your windows.	固定后，手腕上的“窗口”按钮隐藏窗口时，这个窗口仍会保持可见。
+Pinned	已固定
+Pinned: stays visible when the wrist Windows button hides your windows. Click to unpin.	已固定：手腕上的“窗口”按钮隐藏窗口时，它仍会保持可见。点击取消固定。
+Pinned: the dashboard reopens right here instead of in front of you. Click to unpin.	已固定：仪表板会在这里重新打开，而不是出现在你面前。点击取消固定。
+Place my DJ software	放置我的 DJ 软件
+Placed {0}	已放置{0}
+Placed {0} and its second window	已放置{0}及其第二个窗口
+Placement	位置
+Play	播放
+Play / pause	播放 / 暂停
+Play a short chime in VR with the low-battery alert	低电量警报时在 VR 中播放一声短提示音
+Point and click	指向并点击
+Point at it to carry on.	指向它以继续。
+Point just outside a window's edge or corner: a handle appears next to it. Hold the trigger and drag to resize it.	指向窗口边缘或角落的外侧：旁边会出现一个手柄。按住扳机并拖动即可调整大小。
+Pointer	指针
+Pointer size	指针大小
+Pop out	弹出
+Pop out as a floating widget	弹出为悬浮小组件
+Post ♪ Title — Artist to the chatbox on track change	切歌时把 ♪ 歌名 — 歌手 发送到聊天框
+Press Add on your wrist, then pick a monitor or an open window. It appears in front of you.	点手腕上的“添加”，然后选择一个显示器或已打开的窗口，它会出现在你面前。
+Press Next with the trigger to carry on.	用扳机点“下一步”以继续。
+Press to mute, press again to unmute. RSOverlay leaves the mute as you set it, also when it closes.	按一下静音，再按一下取消静音。RSOverlay 会保持你设置的静音状态，关闭时也一样。
+Pressed now: {0}	当前按下：{0}
+Previous	上一步
+Previous settings saved as {0}	之前的设置已保存为 {0}
+Previous slot	上一个槽位
+Previous track	上一首
+Pull this tab out into its own panel	把此标签页拖出为独立面板
+Push-to-mute: the mic is live except while you hold the Mic binding. Clicking the wrist button keeps it muted until you click again. When RSOverlay closes, the mic goes back to how it was before.	按键静音：除了按住麦克风绑定键时，麦克风都是开启的。点击手腕按钮会一直保持静音，直到你再次点击。RSOverlay 关闭时，麦克风会恢复到之前的状态。
+Push-to-talk: the mic is muted except while you hold the Mic binding. Clicking the wrist button leaves it open until you click again. When RSOverlay closes, the mic goes back to how it was before.	按键说话：除了按住麦克风绑定键时，麦克风都是静音的。点击手腕按钮会一直保持开启，直到你再次点击。RSOverlay 关闭时，麦克风会恢复到之前的状态。
+Put your headset on first	请先戴上头显
+R hand	右手
+RAM	内存
+RAM --	内存 --
+RAM {0}/{1} GB	内存 {0}/{1} GB
+RSOverlay	RSOverlay
+RSOverlay performance	RSOverlay 性能
+RSOverlay {0} is installed	已安装 RSOverlay {0}
+RSOverlay · {0}	RSOverlay · {0}
+RSOverlay's own footprint, for the curious. Your PC and game: the PC performance card.	RSOverlay 自身的资源占用，给好奇的你看。你的电脑和游戏的情况请看“电脑性能”卡片。
+Read the themes folder again after editing a file	编辑文件后重新读取主题文件夹
+Readable size	易读大小
+Reads VRChat's own log and warns when someone loads an avatar heavy enough to lag everyone (dozens of particle systems, effects VRChat had to limit). Block them in VRChat to stop it. Nothing is changed in VRChat or sent anywhere.	读取 VRChat 自己的日志，当有人加载了重到会拖慢所有人的形象时发出警告（数十个粒子系统、被 VRChat 限制的特效）。在 VRChat 中屏蔽对方即可解决。不会更改 VRChat 中的任何内容，也不会发送到任何地方。
+Recenter	重新居中
+Recenter panels in front of you	把面板重新居中到你面前
+Record how games run in VR	记录游戏在 VR 中的运行情况
+Recording {0}	正在记录 {0}
+Reduce motion	减少动效
+Refresh	刷新
+Refresh and size options for this window	此窗口的刷新和大小选项
+Release page	发布页面
+Reload	重新加载
+Remove	移除
+Reopen the windows and widgets you had open when VR last closed. A ★ startup slot takes precedence.	重新打开上次关闭 VR 时开着的窗口和小组件。带 ★ 的启动槽位优先。
+Report a problem	报告问题
+Reproj	重投影
+Reprojected	重投影帧
+Reset	重置
+Reset all bindings	重置所有绑定
+Reset all settings	重置所有设置
+Reset defaults	恢复默认
+Reset session stats	重置本次统计
+Resetting bindings also forgets the ones imported from XSOverlay.	重置绑定时，从 XSOverlay 导入的绑定也会一并清除。
+Resize handles on window edges	窗口边缘的调整大小手柄
+Resize the real window	调整真实窗口的大小
+Resizing · {0} cm wide	调整大小中 · 宽 {0} cm
+Resolution	分辨率
+Restart as admin now	立即以管理员身份重启
+Restart now	立即重启
+Restore last session	恢复上次会话
+Right	右
+Right hand	右手
+Run as administrator	以管理员身份运行
+Run on	运行于
+Save	保存
+Save every floating window, widget and the keyboard — position, size and dock — into a slot. Tap a slot to load it; ★ loads it when VR starts.	把所有悬浮窗口、小组件和键盘的位置、大小和停靠状态保存到一个槽位。点击槽位即可载入；带 ★ 的槽位会在 VR 启动时载入。
+Save here	保存到这里
+Save report	保存报告
+Save the current arrangement here	把当前布局保存到这里
+Save this keyboard as Favourite {0}	将此键盘保存为收藏 {0}
+Saved keyboard set-ups: where it floats, its size and layout, opacity, pin, repeat and VRChat mode. In VR, tap the star on the keyboard's bar to save the current one or switch.	已保存的键盘配置：悬浮位置、大小和布局、不透明度、固定、连续输入和 VRChat 模式。在 VR 中点击键盘栏上的星标即可保存当前配置或切换。
+Saved panel layouts	已保存的面板布局
+Saves ready-to-paste text for VRChat's report form to Documents and opens it	把可直接粘贴到 VRChat 举报表单的文字保存到“文档”并打开
+Scheduled	定时
+Scroll speed	滚动速度
+Search settings, pages, windows…	搜索设置、页面、窗口…
+See what's new in Settings > Updates.	可在 设置 > 更新 中查看新内容。
+Session timer	计时器
+Set	设置
+Settings	设置
+Settings > Help shows this tutorial again.	在 设置 > 帮助 中可再次查看此教程。
+Settings > Updates	设置 > 更新
+Settings > Updates to get it.	前往 设置 > 更新 获取。
+Settings are live now. Restart SteamVR so the new bindings show up in its binding screen.	设置已生效。请重启 SteamVR，新的绑定才会显示在它的绑定界面中。
+Share a screen or window…	共享屏幕或窗口…
+Share now playing	分享正在播放
+Sharper text for high-resolution headsets (more GPU memory)	适合高分辨率头显的更清晰文字（占用更多显存）
+Sharpest text, e.g. Bigscreen Beyond or Pimax (about 4× the GPU memory)	最清晰的文字，适合 Bigscreen Beyond 或 Pimax 等（约占用 4 倍显存）
+Show / hide cards	显示 / 隐藏卡片
+Show RSOverlay on my Discord profile	在我的 Discord 个人资料上显示 RSOverlay
+Show all	显示全部
+Show another window here	在这里显示另一个窗口
+Show each device with the icon from your own SteamVR install (Index, Quest, Vive, trackers…). Off: RSOverlay's own icons.	用你本机 SteamVR 里的图标显示每个设备（Index、Quest、Vive、追踪器…）。关闭：使用 RSOverlay 自己的图标。
+Show fewer	收起
+Show fewer options	收起选项
+Show hidden ({0})	显示已隐藏项（{0}）
+Show more options	更多选项
+Show my desktop's notifications in VR	在 VR 中显示我桌面的通知
+Show only the outlined part	只显示框选的部分
+Show or hide the keyboard	显示或隐藏键盘
+Show or hide your windows and the keyboard, without the dashboard	显示或隐藏你的窗口和键盘，无需打开仪表板
+Show the keyboard	显示键盘
+Show the tutorial again	再次显示教程
+Show the whole window again	重新显示整个窗口
+Show {0} in this list again	在此列表中重新显示{0}
+Shown	已显示
+Shown on the compact wrist — tap to hide	在精简手腕中显示——点击隐藏
+Silent	无声
+Size	大小
+Size of the laser cursor and beam	激光光标和光束的大小
+Size preservation	大小保持
+Skip this version	跳过此版本
+Skip tutorial	跳过教程
+Skipped for now. Import whenever you like.	暂时跳过。想导入时随时可以。
+Slot {0}	槽位 {0}
+Slot {0} · empty	槽位 {0} · 空
+Snap	吸附
+Snap off: this window never joins other windows. Click to let it snap edge to edge again.	吸附已关闭：此窗口不会与其他窗口贴合。点击可让它重新边对边吸附。
+Snap on: this window joins other windows edge to edge when you drop it beside them. Click to keep it apart.	吸附已开启：把此窗口放到其他窗口旁边时，会边对边贴合。点击可让它保持独立。
+Snap windows together	窗口相互吸附
+Soft (default)	柔和（默认）
+Song and artist, visible to everyone who can see your profile	歌曲和歌手，所有能看到你个人资料的人都能看到
+Sound on mute / unmute	静音 / 取消静音时的声音
+Sound pack	音效包
+Sound per app	各应用的声音
+Sound volume	音效音量
+Sounds + haptics	声音 + 振动
+Split	拆分
+Standard	标准
+Start the cable turns, distance walked and dropped / reprojected frame counts from zero (on the wrist, hold one of those chips)	把线缆圈数、步行距离以及丢帧 / 重投影帧数从零重新开始计（在手腕上长按其中一个标签）
+Start these counts from zero	把这些计数归零重新开始
+Startup	启动
+Startup logo	启动标志
+Stats	统计
+Status chips	状态标签
+Steadier panels while you carry them (higher = calmer, a little more lag)	拿着面板时更稳（数值越高越平稳，但会稍有延迟）
+Steady pointer	稳定指针
+Steam Frame and PC	Steam Frame 和电脑
+SteamVR device icons	SteamVR 设备图标
+SteamVR draws the laser and decides clicks on RSOverlay's panels. The game doesn't get controller input while you point at a panel. Known to miss clicks on some setups; off uses RSOverlay's own laser.	由 SteamVR 绘制激光并判定对 RSOverlay 面板的点击。你指向面板时，游戏不会收到手柄输入。已知在某些配置下会漏掉点击；关闭则使用 RSOverlay 自己的激光。
+SteamVR's bindings screen for RSOverlay. Opens in VR.	SteamVR 中 RSOverlay 的绑定界面。在 VR 中打开。
+SteamVR's bindings screen for RSOverlay: change which buttons click, grab, scroll and open the wrist. Opens in VR.	SteamVR 中 RSOverlay 的绑定界面：可更改哪些按键用于点击、抓取、滚动和打开手腕工具栏。在 VR 中打开。
+SteamVR's counts for the game since the start: {0}% dropped, {1}% reprojected of {2} frames shown	SteamVR 统计的游戏自开始以来的数据：在显示的 {2} 帧中，丢帧 {0}%，重投影 {1}%
+Strong	强
+Swipe	滑动
+Swipe typing	滑动输入
+Sync settings between your Steam Frame and PC	在 Steam Frame 和电脑之间同步设置
+System	系统
+TRK	追踪
+TYPING INTO RSOVERLAY	正在输入到 RSOVERLAY
+TYPING INTO {0}	正在输入到 {0}
+Takes the edge off a slight tremor	缓解轻微的手抖
+Tap a text box and the keyboard opens, or press Keyboard on your wrist. The mic key on it types what you say.	点一下文本框键盘就会打开，也可以点手腕上的“键盘”。键盘上的麦克风键会把你说的话输入出来。
+Tap again to reset bindings	再点一次以重置绑定
+Tap again to reset everything	再点一次以重置全部
+Test	测试
+Test build	测试版
+The content keeps its height: a wider window makes a wider panel	内容保持高度不变：窗口变宽，面板就变宽
+The content keeps its width: a taller window makes a taller panel	内容保持宽度不变：窗口变高，面板就变高
+The import didn't finish: {0}	导入未完成：{0}
+The laser follows your hand exactly	激光完全跟随你的手
+The mic button on the VR keyboard.	VR 键盘上的麦克风按钮。
+The mic button on the VR keyboard: speak, press it again, and the text is typed (or added to your VRChat message). Speech is recognised on this PC (Whisper); nothing is sent anywhere.	VR 键盘上的麦克风按钮：说话，再按一次，文字就会被输入（或加入你的 VRChat 消息）。语音在这台电脑上识别（Whisper），不会发送到任何地方。
+The microphone apps listen to. Sets the Windows default (Default, Multimedia and Communications) so every app follows.	应用所使用的麦克风。会设置 Windows 默认设备（默认、多媒体和通信），让所有应用都跟随。
+The most video memory in use and the hottest the GPU got	显存使用峰值和 GPU 最高温度
+The new window fits inside the panel's current frame	新窗口适配面板当前的框架
+The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse.	扳机会像手指一样触摸窗口（点按、拖动、滑动），而不是点击鼠标。适合支持触控的应用；右键 / 中键点击和滚动仍使用鼠标。
+The volume mixer	音量合成器
+Theme	主题
+Then press the buttons together on your gamepad	然后在游戏手柄上同时按下这些按键
+This release can only be downloaded from its page.	此版本只能从它的页面下载。
+This session	本次游玩
+This window is running as administrator	此窗口正以管理员身份运行
+Tilt	倾斜
+Tilt off: a held window always turns to face you. Click to rotate windows with your controller.	倾斜已关闭：拿起的窗口始终会转向你。点击可让窗口随手柄旋转。
+Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.	倾斜已开启：拿起的窗口会随手柄旋转（扭转或倾斜手腕）。点击可改为让窗口始终面向你。
+Tilt panels with the controller	用手柄倾斜面板
+Tilt the laser up/down to match how you hold your controller	上下倾斜激光，以匹配你握手柄的方式
+Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)	在头显刷新率下每帧的可用时间，以及 GPU 用完后剩余的部分（负数 = 超出预算）
+Touch input	触控输入
+Touch input for windows	窗口触控输入
+Tracker	追踪器
+True black everywhere: unlit pixels on OLED headsets	处处纯黑：OLED 头显上的像素不发光
+Try again	重试
+Try the Keyboard button to carry on.	点“键盘”按钮以继续。
+Type the combination you gave "Toggle Mute" in Discord. The key also reaches the game in front of you, so pick one it ignores.	输入你在 Discord 中为“切换静音”设置的组合键。这个按键也会传到你面前的游戏，所以请选一个游戏不会响应的。
+Typical (half the frames are faster) and the slowest 1%. Red when the typical frame takes longer than the headset allows	典型值（一半的帧比它更快）和最慢的 1%。典型帧耗时超过头显允许的范围时显示红色
+Ultra	超高
+Unhide	取消隐藏
+Unlink	取消链接
+Unmute	取消静音
+Unmute: show toasts and play sounds again	取消静音：重新显示弹出通知并播放声音
+Until	直到
+Unwatched panels	未注视的面板
+Unwatched panels refresh rate	未注视面板的刷新率
+Up to five ways to finish the word you're typing, above the keys; tap one to type the rest. English for now. Words you finish rank higher until RSOverlay closes.	在键盘上方给出最多五个补全当前单词的建议；点一个即可输入剩余部分。目前仅支持英文。你选过的词会排得更靠前，直到 RSOverlay 关闭。
+Update	更新
+Update didn't finish: {0}	更新未完成：{0}
+Updated to RSOverlay {0}	已更新到 RSOverlay {0}
+Updates	更新
+Updates are handled by Steam.	更新由 Steam 负责。
+Use RSOverlay's own bindings	使用 RSOverlay 自己的绑定
+Use SteamVR's laser (experimental)	使用 SteamVR 的激光（实验性）
+Uses a few CPU cores while transcribing. Slower, but touches neither the GPU nor video memory.	转写时会占用几个 CPU 核心。速度较慢，但不占用 GPU 和显存。
+VR	VR
+VR FPS	VR 帧率
+VR fps --	VR 帧率 --
+VR panels	VR 面板
+VR text size	VR 文字大小
+VR · SteamVR frame timing	VR · SteamVR 帧时间
+VRAM	显存
+VRAM --	显存 --
+VRAM {0}/{1} GB	显存 {0}/{1} GB
+VRChat	VRChat
+VRChat chatbox	VRChat 聊天框
+VRChat message… (Enter sends)	VRChat 消息…（按 Enter 发送）
+Version	版本
+Vibration	振动
+Voice typing	语音输入
+Voice typing failed: {0}	语音输入失败：{0}
+Voice typing opens a muted mic	语音输入会打开已静音的麦克风
+Volume	音量
+Volume mixer	音量合成器
+Waiting for Discord — is the desktop app running?	正在等待 Discord——桌面版是否在运行？
+Waiting for a game in VR	正在等待 VR 游戏
+Waiting for your desktop…	正在等待你的桌面…
+Walked	步行
+Walked --	步行 --
+Walked {0}	步行 {0}
+Warm the whole headset, games too	让整个头显画面偏暖，游戏也一样
+Warmth	色温
+Warn about lag-heavy VRChat avatars	提醒 VRChat 中会造成卡顿的高负载形象
+What I'm listening to	我正在听的内容
+What the wrist shows before you press More. In VR: More, then Edit, and tap items to show / hide them.	点“更多”之前手腕上显示的内容。在 VR 中：点“更多”，再点“编辑”，然后点选项目来显示 / 隐藏。
+What's new in this version	此版本的新内容
+What's new in {0}	{0} 的新内容
+When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size	当窗口面板的形状发生变化（你在其中显示了另一个窗口，或窗口被调整了大小）时：哪一部分保持大小不变
+Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes.	声音的播放位置。会设置 Windows 默认设备（默认、多媒体和通信），让所有应用都跟随。SteamVR 关闭时可能会把它切回你平时使用的设备。
+While grabbing, the panel rotates with your hand. Off: it stays upright and faces you.	抓取时，面板会随你的手旋转。关闭：它保持直立并面向你。
+While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.	抓取时：推拉（摇杆上下）和调整大小（摇杆左右）不会同时生效。先推的方向优先，直到摇杆回到中心。
+While the Frame streams your PC, both copies of RSOverlay find each other on your home network and keep your preferences the same (theme, wrist buttons, keyboard, notifications, laser and more). Windows, capture, audio devices and performance settings stay per device. Nothing leaves your network.	Frame 串流你的电脑时，两边的 RSOverlay 会在家庭网络中互相找到对方，并保持偏好一致（主题、手腕按钮、键盘、通知、激光等）。窗口、捕获、音频设备和性能设置则各设备独立。数据不会离开你的网络。
+While the game was running; core = the busiest CPU core	游戏运行期间；核心 = 最繁忙的 CPU 核心
+While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.	键盘打开时，在接收按键的窗口周围显示一圈细线。无论是否开启，键盘栏上都会标出该程序的名称。
+While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.	在 VR 键盘上语音输入时麦克风会被取消静音，结束后再静音。请注意，这期间 Discord 和游戏都能听到。关闭：语音输入会先要求你取消静音。
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.	激光指向面板时，游戏不会收到你的扳机 / 按键操作（避免误射或误点菜单）。使用 SteamVR 的激光鼠标模式，可能会同时显示 SteamVR 自己的指针。请反馈它的实际表现。
+Whisper base, 60 MB download on first use. Quick and fine for short messages.	Whisper base，首次使用时需下载 60 MB。速度快，适合短消息。
+Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.	Whisper large-v3-turbo，首次使用时需下载 574 MB。对口音和嘈杂环境的识别效果远超其他模型。需要 GPU 和约 1.6 GB 空闲显存：每条消息需几秒，大型游戏占满显存时会更慢。在 CPU 上则改用“精确”。
+Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.	Whisper small，首次使用时需下载 190 MB。对口音和其他语言效果更好，速度稍慢。
+Width	宽度
+Window	窗口
+Window input	窗口输入
+Window opacity: see your game world through this window (the toolbar stays solid)	窗口不透明度：透过此窗口看到游戏世界（工具栏保持不透明）
+Window toolbar	窗口工具栏
+Windows	窗口
+Windows (UAC) blocks VR input to it — use your PC's mouse/keyboard,	Windows（UAC）会阻止向它输入 VR 操作——请使用电脑的鼠标 / 键盘，
+Windows blocks VR input to apps running as administrator unless RSOverlay is elevated too. Applies at next launch.	除非 RSOverlay 也以管理员身份运行，否则 Windows 会阻止向管理员身份运行的应用输入 VR 操作。下次启动时生效。
+Windows default	Windows 默认
+Windows hide with the dashboard	窗口随仪表板一起隐藏
+Windows on the wrist shows or hides them again.	再点手腕上的“窗口”即可重新显示或隐藏它们。
+Windows only for now.	目前仅支持 Windows。
+Word suggestions	单词建议
+World	世界
+World-pinned	固定于世界
+Wrist	手腕
+Wrist background	手腕背景
+Wrist look	手腕外观
+Wrist opacity	手腕不透明度
+Wrist size	手腕大小
+Wrist toolbar	手腕工具栏
+Wrist toolbar buttons	手腕工具栏按钮
+XSOverlay found on this PC	在这台电脑上找到了 XSOverlay
+XSOverlay found: {0}.	找到 XSOverlay：{0}。
+XSOverlay's files aren't there any more	XSOverlay 的文件已不存在
+XSOverlay's settings weren't found on this PC.	在这台电脑上没有找到 XSOverlay 的设置。
+You can also drag a window's corner. Its bar docks it to a hand, your head or the room.	你也可以拖动窗口的角。它的栏可以把窗口停靠到手上、头部或房间中。
+You're set	一切就绪
+You're up to date.	已是最新版本。
+Your desktop asks what to share (a screen or a window). RSOverlay remembers screens, so they come back next time without asking.	你的桌面会询问要共享什么（屏幕或窗口）。RSOverlay 会记住屏幕，下次无需再问就会恢复。
+Your layouts	你的布局
+Your main monitor as one large curved screen in front of you, pinned	把你的主显示器变成面前一块固定的大曲面屏
+Your mic is muted. Unmute it on the wrist, or let voice typing do it in Settings > Microphone.	你的麦克风已静音。可在手腕上取消静音，或在 设置 > 麦克风 中让语音输入自动处理。
+Your wrist	你的手腕
+base = "{0}": use "amoled", "dark" or "light"	base = "{0}"：请使用 "amoled"、"dark" 或 "light"
+capture unavailable	无法捕获
+chime when low	电量低时提示音
+clay	陶土
+clicks on the mirror are inert	在镜像上的点击无效
+clicks on the mirror reach the real desktop	在镜像上的点击会传到真实桌面
+download is damaged (checksum mismatch)	下载文件已损坏（校验和不匹配）
+fps over time, line = {0} Hz	帧率随时间变化，线 = {0} Hz
+full in ~{0}	约 {0} 后充满
+grip button	握把键
+heather	石楠
+hold: real	按住：真实
+input injection unavailable in this mode	此模式下无法注入输入
+is running	正在运行
+kraft	牛皮纸
+looking for windows…	正在查找窗口…
+menu button	菜单键
+message VRChat chatbox…	给 VRChat 聊天框发消息…
+no audio output device	没有音频输出设备
+no battery-reporting devices	没有上报电量的设备
+no macros — hit Edit to add one	没有宏——点“编辑”添加一个
+no monitor captured	未捕获任何显示器
+no notifications yet	还没有通知
+not elevated — admin windows are view-only	未提权——管理员窗口仅可查看
+nothing playing	没有正在播放的内容
+olive	橄榄
+or enable Settings → Administrator → Run as administrator.	或者开启 设置 → 管理员 → 以管理员身份运行。
+overlay fps	浮层帧率
+peak {0} ms	峰值 {0} ms
+press the buttons together…	请同时按下这些按键…
+rekordbox or Serato DJ, large and tilted at deck height in front of you, with its second window (the browser) beside it. Crop it to the waveforms from a window's toolbar, then save the result into a slot.	rekordbox 或 Serato DJ，放大并倾斜摆在你面前的打碟台高度，第二个窗口（浏览器）放在旁边。可在窗口工具栏中把它裁剪到只剩波形，然后把结果保存到一个槽位。
+repeat: on	连续输入：开
+rose	玫瑰
+running elevated — input reaches admin windows	已提权运行——输入可以到达管理员窗口
+send to VRChat avatar	发送到 VRChat 形象
+sent {0}	已发送 {0}
+share now playing	分享正在播放
+sky	天空
+tip: bind OBS scenes to f13–f24	提示：把 OBS 场景绑定到 f13–f24
+unknown colour "{0}" (known: {1})	未知颜色“{0}”（可用：{1}）
+warn below	低于此值时警告
+white	白色
+ws bind	ws 绑定
+{0} battery low	{0} 电量低
+{0} widget	{0} 小组件
+~{0} left	约剩 {0}
+★ startup	★ 启动
+⚡ Headset {0}% · charging	⚡ 头显 {0}% · 充电中
+🔋 Headset {0}%	🔋 头显 {0}%
+🔋 Headset {0}% · ~{1} left	🔋 头显 {0}% · 约剩 {1}
+Gentle	轻度
+Look at your left wrist to begin	看向你的左手腕即可开始
+Look at your right wrist to begin	看向你的右手腕即可开始
+Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	看向你的左手腕，工具栏就在那里：仪表板、窗口、键盘、添加和重新居中。点“更多”可查看其余按钮。
+Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.	看向你的右手腕，工具栏就在那里：仪表板、窗口、键盘、添加和重新居中。点“更多”可查看其余按钮。
+Imported. Settings: {0} · controller binding sets: {1}	已导入。设置：{0} · 手柄绑定：{1}

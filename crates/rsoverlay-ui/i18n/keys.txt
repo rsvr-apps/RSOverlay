@@ -188,6 +188,7 @@ Game frames per second / your headset's refresh rate
 Gamepad
 Gamepad shortcuts
 General
+Gentle
 Grab smoothing
 Grab this panel and drop it onto another widget to merge them into tabs
 HMD
@@ -229,7 +230,7 @@ Import
 Import again
 Import from XSOverlay
 Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).
-Imported {0} setting{1} and {2} controller binding set{3}.
+Imported. Settings: {0} · controller binding sets: {1}
 In VR, toasts float in front of you:
 In use: shown after your first dictation
 In use: {0}
@@ -272,8 +273,10 @@ Loading audio devices
 Local build: update checks are off (only release builds update).
 Long-press for right click
 Long-press time
-Look at your {0} wrist to begin
-Look at your {0} wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.
+Look at your left wrist to begin
+Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.
+Look at your right wrist to begin
+Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.
 Macros
 Make page, toast and highlight transitions instant
 Make this panel big enough to read its text from where you are (up to 90° of your view)
@@ -556,8 +559,6 @@ Then press the buttons together on your gamepad
 This release can only be downloaded from its page.
 This session
 This window is running as administrator
-Thu 26 Nov
-Thu, Nov 26
 Tilt
 Tilt off: a held window always turns to face you. Click to rotate windows with your controller.
 Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.

@@ -215,14 +215,12 @@ physical-style keyboard that types in any language, global search,
 macros, DPI-correct input, dock-anywhere panels. The VR preview's
 "work" scene (`--vr-preview --scene work`) shows the target setup.
 
-1. **Translate the UI** — route every string through the i18n tables,
-   then translations checked by native speakers (the language picker is
-   hidden until then).
-   - **Automatic language:** on first start, use the language Windows
-     itself is displayed in (the Windows display / UI language), not the
-     user's region or location. Falls back to English when that language
-     isn't translated yet. Choosing a language in Settings overrides it
-     and is kept.
+1. ~~**Translate the UI**~~ — done 2026-12-08: every string goes through
+   `tr()`/`tf()` keyed by its English text; 8 languages besides English
+   (machine-drafted, to be checked by native speakers); Automatic follows
+   the Windows display language; dates and times localized. Adding a
+   language: a new `i18n/<tag>.tsv` plus a `Lang` variant;
+   `python tools/i18n_extract.py` refreshes `keys.txt` and shows coverage.
 
 ## Replacing OpenVR Advanced Settings
 

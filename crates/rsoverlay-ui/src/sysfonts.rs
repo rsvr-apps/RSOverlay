@@ -65,12 +65,20 @@ fn han_order(locale: &str) -> [&'static str; 3] {
     }
 }
 
+/// A Japanese or Chinese UI picks its own Han glyph style, whatever the
+/// system locale (read once, when the fonts are first loaded).
+#[cfg_attr(not(any(windows, target_os = "linux")), allow(dead_code))]
+fn ui_han_locale() -> Option<String> {
+    use crate::i18n::Lang;
+    matches!(crate::i18n::current(), Lang::JaJp | Lang::ZhCn).then(|| crate::i18n::current().bcp47().to_owned())
+}
+
 #[cfg(windows)]
 fn candidates() -> Vec<(PathBuf, u32)> {
     use windows::Win32::Globalization::GetUserDefaultLocaleName;
     let mut buf = [0u16; 85];
     let n = unsafe { GetUserDefaultLocaleName(&mut buf) };
-    let locale = String::from_utf16_lossy(&buf[..(n.max(1) - 1) as usize]);
+    let locale = ui_han_locale().unwrap_or_else(|| String::from_utf16_lossy(&buf[..(n.max(1) - 1) as usize]));
     let dir = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into())).join("Fonts");
     // Segoe UI: Latin extras, Greek, Cyrillic, Arabic, Hebrew, Armenian,
     // Georgian. Yu Gothic isn't on every edition: Meiryo, MS Gothic.
@@ -95,7 +103,9 @@ fn candidates() -> Vec<(PathBuf, u32)> {
 /// Ask fontconfig for the desktop's font per language.
 #[cfg(target_os = "linux")]
 fn candidates() -> Vec<(PathBuf, u32)> {
-    let locale = ["LC_ALL", "LC_CTYPE", "LANG"].iter().find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty())).unwrap_or_default();
+    let locale = ui_han_locale()
+        .or_else(|| ["LC_ALL", "LC_CTYPE", "LANG"].iter().find_map(|k| std::env::var(k).ok().filter(|v| !v.is_empty())))
+        .unwrap_or_default();
     let mut langs = vec!["el", "ru"];
     langs.extend(han_order(&locale));
     langs.extend(["ko", "th", "lo", "km", "ar", "he", "hy", "ka", "hi", "bn", "ta", "te", "kn", "ml", "gu", "pa", "si", "my", "am", "bo"]);

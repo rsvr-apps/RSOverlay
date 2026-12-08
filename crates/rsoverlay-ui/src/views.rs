@@ -2019,7 +2019,7 @@ fn reset_card(ui: &mut egui::Ui, armed_at: &mut Option<f64>, bindings_armed_at: 
 /// Steady pointer choices: name, smoothing level, what it's for.
 const STEADY: [(&str, f32, &str); 4] = [
     ("Off", 0.0, "The laser follows your hand exactly"), // i18n: keys
-    ("Light", 0.35, "Takes the edge off a slight tremor"), // i18n: keys
+    ("Gentle", 0.35, "Takes the edge off a slight tremor"), // i18n: keys
     ("Medium", 0.6, "For noticeably shaky hands"), // i18n: keys
     ("Strong", 0.85, "For strong tremors: steadiest aim, clicks forgive the most wobble"), // i18n: keys
 ];
@@ -2295,12 +2295,13 @@ fn wrist_look_card(
         ui.set_width(ui.available_width());
         card_header(ui, icons::CLOCK, "Wrist look", accent);
         ui.add_space(6.0);
-        for (label, value, table) in [(tr("Clock"), &mut *clock, &crate::locale::CLOCK_FORMATS[..]), (tr("Date"), &mut *date, &crate::locale::DATE_FORMATS[..])] {
+        for (label, value, table, is_date) in [(tr("Clock"), &mut *clock, &crate::locale::CLOCK_FORMATS[..], false), (tr("Date"), &mut *date, &crate::locale::DATE_FORMATS[..], true)] {
             ui.horizontal(|ui| {
                 ui.label(theme::body_muted(label));
                 for (slug, text) in table {
                     let sel = value.as_str() == *slug;
-                    if ui.selectable_label(sel, egui::RichText::new(tr(text)).color(if sel { theme::bg_root() } else { theme::fg_muted() })).clicked() {
+                    let shown = if is_date { crate::locale::date_sample(slug) } else { tr(text).to_owned() };
+                    if ui.selectable_label(sel, egui::RichText::new(shown).color(if sel { theme::bg_root() } else { theme::fg_muted() })).clicked() {
                         *value = slug.to_string();
                     }
                 }
@@ -3679,7 +3680,12 @@ fn paint_splash(ctx: &egui::Context, age: f32, accent: egui::Color32, wrist_side
                         ui.label(egui::RichText::new(tr("RSOverlay")).font(theme::display(56.0)).color(fade(theme::fg_primary())));
                         ui.label(egui::RichText::new(tr("is running")).size(22.0).color(fade(theme::fg_muted())));
                         ui.add_space(20.0);
-                        ui.label(egui::RichText::new(tf("Look at your {0} wrist to begin", &[&wrist_side])).size(17.0).color(fade(theme::fg_muted())));
+                        let hint = if wrist_side == "right" {
+                            "Look at your right wrist to begin" // i18n: keys
+                        } else {
+                            "Look at your left wrist to begin" // i18n: keys
+                        };
+                        ui.label(egui::RichText::new(tr(hint)).size(17.0).color(fade(theme::fg_muted())));
                     });
                 });
         });

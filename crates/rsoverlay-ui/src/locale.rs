@@ -17,7 +17,8 @@ static DATE_MODE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new
 /// Clock choices as (config slug, label).
 pub const CLOCK_FORMATS: [(&str, &str); 3] = [("system", "System"), ("12h", "12 h"), ("24h", "24 h")]; // i18n: keys
 /// Date choices as (config slug, label).
-pub const DATE_FORMATS: [(&str, &str); 3] = [("system", "Thu, Nov 26"), ("day-month", "Thu 26 Nov"), ("iso", "2026-11-26")]; // i18n: keys
+/// The labels are English samples; the UI shows [`date_sample`] instead.
+pub const DATE_FORMATS: [(&str, &str); 3] = [("system", "Thu, Nov 26"), ("day-month", "Thu 26 Nov"), ("iso", "2026-11-26")];
 
 fn index_of(table: &[(&str, &str)], slug: &str) -> u8 {
     table.iter().position(|(s, _)| *s == slug).unwrap_or(0) as u8
@@ -37,18 +38,67 @@ pub fn uses_24h_clock() -> bool {
     }
 }
 
+/// chrono's locale for the UI language (None: English).
+fn ui_locale() -> Option<chrono::Locale> {
+    use crate::i18n::Lang;
+    Some(match crate::i18n::current() {
+        Lang::EnUs => return None,
+        Lang::DeDe => chrono::Locale::de_DE,
+        Lang::FrFr => chrono::Locale::fr_FR,
+        Lang::EsEs => chrono::Locale::es_ES,
+        Lang::PtBr => chrono::Locale::pt_BR,
+        Lang::JaJp => chrono::Locale::ja_JP,
+        Lang::RuRu => chrono::Locale::ru_RU,
+        Lang::ZhCn => chrono::Locale::zh_CN,
+        Lang::KoKr => chrono::Locale::ko_KR,
+    })
+}
+
 /// The time, in the user's clock format.
 pub fn format_time(now: &chrono::DateTime<chrono::Local>) -> String {
-    if uses_24h_clock() { now.format("%H:%M").to_string() } else { now.format("%-I:%M %p").to_string() }
+    if uses_24h_clock() {
+        return now.format("%H:%M").to_string();
+    }
+    match ui_locale() {
+        // Chinese, Japanese and Korean put the AM/PM marker first.
+        Some(l) if matches!(crate::i18n::current(), crate::i18n::Lang::JaJp | crate::i18n::Lang::ZhCn | crate::i18n::Lang::KoKr) => now.format_localized("%p %-I:%M", l).to_string(),
+        Some(l) => now.format_localized("%-I:%M %p", l).to_string(),
+        None => now.format("%-I:%M %p").to_string(),
+    }
 }
 
 /// The date, in the user's date style.
 pub fn format_date(now: &chrono::DateTime<chrono::Local>) -> String {
-    match DATE_MODE.load(std::sync::atomic::Ordering::Relaxed) {
-        1 => now.format("%a %-d %b").to_string(),
-        2 => now.format("%Y-%m-%d").to_string(),
-        _ => now.format("%a, %b %-d").to_string(),
+    date_in_mode(now, DATE_MODE.load(std::sync::atomic::Ordering::Relaxed))
+}
+
+/// How a date style looks today, for the Settings choice.
+pub fn date_sample(slug: &str) -> String {
+    date_in_mode(&chrono::Local::now(), index_of(&DATE_FORMATS, slug))
+}
+
+fn date_in_mode<Tz: chrono::TimeZone>(now: &chrono::DateTime<Tz>, mode: u8) -> String
+where
+    Tz::Offset: std::fmt::Display,
+{
+    use crate::i18n::Lang;
+    if mode == 2 {
+        return now.format("%Y-%m-%d").to_string();
     }
+    let Some(locale) = ui_locale() else {
+        return now.format(if mode == 1 { "%a %-d %b" } else { "%a, %b %-d" }).to_string();
+    };
+    // Each language's own order; "day-month" only differs where the
+    // natural order puts the month first.
+    let pattern = match (crate::i18n::current(), mode) {
+        (Lang::JaJp, _) => "%-m月%-d日(%a)",
+        (Lang::ZhCn, _) => "%-m月%-d日 %A",
+        (Lang::KoKr, _) => "%-m월 %-d일 (%a)",
+        (Lang::DeDe, 0) => "%a, %-d. %b",
+        (_, 0) => "%a, %-d %b",
+        _ => "%a %-d %b",
+    };
+    now.format_localized(pattern, locale).to_string()
 }
 
 #[cfg(target_os = "windows")]

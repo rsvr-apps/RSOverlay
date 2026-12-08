@@ -200,7 +200,12 @@ impl Tutorial {
             },
             1 => Step {
                 title: tr("Your wrist"),
-                body: tf("Look at your {0} wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.", &[&side]),
+                body: tr(if side == "right" {
+                    "Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest." // i18n: keys
+                } else {
+                    "Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest." // i18n: keys
+                })
+                .to_string(),
                 hint: tr("Point at it to carry on.").into(),
             },
             2 => Step {
