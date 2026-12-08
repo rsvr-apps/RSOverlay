@@ -3408,7 +3408,7 @@ mod imp {
             // you, its second window (the browser) to the right.
             if std::mem::take(&mut dev_view.dj_request) {
                 dev_view.dj_note = Some(match &hmd {
-                    None => "Put your headset on first".to_string(),
+                    None => rsoverlay_ui::i18n::tr("Put your headset on first").to_string(),
                     Some(h) => {
                         let sources = list_sources();
                         let found: Vec<(rsoverlay_ui::views::CaptureSource, Option<String>, u64, String)> = sources
@@ -3470,9 +3470,9 @@ mod imp {
                                     }
                                 }
                                 if placed == 0 {
-                                    "Couldn't open the DJ window (too many windows open?)".to_string()
+                                    rsoverlay_ui::i18n::tr("Couldn't open the DJ window (too many windows open?)").to_string()
                                 } else {
-                                    format!("Placed {}{}", pick.app.label(), if placed > 1 { " and its second window" } else { "" })
+                                    if placed > 1 { rsoverlay_ui::i18n::tf("Placed {0} and its second window", &[&pick.app.label()]) } else { rsoverlay_ui::i18n::tf("Placed {0}", &[&pick.app.label()]) }
                                 }
                             }
                         }
@@ -4474,13 +4474,13 @@ mod imp {
 
     fn reading(d: &DeviceBattery) -> BatteryReading {
         let label = match (d.kind, d.model.is_empty()) {
-            (DeviceKind::Hmd, _) => "HMD".to_string(),
-            (DeviceKind::LeftHand, _) => "Left hand".to_string(),
-            (DeviceKind::RightHand, _) => "Right hand".to_string(),
-            (DeviceKind::Controller, true) => "Controller".to_string(),
+            (DeviceKind::Hmd, _) => "HMD".to_string(), // i18n: keys
+            (DeviceKind::LeftHand, _) => "Left hand".to_string(), // i18n: keys
+            (DeviceKind::RightHand, _) => "Right hand".to_string(), // i18n: keys
+            (DeviceKind::Controller, true) => "Controller".to_string(), // i18n: keys
             (DeviceKind::Controller, false) => d.model.clone(),
-            (DeviceKind::Tracker, true) => "Tracker".to_string(),
-            (DeviceKind::Tracker, false) => format!("Tracker · {}", d.model),
+            (DeviceKind::Tracker, true) => "Tracker".to_string(), // i18n: keys
+            (DeviceKind::Tracker, false) => format!("Tracker · {}", d.model), // i18n: keys
         };
         BatteryReading {
             id: d.index,

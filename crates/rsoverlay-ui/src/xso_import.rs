@@ -2,6 +2,8 @@
 //! (both shells) does the work when a request comes up; see
 //! `rsoverlay-app` `preview::handle_xso_import`.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::{icons, theme};
 use rsoverlay_core::xso_import::Report;
 
@@ -69,57 +71,57 @@ impl XsoImport {
             ui.add_space(6.0);
             match self.state.clone() {
                 State::Unknown | State::NotFound => {
-                    ui.label(theme::body_muted("XSOverlay's settings weren't found on this PC."));
+                    ui.label(theme::body_muted(tr("XSOverlay's settings weren't found on this PC.")));
                     ui.add_space(4.0);
-                    if ui.button("Check again").clicked() {
+                    if ui.button(tr("Check again")).clicked() {
                         self.request = Some(Request::Recheck);
                     }
                 }
                 State::Found { summary } => {
-                    ui.label(egui::RichText::new(format!("XSOverlay found: {summary}.")).color(theme::fg_primary()).size(theme::SIZE_BODY));
-                    ui.label(theme::caption("Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first."));
+                    ui.label(egui::RichText::new(tf("XSOverlay found: {0}.", &[&summary])).color(theme::fg_primary()).size(theme::SIZE_BODY));
+                    ui.label(theme::caption(tr("Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.")));
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
-                        if ui.button("Import").clicked() {
+                        if ui.button(tr("Import")).clicked() {
                             self.request = Some(Request::Import);
                         }
-                        if !self.not_now && ui.button("Not now").clicked() {
+                        if !self.not_now && ui.button(tr("Not now")).clicked() {
                             self.not_now = true;
                         }
                     });
                     if self.not_now {
-                        ui.label(theme::caption("Skipped for now. Import whenever you like."));
+                        ui.label(theme::caption(tr("Skipped for now. Import whenever you like.")));
                     }
                 }
                 State::Done(r) => {
                     let n = r.settings.len();
-                    ui.label(egui::RichText::new(format!("Imported {n} setting{} and {} controller binding set{}.", if n == 1 { "" } else { "s" }, r.bindings.len(), if r.bindings.len() == 1 { "" } else { "s" })).color(accent).size(theme::SIZE_BODY + 1.0));
+                    ui.label(egui::RichText::new(tf("Imported {0} setting{1} and {2} controller binding set{3}.", &[&n, &if n == 1 { "" } else { "s" }, &r.bindings.len(), &if r.bindings.len() == 1 { "" } else { "s" }])).color(accent).size(theme::SIZE_BODY + 1.0));
                     if !r.bindings.is_empty() {
-                        ui.label(theme::caption("Settings are live now. Restart SteamVR so the new bindings show up in its binding screen."));
+                        ui.label(theme::caption(tr("Settings are live now. Restart SteamVR so the new bindings show up in its binding screen.")));
                     }
-                    list(ui, "Settings", &r.settings, "xso-done-settings");
-                    list(ui, "Controller bindings", &r.bindings, "xso-done-bindings");
-                    list(ui, "Not imported (no equivalent)", &r.not_imported, "xso-done-skipped");
+                    list(ui, tr("Settings"), &r.settings, "xso-done-settings");
+                    list(ui, tr("Controller bindings"), &r.bindings, "xso-done-bindings");
+                    list(ui, tr("Not imported (no equivalent)"), &r.not_imported, "xso-done-skipped");
                     for note in &r.notes {
                         ui.label(theme::caption(note));
                     }
                     if let Some(b) = &r.backup {
-                        ui.label(theme::caption(&format!("Previous settings saved as {}", b.file_name().map_or_else(|| b.display().to_string(), |n| n.to_string_lossy().into_owned()))));
+                        ui.label(theme::caption(&tf("Previous settings saved as {0}", &[&b.file_name().map_or_else(|| b.display().to_string(), |n| n.to_string_lossy().into_owned())])));
                     }
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
-                        if ui.button("Import again").clicked() {
+                        if ui.button(tr("Import again")).clicked() {
                             self.request = Some(Request::Import);
                         }
-                        if !r.bindings.is_empty() && ui.button("Use RSOverlay's own bindings").on_hover_text("Forgets the imported bindings; RSOverlay's defaults are back the next time it starts in VR (restart SteamVR after)").clicked() {
+                        if !r.bindings.is_empty() && ui.button(tr("Use RSOverlay's own bindings")).on_hover_text(tr("Forgets the imported bindings; RSOverlay's defaults are back the next time it starts in VR (restart SteamVR after)")).clicked() {
                             self.request = Some(Request::ForgetBindings);
                         }
                     });
                 }
                 State::Failed(e) => {
-                    ui.label(egui::RichText::new(format!("The import didn't finish: {e}")).color(theme::DANGER).size(theme::SIZE_CAPTION + 1.0));
-                    ui.label(theme::caption("Nothing was changed."));
-                    if ui.button("Try again").clicked() {
+                    ui.label(egui::RichText::new(tf("The import didn't finish: {0}", &[&e])).color(theme::DANGER).size(theme::SIZE_CAPTION + 1.0));
+                    ui.label(theme::caption(tr("Nothing was changed.")));
+                    if ui.button(tr("Try again")).clicked() {
                         self.request = Some(Request::Import);
                     }
                 }

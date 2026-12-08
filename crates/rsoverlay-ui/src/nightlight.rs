@@ -7,6 +7,8 @@
 //! keeps blacks black and whites readable — same idea as Windows' own
 //! night light.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::theme;
 
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
@@ -22,9 +24,9 @@ impl NightMode {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Off => "Off",
-            Self::On => "On",
-            Self::Scheduled => "Scheduled",
+            Self::Off => tr("Off"),
+            Self::On => tr("On"),
+            Self::Scheduled => tr("Scheduled"),
         }
     }
 
@@ -123,28 +125,28 @@ impl NightLight {
             });
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                ui.label(theme::body_muted("Warmth"));
+                ui.label(theme::body_muted(tr("Warmth")));
                 crate::theme::fit_slider(ui);
                 ui.add(egui::Slider::new(&mut self.strength, 0.0..=1.0).show_value(false));
             });
             if self.mode == NightMode::Scheduled {
                 ui.horizontal(|ui| {
-                    ui.label(theme::body_muted("From"));
+                    ui.label(theme::body_muted(tr("From")));
                     crate::theme::fit_slider(ui);
                     ui.add(egui::Slider::new(&mut self.start_hour, 0..=23).suffix(":00"));
                 });
                 ui.horizontal(|ui| {
-                    ui.label(theme::body_muted("Until"));
+                    ui.label(theme::body_muted(tr("Until")));
                     crate::theme::fit_slider(ui);
                     ui.add(egui::Slider::new(&mut self.end_hour, 0..=23).suffix(":00"));
                 });
             }
-            ui.checkbox(&mut self.headset.warm_everything, "Warm the whole headset, games too");
+            ui.checkbox(&mut self.headset.warm_everything, tr("Warm the whole headset, games too"));
             ui.add_space(8.0);
             ui.label(theme::card_title("Dim filter"));
             ui.add_space(2.0);
             ui.horizontal(|ui| {
-                ui.label(theme::body_muted("Brightness"));
+                ui.label(theme::body_muted(tr("Brightness")));
                 crate::theme::fit_slider(ui);
                 let mut pct = (self.headset.brightness() * 100.0).round();
                 let lo = rsoverlay_core::headset::MIN_BRIGHTNESS * 100.0;
@@ -154,11 +156,11 @@ impl NightLight {
                     self.headset.brightness = pct / 100.0;
                 }
             });
-            if self.headset.brightness() < 1.0 && ui.button("Full brightness").clicked() {
+            if self.headset.brightness() < 1.0 && ui.button(tr("Full brightness")).clicked() {
                 self.headset.brightness = 1.0;
             }
             ui.label(
-                egui::RichText::new("Darkens everything you see, games and the dashboard too, on top of your headset's own brightness (it doesn't change the screen's brightness itself). It stays after RSOverlay closes; set it back to 100 % to undo.")
+                egui::RichText::new(tr("Darkens everything you see, games and the dashboard too, on top of your headset's own brightness (it doesn't change the screen's brightness itself). It stays after RSOverlay closes; set it back to 100 % to undo."))
                     .size(theme::SIZE_CAPTION)
                     .color(theme::fg_muted()),
             );

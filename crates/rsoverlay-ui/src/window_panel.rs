@@ -11,6 +11,8 @@
 //! ╰────────────────────────────────────────────╯
 //! ```
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::theme;
 use crate::views::{CaptureSource, MirrorHandle, MirrorHit, SourcePicker};
 use crate::motion;
@@ -30,10 +32,10 @@ impl Attach {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::World => "World",
-            Self::Head => "Head",
-            Self::LeftHand => "L hand",
-            Self::RightHand => "R hand",
+            Self::World => tr("World"),
+            Self::Head => tr("Head"),
+            Self::LeftHand => tr("L hand"),
+            Self::RightHand => tr("R hand"),
         }
     }
 }
@@ -184,7 +186,7 @@ pub fn show(
             }
             None => {
                 ui.painter().rect_filled(content, 12.0, theme::bg_card());
-                ui.painter().text(content.center(), egui::Align2::CENTER_CENTER, "capture unavailable",
+                ui.painter().text(content.center(), egui::Align2::CENTER_CENTER, tr("capture unavailable"),
                     egui::FontId::proportional(theme::SIZE_BODY), theme::fg_muted());
             }
         }
@@ -276,13 +278,13 @@ pub fn crop_bar(ui: &mut egui::Ui, bar: egui::Rect, can_reset: bool, accent: egu
     ui.painter().rect_filled(bar, 14.0, theme::bg_root());
     ui.painter().rect_stroke(bar, 14.0, egui::Stroke::new(1.0_f32, accent));
     let mut bar_ui = ui.child_ui(bar.shrink2(egui::vec2(16.0, 8.0)), egui::Layout::left_to_right(egui::Align::Center));
-    bar_ui.add(egui::Label::new(theme::body("Crop: drag over the part of the window to keep")).truncate(true));
+    bar_ui.add(egui::Label::new(theme::body(tr("Crop: drag over the part of the window to keep"))).truncate(true));
     let mut out = (false, false);
     bar_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-        out.1 = pill(ui, "Done", true, accent).on_hover_text("Show only the outlined part").clicked();
+        out.1 = pill(ui, tr("Done"), true, accent).on_hover_text(tr("Show only the outlined part")).clicked();
         if can_reset {
             ui.add_space(8.0);
-            out.0 = pill(ui, "Reset", false, accent).on_hover_text("Show the whole window again").clicked();
+            out.0 = pill(ui, tr("Reset"), false, accent).on_hover_text(tr("Show the whole window again")).clicked();
         }
     });
     out
@@ -388,33 +390,33 @@ pub fn toolbar(
         if let Some(on) = menu.and_then(|m| m.tilt) {
             ui.add_space(8.0);
             let tip = if on {
-                "Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead."
+                tr("Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.")
             } else {
-                "Tilt off: a held window always turns to face you. Click to rotate windows with your controller."
+                tr("Tilt off: a held window always turns to face you. Click to rotate windows with your controller.")
             };
-            if pill(ui, "Tilt", on, accent).on_hover_text(tip).clicked() {
+            if pill(ui, tr("Tilt"), on, accent).on_hover_text(tip).clicked() {
                 out.toggle_tilt = true;
             }
         }
         if let Some(on) = menu.and_then(|m| m.snap) {
             ui.add_space(8.0);
             let tip = if on {
-                "Snap on: this window joins other windows edge to edge when you drop it beside them. Click to keep it apart."
+                tr("Snap on: this window joins other windows edge to edge when you drop it beside them. Click to keep it apart.")
             } else {
-                "Snap off: this window never joins other windows. Click to let it snap edge to edge again."
+                tr("Snap off: this window never joins other windows. Click to let it snap edge to edge again.")
             };
-            if pill(ui, "Snap", on, accent).on_hover_text(tip).clicked() {
+            if pill(ui, tr("Snap"), on, accent).on_hover_text(tip).clicked() {
                 out.toggle_snap = true;
             }
         }
         if let Some(on) = menu.and_then(|m| m.crop) {
             ui.add_space(8.0);
             let tip = if on {
-                "Cropped: only part of this window shows. Click to change the part or show the whole window again."
+                tr("Cropped: only part of this window shows. Click to change the part or show the whole window again.")
             } else {
-                "Crop: show only part of this window (the waveforms of a DJ app, a chat column) and make it big."
+                tr("Crop: show only part of this window (the waveforms of a DJ app, a chat column) and make it big.")
             };
-            if pill(ui, "Crop", on, accent).on_hover_text(tip).clicked() {
+            if pill(ui, tr("Crop"), on, accent).on_hover_text(tip).clicked() {
                 out.crop = true;
             }
         }
@@ -425,12 +427,12 @@ pub fn toolbar(
             let lo = (MIN_CONTENT_OPACITY * 100.0).round();
             if ui
                 .add(egui::Slider::new(&mut pct, lo..=100.0).fixed_decimals(0).suffix("%").show_value(true))
-                .on_hover_text("Window opacity: see your game world through this window (the toolbar stays solid)")
+                .on_hover_text(tr("Window opacity: see your game world through this window (the toolbar stays solid)"))
                 .changed()
             {
                 *op = pct / 100.0;
             }
-            ui.label(theme::caption("Opacity"));
+            ui.label(theme::caption(tr("Opacity")));
         }
         if let Some(m) = menu {
             ui.add_space(12.0);
@@ -446,19 +448,19 @@ pub fn toolbar(
 /// switch).
 fn window_menu(ui: &mut egui::Ui, m: WindowMenu) -> (Option<(u32, u32)>, bool, bool, bool) {
     let (mut pick, mut toggle, mut readable, mut switch) = (None, false, false, false);
-    ui.menu_button("Window", |ui| {
+    ui.menu_button(tr("Window"), |ui| {
         if m.switch
             && ui
-                .button("Show another window here")
-                .on_hover_text("Pick a different window or monitor for this panel: it stays where it is (Settings › VR panels › Size preservation decides its new size)")
+                .button(tr("Show another window here"))
+                .on_hover_text(tr("Pick a different window or monitor for this panel: it stays where it is (Settings › VR panels › Size preservation decides its new size)"))
                 .clicked()
         {
             switch = true;
             ui.close_menu();
         }
         if ui
-            .button("Readable size")
-            .on_hover_text("Make this panel big enough to read its text from where you are (up to 90° of your view)")
+            .button(tr("Readable size"))
+            .on_hover_text(tr("Make this panel big enough to read its text from where you are (up to 90° of your view)"))
             .clicked()
         {
             readable = true;
@@ -466,8 +468,8 @@ fn window_menu(ui: &mut egui::Ui, m: WindowMenu) -> (Option<(u32, u32)>, bool, b
         }
         let mut on = m.smooth;
         if ui
-            .checkbox(&mut on, "Keep smooth when not looking")
-            .on_hover_text("Full frame rate even out of the corner of your eye (videos, a game you watch). Uses a little more GPU.")
+            .checkbox(&mut on, tr("Keep smooth when not looking"))
+            .on_hover_text(tr("Full frame rate even out of the corner of your eye (videos, a game you watch). Uses a little more GPU."))
             .changed()
         {
             toggle = true;
@@ -475,7 +477,7 @@ fn window_menu(ui: &mut egui::Ui, m: WindowMenu) -> (Option<(u32, u32)>, bool, b
         }
         if m.resizable {
             ui.separator();
-            ui.label(theme::caption("Resize the real window"));
+            ui.label(theme::caption(tr("Resize the real window")));
             for (w, h) in SIZE_PRESETS {
                 if ui.button(format!("{w} × {h}")).clicked() {
                     pick = Some((w, h));
@@ -488,13 +490,13 @@ fn window_menu(ui: &mut egui::Ui, m: WindowMenu) -> (Option<(u32, u32)>, bool, b
             }
         } else if let Some(note) = m.resize_note {
             ui.separator();
-            ui.label(theme::caption("Resize the real window"));
+            ui.label(theme::caption(tr("Resize the real window")));
             ui.set_max_width(300.0);
             ui.add(egui::Label::new(theme::body_muted(note)).wrap(true));
         }
     })
     .response
-    .on_hover_text("Refresh and size options for this window");
+    .on_hover_text(tr("Refresh and size options for this window"));
     (pick, toggle, readable, switch)
 }
 
@@ -507,13 +509,13 @@ fn uac_banner(ui: &egui::Ui, content: egui::Rect) {
     p.rect_filled(r, 14.0, theme::scrim(230));
     p.rect_stroke(r, 14.0, egui::Stroke::new(1.5_f32, theme::DANGER));
     p.text(r.center_top() + egui::vec2(0.0, 26.0), egui::Align2::CENTER_CENTER,
-        "This window is running as administrator",
+        tr("This window is running as administrator"),
         egui::FontId::proportional(theme::SIZE_CARD_TITLE), theme::DANGER);
     p.text(r.center_top() + egui::vec2(0.0, 58.0), egui::Align2::CENTER_CENTER,
-        "Windows (UAC) blocks VR input to it — use your PC's mouse/keyboard,",
+        tr("Windows (UAC) blocks VR input to it — use your PC's mouse/keyboard,"),
         egui::FontId::proportional(theme::SIZE_BODY), theme::fg_primary());
     p.text(r.center_top() + egui::vec2(0.0, 78.0), egui::Align2::CENTER_CENTER,
-        "or enable Settings → Administrator → Run as administrator.",
+        tr("or enable Settings → Administrator → Run as administrator."),
         egui::FontId::proportional(theme::SIZE_BODY), theme::fg_muted());
 }
 
@@ -527,42 +529,42 @@ pub fn dock_controls(ui: &mut egui::Ui, attach: Attach, pinned: Option<bool>, ac
 
 /// Pin tooltips (pinned, not pinned) for a window / widget.
 pub const PIN_TIPS_WINDOW: (&str, &str) = (
-    "Pinned: stays visible when the wrist Windows button hides your windows. Click to unpin.",
-    "Pin to keep this one visible when the wrist Windows button hides your windows.",
+    "Pinned: stays visible when the wrist Windows button hides your windows. Click to unpin.", // i18n: keys
+    "Pin to keep this one visible when the wrist Windows button hides your windows.", // i18n: keys
 );
 /// Pin tooltips for the dashboard.
 pub const PIN_TIPS_DASHBOARD: (&str, &str) = (
-    "Pinned: the dashboard reopens right here instead of in front of you. Click to unpin.",
-    "Pin to have the dashboard reopen right here instead of in front of you.",
+    "Pinned: the dashboard reopens right here instead of in front of you. Click to unpin.", // i18n: keys
+    "Pin to have the dashboard reopen right here instead of in front of you.", // i18n: keys
 );
 
 /// [`dock_controls`] with the Pin pill's own tooltips (pinned, unpinned).
 pub fn dock_controls_with(ui: &mut egui::Ui, attach: Attach, pinned: Option<bool>, tips: (&str, &str), accent: egui::Color32) -> (Option<Attach>, bool, bool) {
     let mut out = (None, false, false);
-    if pill(ui, "✕", false, theme::DANGER).on_hover_text("Close").clicked() {
+    if pill(ui, "✕", false, theme::DANGER).on_hover_text(tr("Close")).clicked() {
         out.1 = true;
     }
     ui.add_space(8.0);
     if let Some(on) = pinned {
-        let tip = if on { tips.0 } else { tips.1 };
-        if pill(ui, if on { "Pinned" } else { "Pin" }, on, accent).on_hover_text(tip).clicked() {
+        let tip = tr(if on { tips.0 } else { tips.1 });
+        if pill(ui, if on { tr("Pinned") } else { tr("Pin") }, on, accent).on_hover_text(tip).clicked() {
             out.2 = true;
         }
         ui.add_space(8.0);
     }
     for a in Attach::ALL.into_iter().rev() {
-        if pill(ui, a.label(), attach == a, accent).on_hover_text(format!("Dock to {}", a.label())).clicked() && attach != a {
+        if pill(ui, a.label(), attach == a, accent).on_hover_text(tf("Dock to {0}", &[&a.label()])).clicked() && attach != a {
             out.0 = Some(a);
         }
     }
-    ui.label(theme::caption("Dock"));
+    ui.label(theme::caption(tr("Dock")));
     out
 }
 
 /// Shown on a panel that's edge-docked to others. Returns clicked.
 pub fn unlink_pill(ui: &mut egui::Ui, accent: egui::Color32) -> bool {
-    pill(ui, "Unlink", true, accent)
-        .on_hover_text("Docked to the panels beside it — they move together. Unlink to move this one alone.")
+    pill(ui, tr("Unlink"), true, accent)
+        .on_hover_text(tr("Docked to the panels beside it — they move together. Unlink to move this one alone."))
         .clicked()
 }
 
@@ -597,9 +599,9 @@ pub fn fit(aspect: f32, max_w: f32, max_h: f32) -> (f32, f32) {
 /// and what it last said.
 fn share_row(ui: &mut egui::Ui, sources: &mut SourcePicker, accent: egui::Color32) {
     ui.horizontal(|ui| {
-        let label = if sources.share_busy { "Waiting for your desktop…" } else { "Share a screen or window…" };
+        let label = if sources.share_busy { tr("Waiting for your desktop…") } else { tr("Share a screen or window…") };
         if pill(ui, label, false, accent)
-            .on_hover_text("Your desktop asks what to share (a screen or a window). RSOverlay remembers screens, so they come back next time without asking.")
+            .on_hover_text(tr("Your desktop asks what to share (a screen or a window). RSOverlay remembers screens, so they come back next time without asking."))
             .clicked()
             && !sources.share_busy
         {
@@ -619,13 +621,13 @@ const TILE_H: f32 = 190.0;
 pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[CaptureSource], accent: egui::Color32) {
     if let Some((_, title)) = sources.replace.clone() {
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new(format!("Pick what the “{title}” panel shows instead")).color(accent).size(theme::SIZE_BODY));
-            if pill(ui, "Cancel", false, accent).on_hover_text("Keep that panel as it is; picks open new panels again").clicked() {
+            ui.label(egui::RichText::new(tf("Pick what the “{0}” panel shows instead", &[&title])).color(accent).size(theme::SIZE_BODY));
+            if pill(ui, tr("Cancel"), false, accent).on_hover_text(tr("Keep that panel as it is; picks open new panels again")).clicked() {
                 sources.replace = None;
             }
         });
     } else {
-        ui.label(theme::body_muted("Pick a window or monitor — it opens floating in front of you. Grip to carry it, dock it from its toolbar."));
+        ui.label(theme::body_muted(tr("Pick a window or monitor — it opens floating in front of you. Grip to carry it, dock it from its toolbar.")));
     }
     ui.add_space(theme::GUTTER);
     if sources.share_portal {
@@ -633,7 +635,7 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
         ui.add_space(theme::GUTTER);
     }
     if sources.choices.is_empty() {
-        let hint = if sources.share_portal { "Nothing is shared yet: press the button above and pick a screen or window." } else { "looking for windows…" };
+        let hint = if sources.share_portal { tr("Nothing is shared yet: press the button above and pick a screen or window.") } else { tr("looking for windows…") };
         ui.label(theme::body_muted(hint));
         return;
     }
@@ -641,31 +643,31 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
     let gap = theme::GUTTER;
     let w = (ui.available_width() - gap * (cols as f32 - 1.0)) / cols as f32;
     ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(&mut sources.filter).hint_text("Filter windows…").desired_width(320.0));
-        if !sources.filter.is_empty() && pill(ui, "✕", false, accent).on_hover_text("Clear").clicked() {
+        ui.add(egui::TextEdit::singleline(&mut sources.filter).hint_text(tr("Filter windows…")).desired_width(320.0));
+        if !sources.filter.is_empty() && pill(ui, "✕", false, accent).on_hover_text(tr("Clear")).clicked() {
             sources.filter.clear();
         }
         let monitors = sources.choices.iter().filter(|s| matches!(s, CaptureSource::Monitor(_))).count();
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if !sources.hidden_apps.is_empty() {
-                let label = if sources.show_hidden { "Hide hidden".to_string() } else { format!("Show hidden ({})", sources.hidden_apps.len()) };
+                let label = if sources.show_hidden { tr("Hide hidden").to_string() } else { tf("Show hidden ({0})", &[&sources.hidden_apps.len()]) };
                 if pill(ui, &label, sources.show_hidden, accent)
-                    .on_hover_text("Apps you hid from this list: show them again to open or unhide one")
+                    .on_hover_text(tr("Apps you hid from this list: show them again to open or unhide one"))
                     .clicked()
                 {
                     sources.show_hidden = !sources.show_hidden;
                 }
             }
             if monitors > 1
-                && pill(ui, "All monitors", false, accent)
-                    .on_hover_text("Open every monitor at once, arranged in an arc around you (left to right as on your desk)")
+                && pill(ui, tr("All monitors"), false, accent)
+                    .on_hover_text(tr("Open every monitor at once, arranged in an arc around you (left to right as on your desk)"))
                     .clicked()
             {
                 sources.wall_request = true;
             }
             if monitors > 0
-                && pill(ui, "Big screen", false, accent)
-                    .on_hover_text("Your main monitor as one large curved screen in front of you, pinned")
+                && pill(ui, tr("Big screen"), false, accent)
+                    .on_hover_text(tr("Your main monitor as one large curved screen in front of you, pinned"))
                     .clicked()
             {
                 sources.big_screen_request = true;
@@ -756,8 +758,8 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
                     if hidden || resp.hovered() {
                         let r = egui::Rect::from_min_size(egui::pos2(rect.right() - 86.0, rect.top() + 14.0), egui::vec2(72.0, 30.0));
                         let mut sub = ui.child_ui(r, egui::Layout::right_to_left(egui::Align::Center));
-                        let tip = if hidden { format!("Show {app} in this list again") } else { format!("Hide every {app} window from this list") };
-                        if pill(&mut sub, if hidden { "Unhide" } else { "Hide" }, hidden, accent).on_hover_text(tip).clicked() {
+                        let tip = if hidden { tf("Show {0} in this list again", &[&app]) } else { tf("Hide every {0} window from this list", &[&app]) };
+                        if pill(&mut sub, if hidden { tr("Unhide") } else { tr("Hide") }, hidden, accent).on_hover_text(tip).clicked() {
                             hide_clicked = true;
                             toggle_app = Some(app);
                         }

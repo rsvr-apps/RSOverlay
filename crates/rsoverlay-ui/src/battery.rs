@@ -4,6 +4,8 @@
 //! hands us plain [`BatteryReading`]s. Everything here is pure so the
 //! alert hysteresis is unit-testable without a headset.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::icons::{self, icon};
 use crate::theme;
 use rsoverlay_notify::Notification;
@@ -321,7 +323,7 @@ impl LowBatteryWatch {
             } else if armed && r.fraction < warn {
                 self.alerted |= bit;
                 out.push(Notification {
-                    title: format!("{} battery low", r.label),
+                    title: tf("{0} battery low", &[&tr(&r.label)]),
                     content: format!("{}% remaining", pct(r.fraction)),
                     timeout: 6.0,
                     ..Default::default()
@@ -375,7 +377,7 @@ pub fn card(
         });
         ui.add_space(6.0);
         if readings.is_empty() {
-            ui.label(theme::body_muted("no battery-reporting devices"));
+            ui.label(theme::body_muted(tr("no battery-reporting devices")));
         }
         for r in readings.iter().filter(|r| !hidden.contains(&r.label)) {
             row(ui, r, estimates.estimate(r), *warn_pct, accent);
@@ -383,17 +385,14 @@ pub fn card(
         device_toggles(ui, readings, hidden);
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("warn below"));
+            ui.label(theme::body_muted(tr("warn below")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(warn_pct, 5..=50).suffix("%"));
         });
-        ui.checkbox(sound, "chime when low").on_hover_text("Play a short chime in VR with the low-battery alert");
-        ui.checkbox(steamvr_icons, "SteamVR device icons")
-            .on_hover_text("Show each device with the icon from your own SteamVR install (Index, Quest, Vive, trackers…). Off: RSOverlay's own icons.");
-        ui.checkbox(&mut osc.enabled, "send to VRChat avatar").on_hover_text(format!(
-            "OSC /avatar/parameters/{p}/HMD, {p}/LeftHand, {p}/Charging/HMD ... (float 0-1 / bool)",
-            p = osc.prefix
-        ));
+        ui.checkbox(sound, tr("chime when low")).on_hover_text(tr("Play a short chime in VR with the low-battery alert"));
+        ui.checkbox(steamvr_icons, tr("SteamVR device icons"))
+            .on_hover_text(tr("Show each device with the icon from your own SteamVR install (Index, Quest, Vive, trackers…). Off: RSOverlay's own icons."));
+        ui.checkbox(&mut osc.enabled, tr("send to VRChat avatar")).on_hover_text(tf("OSC /avatar/parameters/{0}/HMD, {1}/LeftHand, {2}/Charging/HMD ... (float 0-1 / bool)", &[&osc.prefix, &osc.prefix, &osc.prefix]));
     });
 }
 
@@ -405,11 +404,11 @@ fn device_toggles(ui: &mut egui::Ui, readings: &[BatteryReading], hidden: &mut V
     if labels.is_empty() {
         return;
     }
-    let title = if hidden.is_empty() { "Devices".to_string() } else { format!("Devices ({} hidden)", hidden.len()) };
+    let title = if hidden.is_empty() { tr("Devices").to_string() } else { tf("Devices ({0} hidden)", &[&hidden.len()]) };
     egui::CollapsingHeader::new(theme::body_muted(&title)).id_source("battery-devices").show(ui, |ui| {
         for label in labels {
             let mut shown = !hidden.contains(&label);
-            if ui.checkbox(&mut shown, label.as_str()).on_hover_text("Hidden devices don't show anywhere and don't raise low-battery alerts").changed() {
+            if ui.checkbox(&mut shown, tr(label.as_str())).on_hover_text(tr("Hidden devices don't show anywhere and don't raise low-battery alerts")).changed() {
                 if shown {
                     hidden.retain(|h| *h != label);
                 } else {
@@ -426,7 +425,7 @@ fn row(ui: &mut egui::Ui, r: &BatteryReading, est: Option<Estimate>, warn_pct: u
     ui.horizontal(|ui| {
         let (ir, _) = ui.allocate_exact_size(egui::vec2(26.0, 20.0), egui::Sense::hover());
         paint_device_icon(ui, r, ir, fill);
-        ui.label(theme::body_muted(&r.label));
+        ui.label(theme::body_muted(tr(&r.label)));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let text = if r.unknown {
                 "–".to_string()
@@ -438,9 +437,9 @@ fn row(ui: &mut egui::Ui, r: &BatteryReading, est: Option<Estimate>, warn_pct: u
             ui.monospace(egui::RichText::new(text).color(fill).size(theme::SIZE_BODY));
             if let Some(e) = est {
                 let t = if e.charging {
-                    format!("full in ~{}", format_duration(e.secs))
+                    tf("full in ~{0}", &[&format_duration(e.secs)])
                 } else {
-                    format!("~{} left", format_duration(e.secs))
+                    tf("~{0} left", &[&format_duration(e.secs)])
                 };
                 ui.label(egui::RichText::new(t).size(theme::SIZE_CAPTION + 1.0).color(theme::fg_muted()));
             }

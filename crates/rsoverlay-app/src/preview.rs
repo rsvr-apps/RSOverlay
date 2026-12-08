@@ -552,8 +552,8 @@ pub fn xso_startup(dev: &mut rsoverlay_ui::views::DevView) {
         dev.xso.offered = true;
         info!("XSOverlay found; import offered in Settings");
         dev.push_notification(rsoverlay_notify::Notification {
-            title: "XSOverlay found on this PC".into(),
-            content: "Bring your settings and controller bindings over: Settings > Import from XSOverlay.".into(),
+            title: rsoverlay_ui::i18n::tr("XSOverlay found on this PC").into(),
+            content: rsoverlay_ui::i18n::tr("Bring your settings and controller bindings over: Settings > Import from XSOverlay.").into(),
             source_app: "RSOverlay".into(),
             timeout: 10.0,
             ..Default::default()
@@ -587,13 +587,13 @@ pub fn handle_xso_import(dev: &mut rsoverlay_ui::views::DevView, base: &rsoverla
             forget_imported_bindings(&steamvr_dir);
             if let State::Done(r) = &mut dev.xso.state {
                 r.bindings.clear();
-                r.notes.push("Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).".into());
+                r.notes.push(rsoverlay_ui::i18n::tr("Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).").into());
             }
         }
         Request::Import => {
             let source = read_source(&Dirs::detect());
             if source.is_empty() {
-                dev.xso.state = State::Failed("XSOverlay's files aren't there any more".into());
+                dev.xso.state = State::Failed(rsoverlay_ui::i18n::tr("XSOverlay's files aren't there any more").into());
                 return;
             }
             let mut cfg = config_before_import(dev, base);

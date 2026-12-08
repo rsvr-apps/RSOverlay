@@ -245,20 +245,21 @@ fn table(lang: Lang) -> &'static Table {
 }
 
 /// Translate `en` into `lang`; the English when there's no translation.
-pub fn tr_in(lang: Lang, en: &'static str) -> &'static str {
+pub fn tr_in<'a>(lang: Lang, en: &'a str) -> &'a str {
     if lang == Lang::EnUs {
         return en;
     }
     table(lang).get(en).copied().unwrap_or(en)
 }
 
-/// Translate an English UI string into the current language.
-pub fn tr(en: &'static str) -> &'static str {
+/// Translate an English UI string into the current language. Text that
+/// isn't a known English string (a window title, a song) comes back as is.
+pub fn tr<'a>(en: &'a str) -> &'a str {
     tr_in(current(), en)
 }
 
 /// Translate a template and fill its `{0}`, `{1}` … placeholders.
-pub fn tf(en: &'static str, args: &[&dyn std::fmt::Display]) -> String {
+pub fn tf(en: &str, args: &[&dyn std::fmt::Display]) -> String {
     fill(tr(en), args)
 }
 

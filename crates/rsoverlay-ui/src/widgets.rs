@@ -6,6 +6,8 @@
 //! preview is unchanged. Requests travel through egui context data, so
 //! cards don't need a reference to DevView.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::icons::{self, icon};
 use crate::window_panel::{pill, Attach};
 use crate::{motion, theme};
@@ -25,13 +27,13 @@ pub enum WidgetKind {
 impl WidgetKind {
     pub fn label(self) -> &'static str {
         match self {
-            Self::NowPlaying => "Now playing",
-            Self::System => "PC performance",
-            Self::Volume => "Volume",
-            Self::Battery => "Battery",
-            Self::Macros => "Macros",
-            Self::Chat => "Chat",
-            Self::Notifications => "Notifications",
+            Self::NowPlaying => "Now playing", // i18n: keys
+            Self::System => "PC performance", // i18n: keys
+            Self::Volume => "Volume", // i18n: keys
+            Self::Battery => "Battery", // i18n: keys
+            Self::Macros => "Macros", // i18n: keys
+            Self::Chat => "Chat", // i18n: keys
+            Self::Notifications => "Notifications", // i18n: keys
         }
     }
 
@@ -157,7 +159,7 @@ pub fn popout_button(ui: &mut egui::Ui, caption: &str, accent: egui::Color32) {
     p.line_segment([c + egui::vec2(-4.0, 4.0), c + egui::vec2(4.0, -4.0)], s);
     p.line_segment([c + egui::vec2(0.0, -4.0), c + egui::vec2(4.0, -4.0)], s);
     p.line_segment([c + egui::vec2(4.0, -4.0), c + egui::vec2(4.0, 0.0)], s);
-    if resp.on_hover_text("Pop out as a floating widget").clicked() {
+    if resp.on_hover_text(tr("Pop out as a floating widget")).clicked() {
         ui.ctx().data_mut(|d| d.insert_temp(egui::Id::new(POPOUT_REQ), kind));
     }
 }
@@ -199,7 +201,7 @@ pub fn frame(
         let tab_r = egui::Rect::from_min_size(inner.min, egui::vec2(inner.width(), TAB_H));
         // How to merge, for whoever wonders where the hint went.
         ui.interact(tab_r, ui.id().with("tabs-hint"), egui::Sense::hover())
-            .on_hover_text("Grab this panel and drop it onto another widget to merge them into tabs");
+            .on_hover_text(tr("Grab this panel and drop it onto another widget to merge them into tabs"));
         let bar_r = egui::Rect::from_min_max(egui::pos2(inner.left(), inner.bottom() - BAR_H), inner.max);
         let body_r = egui::Rect::from_min_max(egui::pos2(inner.left(), tab_r.bottom() + 6.0), egui::pos2(inner.right(), bar_r.top() - 6.0));
 
@@ -207,7 +209,7 @@ pub fn frame(
         // rest and shrink (inactive → icon, then all narrower) to fit.
         let split_w = if tabs.len() > 1 { SPLIT_W } else { 0.0 };
         let strip = egui::Rect::from_min_max(tab_r.min, egui::pos2(tab_r.right() - split_w, tab_r.bottom()));
-        let full: Vec<f32> = tabs.iter().map(|k| tab_width(ui, k.label())).collect();
+        let full: Vec<f32> = tabs.iter().map(|k| tab_width(ui, tr(k.label()))).collect();
         let widths = tab_widths(&full, active, strip.width(), TAB_GAP);
         let mut x = strip.left();
         for (i, (k, (w, label))) in tabs.iter().zip(widths).enumerate() {
@@ -216,7 +218,7 @@ pub fn frame(
             x += w + TAB_GAP;
             let mut resp = ui.interact(r, ui.id().with(("tab", i)), egui::Sense::click());
             if !label {
-                resp = resp.on_hover_text(k.label());
+                resp = resp.on_hover_text(tr(k.label()));
             }
             let hover = motion::toggle(ui.ctx(), resp.id, resp.hovered(), motion::FAST);
             let fill = if sel { accent.gamma_multiply(0.22) } else { motion::mix(crate::theme::bg_raised(), crate::theme::bg_hover(), hover) };
@@ -226,7 +228,7 @@ pub fn frame(
             icon(k.icon(), 16.0, tint).paint_at(ui, egui::Rect::from_center_size(icon_c, egui::vec2(16.0, 16.0)));
             if label {
                 // Clipped to the tab: a squeezed label can never spill out.
-                ui.painter_at(r.shrink2(egui::vec2(4.0, 0.0))).text(egui::pos2(r.left() + 32.0, r.center().y), egui::Align2::LEFT_CENTER, k.label(),
+                ui.painter_at(r.shrink2(egui::vec2(4.0, 0.0))).text(egui::pos2(r.left() + 32.0, r.center().y), egui::Align2::LEFT_CENTER, tr(k.label()),
                     egui::FontId::proportional(theme::SIZE_CAPTION + 2.0), if sel { theme::fg_primary() } else { theme::fg_muted() });
             }
             if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() && !sel {
@@ -236,7 +238,7 @@ pub fn frame(
         if tabs.len() > 1 {
             let split_r = egui::Rect::from_min_max(egui::pos2(tab_r.right() - split_w + TAB_GAP, tab_r.top()), tab_r.max);
             let mut sui = ui.child_ui(split_r, egui::Layout::right_to_left(egui::Align::Center));
-            if pill(&mut sui, "Split", false, accent).on_hover_text("Pull this tab out into its own panel").clicked() {
+            if pill(&mut sui, tr("Split"), false, accent).on_hover_text(tr("Pull this tab out into its own panel")).clicked() {
                 out.split = true;
             }
         }

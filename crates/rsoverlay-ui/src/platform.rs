@@ -5,6 +5,8 @@
 //! Steam Frame) is said on the page instead of showing controls that
 //! can't work.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::theme;
 
 /// Desktop / window capture is built: Windows Graphics Capture + D3D11
@@ -45,7 +47,7 @@ pub fn not_available_card(ui: &mut egui::Ui, title: &str, what: &str, accent: eg
         crate::views::card_header(ui, crate::icons::SETTINGS, title, accent);
         ui.add_space(6.0);
         ui.label(theme::body_muted(&not_available_text(what)));
-        ui.label(theme::body_muted("Windows only for now."));
+        ui.label(theme::body_muted(tr("Windows only for now.")));
     });
 }
 
@@ -56,13 +58,13 @@ pub fn capture_unavailable_card(ui: &mut egui::Ui, accent: egui::Color32) {
         ui.set_width(ui.available_width());
         crate::views::card_header(ui, crate::icons::SETTINGS, "Desktop", accent);
         ui.add_space(6.0);
-        ui.label(theme::body_muted(CAPTURE_UNAVAILABLE));
+        ui.label(theme::body_muted(crate::i18n::tr(CAPTURE_UNAVAILABLE)));
     });
 }
 
 /// Why capture is off on a Linux session without the portal.
 pub const CAPTURE_UNAVAILABLE: &str =
-    "Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share.";
+    "Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share."; // i18n: keys
 
 #[cfg(test)]
 mod tests {

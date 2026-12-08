@@ -20,6 +20,8 @@
 //! Every interactive element is ≥ 40 px tall: laser pointers jitter, so
 //! VR hit targets need to be roughly twice a desktop button.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::battery::BatteryReading;
 use crate::icons::{self, icon};
 use crate::locale;
@@ -57,14 +59,14 @@ impl Page {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Home => "Home",
-            Self::Desktop => "Desktop",
-            Self::Audio => "Audio",
-            Self::Chat => "Chat",
-            Self::Macros => "Macros",
-            Self::Notifications => "Notifications",
-            Self::Layouts => "Layouts",
-            Self::Settings => "Settings",
+            Self::Home => tr("Home"),
+            Self::Desktop => tr("Desktop"),
+            Self::Audio => tr("Audio"),
+            Self::Chat => tr("Chat"),
+            Self::Macros => tr("Macros"),
+            Self::Notifications => tr("Notifications"),
+            Self::Layouts => tr("Layouts"),
+            Self::Settings => tr("Settings"),
         }
     }
 
@@ -126,7 +128,7 @@ pub fn nav_rail(ui: &mut egui::Ui, page: &mut Page, badge: usize, keyboard_open:
         ui.add_space(8.0);
         ui.add(icon(icons::BRAND, 28.0, accent));
         ui.add_space(2.0);
-        ui.label(egui::RichText::new("RSOverlay").font(theme::display(19.0)).color(theme::fg_primary()));
+        ui.label(egui::RichText::new(tr("RSOverlay")).font(theme::display(19.0)).color(theme::fg_primary()));
     });
     let quick = if vr {
         ui.add_space(6.0);
@@ -162,8 +164,8 @@ pub fn nav_rail(ui: &mut egui::Ui, page: &mut Page, badge: usize, keyboard_open:
 fn quick_actions(ui: &mut egui::Ui, keyboard_open: bool, accent: egui::Color32) -> QuickActions {
     let mut out = QuickActions::default();
     let tiles: [(egui::ImageSource<'static>, &str, &str, bool, u8); 2] = [
-        (icons::KEYBOARD, "Keyboard", if keyboard_open { "Hide the keyboard" } else { "Show the keyboard" }, keyboard_open, 0),
-        (icons::PLUS, "Add window", "Capture a window or monitor", false, 1),
+        (icons::KEYBOARD, tr("Keyboard"), if keyboard_open { tr("Hide the keyboard") } else { tr("Show the keyboard") }, keyboard_open, 0),
+        (icons::PLUS, tr("Add window"), tr("Capture a window or monitor"), false, 1),
     ];
     const GAP: f32 = 6.0;
     let w = (ui.available_width() - GAP) / 2.0;
@@ -247,7 +249,7 @@ pub struct SearchState {
 fn search_box(ui: &mut egui::Ui, st: &mut SearchState, entries: &[crate::search::Entry], accent: egui::Color32) -> Option<crate::search::Target> {
     let edit = ui.add(
         egui::TextEdit::singleline(&mut st.query)
-            .hint_text("Search settings, pages, windows…")
+            .hint_text(tr("Search settings, pages, windows…"))
             .margin(egui::vec2(12.0, 8.0))
             .desired_width(260.0),
     );
@@ -294,9 +296,9 @@ fn search_box(ui: &mut egui::Ui, st: &mut SearchState, entries: &[crate::search:
                             let bar = egui::Rect::from_min_size(r.left_top() + egui::vec2(0.0, 10.0), egui::vec2(2.0, r.height() - 20.0));
                             ui.painter().rect_filled(bar, 1.0, accent);
                         }
-                        ui.painter().text(r.left_center() + egui::vec2(12.0, 0.0), egui::Align2::LEFT_CENTER, &e.title,
+                        ui.painter().text(r.left_center() + egui::vec2(12.0, 0.0), egui::Align2::LEFT_CENTER, crate::i18n::tr(&e.title),
                             egui::FontId::proportional(theme::SIZE_BODY), theme::fg_primary());
-                        ui.painter().text(r.right_center() - egui::vec2(12.0, 0.0), egui::Align2::RIGHT_CENTER, e.hint,
+                        ui.painter().text(r.right_center() - egui::vec2(12.0, 0.0), egui::Align2::RIGHT_CENTER, e.hint_text(),
                             egui::FontId::proportional(theme::SIZE_CAPTION + 1.0), theme::fg_muted());
                         if resp.clicked() {
                             pick = Some(e.target.clone());
@@ -333,7 +335,7 @@ pub fn header(
         let chips = (((ui.available_width() - 290.0 - 56.0) / 124.0).floor().max(0.0) as usize).min(3);
         out.search_pick = search_box(ui, search, entries, accent);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let tip = if unread > 0 { format!("Notifications · {unread} unread") } else { "Notifications".to_string() };
+            let tip = if unread > 0 { tf("Notifications · {0} unread", &[&unread]) } else { tr("Notifications").to_string() };
             if icon_button(ui, icons::BELL, unread > 0, accent).on_hover_text(tip).clicked() {
                 out.open_notifications = true;
             }
@@ -384,11 +386,11 @@ fn battery_chip(ui: &mut egui::Ui, b: &BatteryReading, _accent: egui::Color32) {
 /// "Left hand" → "L", "Tracker · VIVE Tracker 3.0" → "TRK". Pure, tested.
 pub fn short_device_label(label: &str) -> &'static str {
     match label {
-        "HMD" => "HMD",
+        "HMD" => tr("HMD"),
         "Left hand" => "L",
         "Right hand" => "R",
-        l if l.starts_with("Tracker") => "TRK",
-        _ => "DEV",
+        l if l.starts_with("Tracker") => tr("TRK"),
+        _ => tr("DEV"),
     }
 }
 
@@ -407,9 +409,9 @@ pub fn paint_grab_hud(ctx: &egui::Context, hud: GrabHud, accent: egui::Color32) 
     let r = ctx.screen_rect().shrink(5.0);
     p.rect_stroke(r, theme::RADIUS_CARD + 4.0, egui::Stroke::new(3.0_f32, accent));
     let text = if hud.resizing {
-        format!("Resizing · {:.0} cm wide", hud.width_m * 100.0)
+        tf("Resizing · {0} cm wide", &[&format!("{:.0}", hud.width_m * 100.0)])
     } else {
-        format!("Moving · {:.0} cm wide · {:.1} m away", hud.width_m * 100.0, hud.dist_m)
+        tf("Moving · {0} cm wide · {1} m away", &[&format!("{:.0}", hud.width_m * 100.0), &format!("{:.1}", hud.dist_m)])
     };
     let galley = p.layout_no_wrap(text, egui::FontId::proportional(theme::SIZE_BODY + 1.0), theme::bg_root());
     let pill = egui::Rect::from_center_size(egui::pos2(r.center().x, r.top() + 26.0), galley.size() + egui::vec2(28.0, 14.0));

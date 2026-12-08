@@ -21,6 +21,8 @@
 //!           [HMD 82% · 1h40]  [L 64%]  [R 71%]        devices
 //! ```
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::battery::BatteryReading;
 use crate::icons::{self, icon};
 use crate::layouts_page::LayoutAction;
@@ -31,7 +33,7 @@ use chrono::Local;
 /// Bits of the compact-wrist mask (`VrCfg::wrist_compact`).
 pub mod compact {
     /// Action names, bit i = action i (shared with the full-toolbar mask).
-    pub const ACTION_NAMES: [&str; 10] = ["Add", "Recenter", "Keyboard", "Dashboard", "Layouts", "Settings", "Close all", "Focus", "Windows", "Mic"];
+    pub const ACTION_NAMES: [&str; 10] = ["Add", "Recenter", "Keyboard", "Dashboard", "Layouts", "Settings", "Close all", "Focus", "Windows", "Mic"]; // i18n: keys
     /// Number of action buttons (bit i of the full-toolbar mask).
     pub const ACTIONS: usize = ACTION_NAMES.len();
     /// Every action bit of the full-toolbar mask.
@@ -78,14 +80,14 @@ pub mod compact {
     pub const FRAMES: u32 = 1 << 30;
     /// Non-action sections, in settings order.
     pub const SECTIONS: &[(u32, &str)] = &[
-        (CLOCK, "Clock"),
-        (TIMER, "Session timer"),
-        (BATTERY, "Batteries"),
-        (MEDIA, "Media"),
-        (LAYOUTS, "Layout slots"),
+        (CLOCK, "Clock"), // i18n: keys
+        (TIMER, "Session timer"), // i18n: keys
+        (BATTERY, "Batteries"), // i18n: keys
+        (MEDIA, "Media"), // i18n: keys
+        (LAYOUTS, "Layout slots"), // i18n: keys
     ];
     /// Status-chip modules, in row order.
-    pub const CHIPS: &[(u32, &str)] = &[(VR_FPS, "VR FPS"), (FRAME, "Frame time"), (PERF, "CPU / GPU"), (VRAM, "VRAM"), (RAM, "RAM"), (ALERTS, "Alerts"), (TURNS, "Cable turns"), (WALKED, "Distance walked"), (FRAMES, "Dropped frames")];
+    pub const CHIPS: &[(u32, &str)] = &[(VR_FPS, "VR FPS"), (FRAME, "Frame time"), (PERF, "CPU / GPU"), (VRAM, "VRAM"), (RAM, "RAM"), (ALERTS, "Alerts"), (TURNS, "Cable turns"), (WALKED, "Distance walked"), (FRAMES, "Dropped frames")]; // i18n: keys
     /// The session-stat chips (held to reset).
     pub const SESSION: [u32; 3] = [TURNS, WALKED, FRAMES];
     /// Compact action order: reach order, everyday four first.
@@ -199,16 +201,16 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         let r1 = row(&mut y, 80.0, 0.0);
         slab(ui, r1, accent);
         let actions: [(egui::ImageSource<'static>, &str, &str, bool); compact::ACTIONS] = [
-            (icons::PLUS, "Add", "Add a window or monitor", false),
-            (icons::RECENTER, "Recenter", "Recenter panels in front of you", false),
-            (icons::KEYBOARD, "Keyboard", "Show or hide the keyboard", d.keyboard_open),
-            (icons::GRID, "Dashboard", "Open or close the dashboard", d.dashboard_open),
-            (icons::FOLDER, "Layouts", "Saved panel layouts", false),
-            (icons::SETTINGS, "Settings", "Settings", false),
-            (icons::TRASH, "Close all", "Close all floating panels", false),
-            (if d.focus { icons::STAR } else { icons::STAR_OUTLINE }, "Focus", "Focus mode: hold back notifications and dim the windows you aren't looking at", d.focus),
-            (icons::MONITOR, "Windows", "Show or hide your windows and the keyboard, without the dashboard", d.windows_up),
-            (icons::MIC, "Mic", "Mute or unmute your microphone (Windows' own mute, so Discord and games go silent too)", false),
+            (icons::PLUS, tr("Add"), tr("Add a window or monitor"), false),
+            (icons::RECENTER, tr("Recenter"), tr("Recenter panels in front of you"), false),
+            (icons::KEYBOARD, tr("Keyboard"), tr("Show or hide the keyboard"), d.keyboard_open),
+            (icons::GRID, tr("Dashboard"), tr("Open or close the dashboard"), d.dashboard_open),
+            (icons::FOLDER, tr("Layouts"), tr("Saved panel layouts"), false),
+            (icons::SETTINGS, tr("Settings"), tr("Settings"), false),
+            (icons::TRASH, tr("Close all"), tr("Close all floating panels"), false),
+            (if d.focus { icons::STAR } else { icons::STAR_OUTLINE }, tr("Focus"), tr("Focus mode: hold back notifications and dim the windows you aren't looking at"), d.focus),
+            (icons::MONITOR, tr("Windows"), tr("Show or hide your windows and the keyboard, without the dashboard"), d.windows_up),
+            (icons::MIC, tr("Mic"), tr("Mute or unmute your microphone (Windows' own mute, so Discord and games go silent too)"), false),
         ];
         // Compact: the user's compact picks, in reach order. Expanded:
         // every enabled action in toolbar order. Editing: all of them.
@@ -228,11 +230,11 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         let cell = r1.width() / (shown.len() + 1 + usize::from(show_edit)) as f32;
         let more = egui::Rect::from_min_size(egui::pos2(r1.right() - cell, r1.top()), egui::vec2(cell, r1.height()));
         let (more_src, more_label, more_tip) = if d.editing {
-            (icons::EDIT, "Done", "Finish editing the compact wrist")
+            (icons::EDIT, tr("Done"), tr("Finish editing the compact wrist"))
         } else if d.expanded {
-            (icons::MORE, "Less", "Show fewer options")
+            (icons::MORE, tr("Less"), tr("Show fewer options"))
         } else {
-            (icons::MORE, "More", "Show more options")
+            (icons::MORE, tr("More"), tr("Show more options"))
         };
         if labelled_button(ui, more.shrink(6.0), more_src, 24.0, d.expanded || d.editing, more_label, more_tip, accent) {
             if d.editing {
@@ -243,7 +245,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         }
         if show_edit {
             let e = more.translate(egui::vec2(-cell, 0.0));
-            if labelled_button(ui, e.shrink(6.0), icons::EDIT, 24.0, false, "Edit", "Choose what the compact wrist shows", accent) {
+            if labelled_button(ui, e.shrink(6.0), icons::EDIT, 24.0, false, tr("Edit"), tr("Choose what the compact wrist shows"), accent) {
                 act.toggle_edit = true;
             }
         }
@@ -286,22 +288,22 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         let arrow_w = 34.0;
         let prev_r = egui::Rect::from_min_size(sel.min, egui::vec2(arrow_w, sel.height()));
         let next_r = egui::Rect::from_min_size(egui::pos2(sel.right() - arrow_w, sel.top()), egui::vec2(arrow_w, sel.height()));
-        if glyph_button(ui, prev_r, crate::glyphs::Glyph::Left, "Previous slot", accent) {
+        if glyph_button(ui, prev_r, crate::glyphs::Glyph::Left, tr("Previous slot"), accent) {
             act.slot_delta = -1;
         }
-        if glyph_button(ui, next_r, crate::glyphs::Glyph::Right, "Next slot", accent) {
+        if glyph_button(ui, next_r, crate::glyphs::Glyph::Right, tr("Next slot"), accent) {
             act.slot_delta = 1;
         }
-        let label = if d.slot_filled { format!("Slot {}", d.slot + 1) } else { format!("Slot {} · empty", d.slot + 1) };
+        let label = if d.slot_filled { tf("Slot {0}", &[&(d.slot + 1)]) } else { tf("Slot {0} · empty", &[&(d.slot + 1)]) };
         ui.painter().text(sel.center(), egui::Align2::CENTER_CENTER, label, egui::FontId::proportional(theme::SIZE_BODY), theme::fg_primary());
         let tools = egui::Rect::from_min_max(egui::pos2(r2.left() + half, r2.top()), r2.max).shrink(4.0);
         let tw = tools.width() / 4.0;
         let star = if d.slot_favorite { icons::STAR } else { icons::STAR_OUTLINE };
         let tool_defs: [(egui::ImageSource<'static>, &str, &str, bool, bool); 4] = [
-            (star, "Startup", "Load this slot at startup", d.slot_favorite, d.slot_filled),
-            (icons::SAVE, "Save", "Save the current arrangement here", false, true),
-            (icons::LOAD, "Load", "Load this slot", false, d.slot_filled),
-            (icons::TRASH, "Clear", "Clear this slot", false, d.slot_filled),
+            (star, tr("Startup"), tr("Load this slot at startup"), d.slot_favorite, d.slot_filled),
+            (icons::SAVE, tr("Save"), tr("Save the current arrangement here"), false, true),
+            (icons::LOAD, tr("Load"), tr("Load this slot"), false, d.slot_filled),
+            (icons::TRASH, tr("Clear"), tr("Clear this slot"), false, d.slot_filled),
         ];
         for (i, (src, label, tip, on, enabled)) in tool_defs.into_iter().enumerate() {
             let c = egui::Rect::from_min_size(egui::pos2(tools.left() + i as f32 * tw, tools.top()), egui::vec2(tw, tools.height()));
@@ -322,7 +324,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         let show_clock = has(compact::CLOCK);
         let show_views = false;
         // Editing with nothing playing: a stand-in so Media can be toggled.
-        let title = d.title.filter(|_| has(compact::MEDIA)).or(d.editing.then_some("Media · shows while something plays"));
+        let title = d.title.filter(|_| has(compact::MEDIA)).or(d.editing.then_some(tr("Media · shows while something plays")));
         let top_h = if show_clock || show_views { 108.0 } else { 8.0 };
         let media_h = if title.is_some() { 56.0 } else { 0.0 };
         if show_clock || show_views || title.is_some() {
@@ -387,7 +389,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
                 ui.painter().rect_filled(egui::Rect::from_min_size(bar.min, egui::vec2(bar.width() * v.clamp(0.0, 1.0), 3.0)), 1.5, accent);
             }
             let vw = vol.width() / 2.0;
-            for (k, (glyph, tip, step)) in [(crate::glyphs::Glyph::Minus, "Music volume down", -VOLUME_STEP), (crate::glyphs::Glyph::Plus, "Music volume up", VOLUME_STEP)].into_iter().enumerate() {
+            for (k, (glyph, tip, step)) in [(crate::glyphs::Glyph::Minus, tr("Music volume down"), -VOLUME_STEP), (crate::glyphs::Glyph::Plus, tr("Music volume up"), VOLUME_STEP)].into_iter().enumerate() {
                 let c = egui::Rect::from_min_size(egui::pos2(vol.left() + k as f32 * vw, vol.top()), egui::vec2(vw, vol.height()));
                 if glyph_button(ui, c.shrink(2.0), glyph, tip, accent) {
                     act.volume_delta += step;
@@ -406,9 +408,9 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             for (i, cmd) in cmds.into_iter().enumerate() {
                 let c = egui::Rect::from_min_size(egui::pos2(ctrl.left() + i as f32 * cw, ctrl.top()), egui::vec2(cw, ctrl.height()));
                 let clicked = match i {
-                    1 => icon_button(ui, c.shrink(2.0), play.clone(), 20.0, false, "Play / pause", accent),
-                    0 => glyph_button(ui, c.shrink(2.0), crate::glyphs::Glyph::Left, "Previous", accent),
-                    _ => glyph_button(ui, c.shrink(2.0), crate::glyphs::Glyph::Right, "Next", accent),
+                    1 => icon_button(ui, c.shrink(2.0), play.clone(), 20.0, false, tr("Play / pause"), accent),
+                    0 => glyph_button(ui, c.shrink(2.0), crate::glyphs::Glyph::Left, tr("Previous"), accent),
+                    _ => glyph_button(ui, c.shrink(2.0), crate::glyphs::Glyph::Right, tr("Next"), accent),
                 };
                 if clicked {
                     crate::media::send(cmd);
@@ -422,7 +424,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         if d.editing && d.batteries.is_empty() {
             let r5 = row(&mut y, 52.0, full.width() * 0.16);
             slab(ui, r5, accent);
-            ui.painter().text(r5.center(), egui::Align2::CENTER_CENTER, "Batteries · show when devices report them",
+            ui.painter().text(r5.center(), egui::Align2::CENTER_CENTER, tr("Batteries · show when devices report them"),
                 egui::FontId::proportional(theme::SIZE_BODY), theme::fg_muted());
             edits.push((r5, compact::BATTERY));
         } else if has(compact::BATTERY) && !d.batteries.is_empty() {
@@ -496,7 +498,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
                         act.reset_session = true;
                     }
                 } else if bit == compact::ALERTS {
-                    let resp = ui.interact(c, ui.id().with("wrist-alerts"), egui::Sense::click()).on_hover_text("Open notifications");
+                    let resp = ui.interact(c, ui.id().with("wrist-alerts"), egui::Sense::click()).on_hover_text(tr("Open notifications"));
                     let hover = motion::toggle(ui.ctx(), resp.id, resp.hovered(), motion::FAST);
                     if hover > 0.0 {
                         ui.painter().rect_filled(c, theme::RADIUS_CONTROL, theme::bg_raised().gamma_multiply(hover));
@@ -540,7 +542,7 @@ fn edit_overlays(ctx: &egui::Context, items: &[(egui::Rect, u32)], compact: u32,
             let on = compact & bit != 0;
             let resp = ui
                 .interact(r, egui::Id::new(("wrist-edit", bit)), egui::Sense::click())
-                .on_hover_text(if on { "Shown on the compact wrist — tap to hide" } else { "Hidden on the compact wrist — tap to show" });
+                .on_hover_text(if on { tr("Shown on the compact wrist — tap to hide") } else { tr("Hidden on the compact wrist — tap to show") });
             let p = ui.painter();
             if !on {
                 p.rect_filled(r, theme::RADIUS_CONTROL, theme::scrim(190));
@@ -556,14 +558,14 @@ fn edit_overlays(ctx: &egui::Context, items: &[(egui::Rect, u32)], compact: u32,
                     p.circle_stroke(c, 3.0, egui::Stroke::new(1.5_f32, theme::fg_muted()));
                 }
             } else {
-                p.text(r.right_top() + egui::vec2(-8.0, 5.0), egui::Align2::RIGHT_TOP, if on { "Shown" } else { "Hidden" },
+                p.text(r.right_top() + egui::vec2(-8.0, 5.0), egui::Align2::RIGHT_TOP, if on { tr("Shown") } else { tr("Hidden") },
                     egui::FontId::proportional(theme::SIZE_CAPTION - 1.0), if on { accent } else { theme::fg_muted() });
             }
             if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                 flip = Some(bit);
             }
         }
-        let resp = ui.interact(done, egui::Id::new("wrist-edit-done"), egui::Sense::click()).on_hover_text("Finish editing the compact wrist");
+        let resp = ui.interact(done, egui::Id::new("wrist-edit-done"), egui::Sense::click()).on_hover_text(tr("Finish editing the compact wrist"));
         if resp.hovered() {
             ui.painter().rect_stroke(done, theme::RADIUS_CONTROL, egui::Stroke::new(2.5_f32, theme::fg_primary()));
         }
@@ -581,7 +583,7 @@ const RESET_HOLD_S: f64 = 0.8;
 /// across it while held, and it resets when the sweep completes.
 fn hold_to_reset(ui: &mut egui::Ui, c: egui::Rect, bit: u32, accent: egui::Color32) -> bool {
     let id = ui.id().with(("wrist-session", bit));
-    let resp = ui.interact(c, id, egui::Sense::click_and_drag()).on_hover_text("Hold to reset the session stats (cable turns, distance, frames)");
+    let resp = ui.interact(c, id, egui::Sense::click_and_drag()).on_hover_text(tr("Hold to reset the session stats (cable turns, distance, frames)"));
     let now = ui.input(|i| i.time);
     let key = id.with("held");
     if resp.is_pointer_button_down_on() {
@@ -609,13 +611,13 @@ fn chip_content(bit: u32, d: &WristData, accent: egui::Color32) -> (u32, String,
             let (cpu, core, gpu) = (d.system.and_then(|s| s.cpu_pct), d.system.and_then(|s| s.cpu_max_core_pct), d.system.and_then(|s| s.gpu_pct));
             // Red on a pegged busiest core too: that's what stalls VRChat.
             let worst = cpu.into_iter().chain(core).chain(gpu).reduce(f32::max);
-            (bit, format!("CPU {} · GPU {}", pct(cpu), pct(gpu)), icons::CHART, hot(worst))
+            (bit, tf("CPU {0} · GPU {1}", &[&pct(cpu), &pct(gpu)]), icons::CHART, hot(worst))
         }
         compact::VRAM => {
             let gb = |b: u64| b as f64 / (1u64 << 30) as f64;
             match d.system.and_then(|s| s.vram_used.zip(s.vram_total)).filter(|(_, t)| *t > 0) {
-                Some((u, t)) => (bit, format!("VRAM {:.1}/{:.0} GB", gb(u), gb(t)), icons::LAYERS, hot(Some(100.0 * u as f32 / t as f32))),
-                None => (bit, "VRAM --".into(), icons::LAYERS, accent),
+                Some((u, t)) => (bit, tf("VRAM {0}/{1} GB", &[&format!("{:.1}", gb(u)), &format!("{:.0}", gb(t))]), icons::LAYERS, hot(Some(100.0 * u as f32 / t as f32))),
+                None => (bit, tr("VRAM --").into(), icons::LAYERS, accent),
             }
         }
         compact::VR_FPS => match d.vr_perf {
@@ -628,22 +630,22 @@ fn chip_content(bit: u32, d: &WristData, accent: egui::Color32) -> (u32, String,
                 };
                 (bit, text, icons::GAUGE, if bad { theme::DANGER } else { accent })
             }
-            None => (bit, "VR fps --".into(), icons::GAUGE, theme::fg_muted()),
+            None => (bit, tr("VR fps --").into(), icons::GAUGE, theme::fg_muted()),
         },
         compact::FRAME => match d.vr_perf {
             Some(v) => {
                 let over = v.cpu_ms.max(v.gpu_ms) > v.budget_ms;
-                (bit, format!("CPU {:.1} · GPU {:.1} ms", v.cpu_ms, v.gpu_ms), icons::PULSE, if over { theme::DANGER } else { accent })
+                (bit, tf("CPU {0} · GPU {1} ms", &[&format!("{:.1}", v.cpu_ms), &format!("{:.1}", v.gpu_ms)]), icons::PULSE, if over { theme::DANGER } else { accent })
             }
-            None => (bit, "Frame time --".into(), icons::PULSE, theme::fg_muted()),
+            None => (bit, tr("Frame time --").into(), icons::PULSE, theme::fg_muted()),
         },
         compact::TURNS => match d.session.and_then(|s| s.turns) {
             Some(t) => (bit, rsoverlay_core::session::format_turns(t), icons::ROTATE, if t.abs() >= TWIST_WARN_TURNS { theme::DANGER } else { accent }),
-            None => (bit, "Cable turns --".into(), icons::ROTATE, theme::fg_muted()),
+            None => (bit, tr("Cable turns --").into(), icons::ROTATE, theme::fg_muted()),
         },
         compact::WALKED => match d.session {
-            Some(s) => (bit, format!("Walked {}", rsoverlay_core::session::format_distance(s.walked_m)), icons::WALK, accent),
-            None => (bit, "Walked --".into(), icons::WALK, theme::fg_muted()),
+            Some(s) => (bit, tf("Walked {0}", &[&rsoverlay_core::session::format_distance(s.walked_m)]), icons::WALK, accent),
+            None => (bit, tr("Walked --").into(), icons::WALK, theme::fg_muted()),
         },
         compact::FRAMES => match d.session.and_then(|s| s.frames) {
             Some(f) => {
@@ -651,21 +653,21 @@ fn chip_content(bit: u32, d: &WristData, accent: egui::Color32) -> (u32, String,
                 let text = format!("{} dropped\n{} reprojected", f.dropped, if rp < 10.0 { format!("{rp:.1}%") } else { format!("{rp:.0}%") });
                 (bit, text, icons::GAUGE, if f.pct(f.dropped) > 1.0 || rp > 10.0 { theme::DANGER } else { accent })
             }
-            None => (bit, "Dropped frames --".into(), icons::GAUGE, theme::fg_muted()),
+            None => (bit, tr("Dropped frames --").into(), icons::GAUGE, theme::fg_muted()),
         },
         compact::RAM => {
             let gb = |b: u64| b as f64 / (1u64 << 30) as f64;
             let text = match d.system.filter(|s| s.ram_total > 0) {
-                Some(s) => format!("RAM {:.1}/{:.0} GB", gb(s.ram_used), gb(s.ram_total)),
-                None => "RAM --".into(),
+                Some(s) => tf("RAM {0}/{1} GB", &[&format!("{:.1}", gb(s.ram_used)), &format!("{:.0}", gb(s.ram_total))]),
+                None => tr("RAM --").into(),
             };
             let frac = d.system.filter(|s| s.ram_total > 0).map(|s| 100.0 * s.ram_used as f32 / s.ram_total as f32);
             (bit, text, icons::PULSE, hot(frac))
         }
         _ => {
             let text = match d.unread {
-                0 => "No alerts".to_string(),
-                1 => "1 alert".to_string(),
+                0 => tr("No alerts").to_string(),
+                1 => tr("1 alert").to_string(),
                 n => format!("{n} alerts"),
             };
             (bit, text, icons::BELL, if d.unread > 0 { accent } else { theme::fg_muted() })
@@ -706,17 +708,17 @@ fn labelled_button(
 /// dimmed (and inert) when Windows has no recording device.
 fn mic_button(ui: &mut egui::Ui, r: egui::Rect, mic: Option<MicShown>, accent: egui::Color32) -> bool {
     let Some(m) = mic else {
-        paint_labelled(ui, r, icons::MIC, 24.0, "Mic", theme::fg_faint(), theme::fg_faint());
-        ui.interact(r, ui.id().with("mic-none"), egui::Sense::hover()).on_hover_text("No microphone found");
+        paint_labelled(ui, r, icons::MIC, 24.0, tr("Mic"), theme::fg_faint(), theme::fg_faint());
+        ui.interact(r, ui.id().with("mic-none"), egui::Sense::hover()).on_hover_text(tr("No microphone found"));
         return false;
     };
     let action = match m.mode {
-        rsoverlay_core::config::MicMode::Toggle => if m.muted { "Click to unmute" } else { "Click to mute" },
-        rsoverlay_core::config::MicMode::HoldToTalk => if m.muted { "Muted until you hold the Mic binding. Click to leave it open" } else { "Open. Click to mute again" },
-        rsoverlay_core::config::MicMode::HoldToMute => if m.muted { "Muted. Click to unmute" } else { "Live. Hold the Mic binding to mute. Click to mute" },
+        rsoverlay_core::config::MicMode::Toggle => if m.muted { tr("Click to unmute") } else { tr("Click to mute") },
+        rsoverlay_core::config::MicMode::HoldToTalk => if m.muted { tr("Muted until you hold the Mic binding. Click to leave it open") } else { tr("Open. Click to mute again") },
+        rsoverlay_core::config::MicMode::HoldToMute => if m.muted { tr("Muted. Click to unmute") } else { tr("Live. Hold the Mic binding to mute. Click to mute") },
     };
     let tip = format!("{}: {}. {action}. Mode and sounds: Settings > Microphone", m.device, if m.muted { "muted" } else { "live" });
-    let (src, label) = if m.muted { (icons::MIC_OFF, "Muted") } else { (icons::MIC, "Mic") };
+    let (src, label) = if m.muted { (icons::MIC_OFF, tr("Muted")) } else { (icons::MIC, tr("Mic")) };
     let resp = ui.interact(r, ui.id().with("mic-button"), egui::Sense::click()).on_hover_text(tip);
     let hover = motion::toggle(ui.ctx(), resp.id, resp.hovered(), motion::FAST);
     if hover > 0.0 || m.muted {

@@ -7,6 +7,8 @@
 //! Steam builds hide the updater (Steam updates them) but still show
 //! what's new.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::{icons, theme};
 use rsoverlay_core::config::UpdatesCfg;
 use rsoverlay_core::update::{self, Release};
@@ -284,7 +286,7 @@ impl Updates {
         self.install = match state {
             "downloading" => Install::Downloading { done: 12 << 20, total: Some(30 << 20) },
             "installed" => Install::Ready(tag),
-            "failed" => Install::Failed("download is damaged (checksum mismatch)".into()),
+            "failed" => Install::Failed(tr("download is damaged (checksum mismatch)").into()),
             _ => Install::Idle,
         };
     }
@@ -304,28 +306,28 @@ impl Updates {
             ui.add_space(6.0);
             // Selectable, so it can be copied into a bug report.
             ui.horizontal(|ui| {
-                ui.label(theme::body_muted("Version"));
+                ui.label(theme::body_muted(tr("Version")));
                 ui.add(egui::Label::new(egui::RichText::new(update::version_line()).monospace().color(theme::fg_primary())).selectable(true));
             });
             // This version's own notes (built in, so offline is fine).
             if let Some(notes) = update::NOTES.filter(|n| !n.trim().is_empty()) {
-                egui::CollapsingHeader::new(theme::body_muted("What's new in this version"))
+                egui::CollapsingHeader::new(theme::body_muted(tr("What's new in this version")))
                     .id_source("whats-new-current")
                     .default_open(self.whats_new_open)
                     .show(ui, |ui| notes_ui(ui, notes, "notes-current"));
             }
             if update::is_dev_build() && !self.offline {
-                ui.label(theme::body_muted("Local build: update checks are off (only release builds update)."));
+                ui.label(theme::body_muted(tr("Local build: update checks are off (only release builds update).")));
                 ui.add_space(6.0);
-                if ui.button("Open logs").clicked() {
+                if ui.button(tr("Open logs")).clicked() {
                     update::open_logs_folder();
                 }
                 return;
             }
             if !self.supported {
-                ui.label(theme::body_muted("Updates are handled by Steam."));
+                ui.label(theme::body_muted(tr("Updates are handled by Steam.")));
                 ui.add_space(6.0);
-                if ui.button("Open logs").on_hover_text("Attach rsoverlay.log when you report a problem").clicked() {
+                if ui.button(tr("Open logs")).on_hover_text("Attach rsoverlay.log when you report a problem").clicked() {
                     update::open_logs_folder();
                 }
                 return;
@@ -336,38 +338,38 @@ impl Updates {
                 _ if matches!(self.install, Install::Ready(_)) => self.installed_ui(ui, accent),
                 Status::Available(r) if r.tag != self.prefs.skipped => self.available_ui(ui, &r, accent),
                 Status::Checking => {
-                    ui.label(theme::body_muted("Checking…"));
+                    ui.label(theme::body_muted(tr("Checking…")));
                 }
                 Status::Failed(_) => {
-                    ui.label(theme::body_muted("Couldn't reach GitHub. Try again later."));
+                    ui.label(theme::body_muted(tr("Couldn't reach GitHub. Try again later.")));
                 }
                 Status::UpToDate | Status::Available(_) => {
-                    ui.label(theme::body_muted("You're up to date."));
+                    ui.label(theme::body_muted(tr("You're up to date.")));
                 }
                 Status::Idle => {}
             }
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                if ui.button("Check now").clicked() {
+                if ui.button(tr("Check now")).clicked() {
                     self.check_now = true;
                 }
-                if ui.button("All releases").clicked() {
+                if ui.button(tr("All releases")).clicked() {
                     update::open_release_page(update::RELEASES_URL);
                 }
             });
-            ui.checkbox(&mut self.prefs.check, "Check for updates automatically")
-                .on_hover_text("Asks GitHub at startup and every few hours (one anonymous request).");
-            ui.add_enabled(self.prefs.check, egui::Checkbox::new(&mut self.prefs.auto_install, "Install updates automatically")).on_hover_text(
-                "Downloads the new version in the background, checks its SHA-256 and swaps it in. It starts the next time RSOverlay starts; nothing restarts on its own.",
+            ui.checkbox(&mut self.prefs.check, tr("Check for updates automatically"))
+                .on_hover_text(tr("Asks GitHub at startup and every few hours (one anonymous request)."));
+            ui.add_enabled(self.prefs.check, egui::Checkbox::new(&mut self.prefs.auto_install, tr("Install updates automatically"))).on_hover_text(
+                tr("Downloads the new version in the background, checks its SHA-256 and swaps it in. It starts the next time RSOverlay starts; nothing restarts on its own."),
             );
-            ui.checkbox(&mut self.prefs.prereleases, "Include test builds")
-                .on_hover_text("Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.");
+            ui.checkbox(&mut self.prefs.prereleases, tr("Include test builds"))
+                .on_hover_text(tr("Also get pre-release builds for testers (may be less stable). On by default when you're running a test build."));
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                if ui.button("Report a problem").on_hover_text("Opens a new bug report with your version filled in").clicked() {
+                if ui.button(tr("Report a problem")).on_hover_text(tr("Opens a new bug report with your version filled in")).clicked() {
                     update::open_issues();
                 }
-                if ui.button("Open logs").on_hover_text("The log files help us find bugs: attach rsoverlay.log to your report").clicked() {
+                if ui.button(tr("Open logs")).on_hover_text("The log files help us find bugs: attach rsoverlay.log to your report").clicked() {
                     update::open_logs_folder();
                 }
             });
@@ -377,10 +379,10 @@ impl Updates {
     /// A newer version: its notes, then Install (with progress) or the
     /// release page.
     fn available_ui(&mut self, ui: &mut egui::Ui, r: &Release, accent: egui::Color32) {
-        let kind = if r.prerelease { "Test build" } else { "New version" };
+        let kind = if r.prerelease { tr("Test build") } else { tr("New version") };
         ui.label(egui::RichText::new(format!("{kind} {} is available", r.tag)).color(accent).size(theme::SIZE_BODY + 1.0));
         if !r.notes.trim().is_empty() {
-            egui::CollapsingHeader::new(theme::body_muted(&format!("What's new in {}", r.tag)))
+            egui::CollapsingHeader::new(theme::body_muted(&tf("What's new in {0}", &[&r.tag])))
                 .id_source(("whats-new", r.tag.as_str()))
                 .show(ui, |ui| notes_ui(ui, &r.notes, "notes-available"));
         }
@@ -388,23 +390,23 @@ impl Updates {
             Install::Downloading { done, total } => {
                 let mb = |b: u64| b as f32 / (1024.0 * 1024.0);
                 let (frac, text) = match total.filter(|t| *t > 0) {
-                    Some(t) => ((done as f32 / t as f32).clamp(0.0, 1.0), format!("Downloading {:.1} / {:.1} MB", mb(done), mb(t))),
-                    None => (0.0, format!("Downloading {:.1} MB", mb(done))),
+                    Some(t) => ((done as f32 / t as f32).clamp(0.0, 1.0), tf("Downloading {0} / {1} MB", &[&format!("{:.1}", mb(done)), &format!("{:.1}", mb(t))])),
+                    None => (0.0, tf("Downloading {0} MB", &[&format!("{:.1}", mb(done))])),
                 };
                 ui.add(egui::ProgressBar::new(frac).text(text).animate(total.is_none()));
             }
             Install::Installing => {
-                ui.add(egui::ProgressBar::new(1.0).text("Checking and installing…"));
+                ui.add(egui::ProgressBar::new(1.0).text(tr("Checking and installing…")));
             }
             Install::Ready(_) => self.installed_ui(ui, accent),
             Install::Failed(e) if self.prefs.auto_install => {
                 // Quiet: it tries again by itself at the next check.
-                ui.label(theme::caption(&format!("Couldn't install it yet: {e}. Nothing was changed; it tries again at the next check.")));
+                ui.label(theme::caption(&tf("Couldn't install it yet: {0}. Nothing was changed; it tries again at the next check.", &[&e])));
                 self.update_buttons(ui, r, true);
             }
             Install::Failed(e) => {
-                ui.label(egui::RichText::new(format!("Update didn't finish: {e}")).color(theme::DANGER).size(theme::SIZE_CAPTION + 1.0));
-                ui.label(theme::caption("Nothing was changed. You can get it from the release page instead."));
+                ui.label(egui::RichText::new(tf("Update didn't finish: {0}", &[&e])).color(theme::DANGER).size(theme::SIZE_CAPTION + 1.0));
+                ui.label(theme::caption(tr("Nothing was changed. You can get it from the release page instead.")));
                 self.update_buttons(ui, r, true);
             }
             Install::Idle => self.update_buttons(ui, r, false),
@@ -416,7 +418,7 @@ impl Updates {
         let Install::Ready(tag) = &self.install else { return };
         ui.label(egui::RichText::new(format!("{tag} is installed: it starts next time RSOverlay starts")).color(accent).size(theme::SIZE_BODY + 1.0));
         ui.add_space(2.0);
-        if ui.button("Restart now").on_hover_text("Closes and reopens RSOverlay on the new version. Your settings and layouts are kept.").clicked() {
+        if ui.button(tr("Restart now")).on_hover_text(tr("Closes and reopens RSOverlay on the new version. Your settings and layouts are kept.")).clicked() {
             self.restart_requested = true;
         }
     }
@@ -424,8 +426,8 @@ impl Updates {
     fn update_buttons(&mut self, ui: &mut egui::Ui, r: &Release, failed: bool) {
         ui.horizontal(|ui| {
             if r.exe_url.is_some() {
-                let label = if failed { "Try again" } else { "Install update" };
-                if ui.button(label).on_hover_text("Downloads the new version, checks it, and swaps it in. You restart when it suits you.").clicked() {
+                let label = if failed { tr("Try again") } else { tr("Install update") };
+                if ui.button(label).on_hover_text(tr("Downloads the new version, checks it, and swaps it in. You restart when it suits you.")).clicked() {
                     if let Some(w) = &self.worker {
                         self.manual_install = true;
                         w.start_install(r.clone());
@@ -433,15 +435,15 @@ impl Updates {
                     }
                 }
             }
-            if ui.button("Release page").on_hover_text("Opens the release in your browser").clicked() {
+            if ui.button(tr("Release page")).on_hover_text(tr("Opens the release in your browser")).clicked() {
                 update::open_release_page(&r.url);
             }
-            if ui.button("Skip this version").clicked() {
+            if ui.button(tr("Skip this version")).clicked() {
                 self.prefs.skipped = r.tag.clone();
             }
         });
         if r.exe_url.is_none() {
-            ui.label(theme::caption("This release can only be downloaded from its page."));
+            ui.label(theme::caption(tr("This release can only be downloaded from its page.")));
         }
     }
 }
@@ -643,7 +645,7 @@ mod auto_install {
 
     /// A throwaway installed exe in its own temp folder.
     fn temp_exe(name: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("rso-auto-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rso-auto-{}-{}", name, std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let exe = dir.join("rsoverlay.exe");

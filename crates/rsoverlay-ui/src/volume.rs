@@ -1,5 +1,7 @@
 //! Volume mixer card — master + per-app sliders with mute toggles.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::icons::{self, icon};
 use crate::theme;
 use rsoverlay_audio::devices::{AudioDevices, Device, Flow};
@@ -61,11 +63,11 @@ impl VolumeCard {
             });
             ui.add_space(6.0);
             let Some(master) = snap.master else {
-                let msg = if crate::platform::audio() { "no audio output device".to_string() } else { crate::platform::audio_missing_text("The volume mixer") };
+                let msg = if crate::platform::audio() { tr("no audio output device").to_string() } else { crate::platform::audio_missing_text(tr("The volume mixer")) };
                 ui.label(theme::body_muted(&msg));
                 return;
             };
-            if let Some(l) = row(ui, "Master", master, true) {
+            if let Some(l) = row(ui, tr("Master"), master, true) {
                 apply(l, master, |v| mixer.set_master_volume(v), |m| mixer.set_master_mute(m));
             }
             let devices = devices.get_or_insert_with(AudioDevices::spawn);
@@ -111,7 +113,7 @@ fn row(ui: &mut egui::Ui, name: &str, level: Level, strong: bool) -> Option<Leve
         let color = if l.muted { theme::DANGER } else { theme::fg_muted() };
         if ui
             .add(egui::Button::image(crate::icons::icon(glyph, 14.0, color)).min_size(egui::vec2(26.0, 22.0)))
-            .on_hover_text(if l.muted { "Unmute" } else { "Mute" })
+            .on_hover_text(if l.muted { tr("Unmute") } else { tr("Mute") })
             .clicked()
         {
             l.muted = !l.muted;
@@ -163,21 +165,21 @@ fn devices_ui(ui: &mut egui::Ui, devices: &AudioDevices, refreshed_at: &mut f64,
     let lists = devices.lists();
     ui.add_space(4.0);
     if !devices.loaded() {
-        ui.label(theme::body_muted("Loading audio devices"));
+        ui.label(theme::body_muted(tr("Loading audio devices")));
         return;
     }
     for (flow, glyph, tip) in [
-        (Flow::Output, icons::SPEAKER, "Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes."),
-        (Flow::Input, icons::MIC, "The microphone apps listen to. Sets the Windows default (Default, Multimedia and Communications) so every app follows."),
+        (Flow::Output, icons::SPEAKER, tr("Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes.")),
+        (Flow::Input, icons::MIC, tr("The microphone apps listen to. Sets the Windows default (Default, Multimedia and Communications) so every app follows.")),
     ] {
         let list = lists.of(flow);
         ui.horizontal(|ui| {
             // Same label width on both rows so the pickers line up.
             ui.allocate_ui_with_layout(egui::vec2(72.0, 20.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
                 ui.add(icon(glyph, 14.0, theme::fg_muted()));
-                ui.label(theme::body_muted(flow.label())).on_hover_text(tip);
+                ui.label(theme::body_muted(tr(flow.label()))).on_hover_text(tip);
             });
-            let current = lists.current(flow).map_or("None".to_string(), |d| d.name.clone());
+            let current = lists.current(flow).map_or(tr("None").to_string(), |d| d.name.clone());
             if demo_open == Some(flow) {
                 let popup = ui.make_persistent_id(egui::Id::new(("audio-device", flow as u8))).with("popup");
                 ui.memory_mut(|m| m.open_popup(popup));
@@ -194,7 +196,7 @@ fn devices_ui(ui: &mut egui::Ui, devices: &AudioDevices, refreshed_at: &mut f64,
                 .show_ui(ui, |ui| {
                     ui.set_min_width(280.0);
                     if list.is_empty() {
-                        ui.label(theme::body_muted("No devices found"));
+                        ui.label(theme::body_muted(tr("No devices found")));
                     }
                     for d in list {
                         if ui.selectable_label(d.default, device_label(d)).on_hover_text(&d.name).clicked() && !d.default {

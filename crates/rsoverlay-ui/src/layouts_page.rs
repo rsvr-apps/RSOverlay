@@ -2,6 +2,8 @@
 //! Tap a filled slot to load it; save the current arrangement into any
 //! slot; star one to load it automatically when VR starts.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::theme;
 use crate::window_panel::pill;
 use rsoverlay_core::layouts::{Layouts, SLOTS};
@@ -30,14 +32,14 @@ fn builtin_dj(ui: &mut egui::Ui, vr: bool, note: Option<&str>, accent: egui::Col
             crate::widgets::popout_button(ui, DJ_CAPTION, accent);
         });
         ui.label(theme::body_muted(
-            "rekordbox or Serato DJ, large and tilted at deck height in front of you, with its second window (the browser) beside it. Crop it to the waveforms from a window's toolbar, then save the result into a slot.",
+            tr("rekordbox or Serato DJ, large and tilted at deck height in front of you, with its second window (the browser) beside it. Crop it to the waveforms from a window's toolbar, then save the result into a slot."),
         ));
         ui.horizontal(|ui| {
-            if vr && pill(ui, "Place my DJ software", false, accent).on_hover_text("Finds the running rekordbox or Serato DJ window and floats it in front of you").clicked() {
+            if vr && pill(ui, tr("Place my DJ software"), false, accent).on_hover_text(tr("Finds the running rekordbox or Serato DJ window and floats it in front of you")).clicked() {
                 out = Some(LayoutAction::Dj);
             }
             if !vr {
-                ui.label(theme::body_muted("Available from inside VR"));
+                ui.label(theme::body_muted(tr("Available from inside VR")));
             } else if let Some(n) = note {
                 ui.label(egui::RichText::new(n).size(theme::SIZE_BODY).color(accent));
             }
@@ -50,9 +52,9 @@ fn builtin_dj(ui: &mut egui::Ui, vr: bool, note: Option<&str>, accent: egui::Col
 pub fn page(ui: &mut egui::Ui, layouts: &Layouts, vr: bool, dj_note: Option<&str>, accent: egui::Color32) -> Option<LayoutAction> {
     let mut out = builtin_dj(ui, vr, dj_note, accent);
     ui.label(theme::body_muted(if vr {
-        "Save every floating window, widget and the keyboard — position, size and dock — into a slot. Tap a slot to load it; ★ loads it when VR starts."
+        tr("Save every floating window, widget and the keyboard — position, size and dock — into a slot. Tap a slot to load it; ★ loads it when VR starts.")
     } else {
-        "Layouts are saved and loaded from inside VR. Slots saved there show up here."
+        tr("Layouts are saved and loaded from inside VR. Slots saved there show up here.")
     }));
     ui.add_space(theme::GUTTER);
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
@@ -72,12 +74,12 @@ pub fn page(ui: &mut egui::Ui, layouts: &Layouts, vr: bool, dj_note: Option<&str
                     theme::card().show(ui, |ui| {
                         ui.set_width(w - 2.0 * theme::PAD_CARD_H - 2.0);
                         ui.horizontal(|ui| {
-                            let title = slot.map_or_else(|| format!("Slot {}", i + 1), |l| {
-                                if l.name.is_empty() { format!("Slot {}", i + 1) } else { l.name.clone() }
+                            let title = slot.map_or_else(|| tf("Slot {0}", &[&(i + 1)]), |l| {
+                                if l.name.is_empty() { tf("Slot {0}", &[&(i + 1)]) } else { l.name.clone() }
                             });
                             ui.label(theme::card_title(&title));
                             if fav {
-                                ui.label(egui::RichText::new("★ startup").size(theme::SIZE_CAPTION + 1.0).color(accent));
+                                ui.label(egui::RichText::new(tr("★ startup")).size(theme::SIZE_CAPTION + 1.0).color(accent));
                             }
                         });
                         match slot {
@@ -85,7 +87,7 @@ pub fn page(ui: &mut egui::Ui, layouts: &Layouts, vr: bool, dj_note: Option<&str
                                 let wins = l.panels.iter().filter(|p| p.kind != "widgets").count();
                                 let wids = l.panels.iter().filter(|p| p.kind == "widgets").count();
                                 let ago = crate::views::relative_time_secs(now.saturating_sub(l.saved_unix));
-                                let kb = if l.keyboard.is_some() { " · keyboard" } else { "" };
+                                let kb = if l.keyboard.is_some() { tr(" · keyboard") } else { "" };
                                 ui.add(egui::Label::new(theme::body_muted(&format!("{wins} windows · {wids} widgets{kb} · {ago} ago"))).truncate(true));
                             }
                             None => {
@@ -93,17 +95,17 @@ pub fn page(ui: &mut egui::Ui, layouts: &Layouts, vr: bool, dj_note: Option<&str
                             }
                         }
                         ui.horizontal(|ui| {
-                            if slot.is_some() && vr && pill(ui, "Load", false, accent).clicked() {
+                            if slot.is_some() && vr && pill(ui, tr("Load"), false, accent).clicked() {
                                 out = Some(LayoutAction::Load(i));
                             }
-                            if vr && pill(ui, "Save here", false, accent).clicked() {
+                            if vr && pill(ui, tr("Save here"), false, accent).clicked() {
                                 out = Some(LayoutAction::Save(i));
                             }
                             if slot.is_some() {
-                                if pill(ui, if fav { "★" } else { "☆" }, fav, accent).on_hover_text("Load at VR startup").clicked() {
+                                if pill(ui, if fav { "★" } else { "☆" }, fav, accent).on_hover_text(tr("Load at VR startup")).clicked() {
                                     out = Some(LayoutAction::ToggleFavorite(i));
                                 }
-                                if pill(ui, "Clear", false, theme::DANGER).clicked() {
+                                if pill(ui, tr("Clear"), false, theme::DANGER).clicked() {
                                     out = Some(LayoutAction::Clear(i));
                                 }
                             }

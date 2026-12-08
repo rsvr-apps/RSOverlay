@@ -3,6 +3,8 @@
 //! Visual language: Terminal Brutalist chassis + Spatial Glass-Lite cards.
 //! Tokens live in `theme::*`; no hardcoded colors in this module.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::battery::{BatteryReading, LowBatteryWatch};
 use crate::icons::{self, icon};
 use crate::media::{self, MediaCommand, MediaInfo};
@@ -31,26 +33,27 @@ impl SettingsTab {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::General => "General",
-            Self::Vr => "VR",
-            Self::Wrist => "Wrist",
-            Self::Input => "Input",
-            Self::Notifications => "Notifications",
-            Self::Accessibility => "Accessibility",
-            Self::System => "System",
+            Self::General => tr("General"),
+            Self::Vr => tr("VR"),
+            Self::Wrist => tr("Wrist"),
+            Self::Input => tr("Input"),
+            Self::Notifications => tr("Notifications"),
+            Self::Accessibility => tr("Accessibility"),
+            Self::System => tr("System"),
         }
     }
 
-    /// Card captions in this tab, in reading order.
+    /// Card captions in this tab, in reading order. i18n: ids (the
+    /// captions are keys; card_title translates them).
     pub fn cards(self) -> &'static [&'static str] {
         match self {
-            Self::General => &["Appearance", "Updates", "Discord", "Help", "Steam Frame and PC", "Import from XSOverlay"],
-            Self::Vr => &["VR", "VR panels", "Night light", "Placement"],
-            Self::Wrist => &["Wrist look", "Wrist toolbar"],
-            Self::Input => &["Pointer", "Window input", "Keyboard", "Gamepad", "Microphone"],
-            Self::Notifications => &["Notifications"],
-            Self::Accessibility => &["Accessibility"],
-            Self::System => &["RSOverlay performance", "Performance log", "Administrator", "Reset"],
+            Self::General => &["Appearance", "Updates", "Discord", "Help", "Steam Frame and PC", "Import from XSOverlay"], // i18n: ids
+            Self::Vr => &["VR", "VR panels", "Night light", "Placement"], // i18n: ids
+            Self::Wrist => &["Wrist look", "Wrist toolbar"], // i18n: ids
+            Self::Input => &["Pointer", "Window input", "Keyboard", "Gamepad", "Microphone"], // i18n: ids
+            Self::Notifications => &["Notifications"], // i18n: ids
+            Self::Accessibility => &["Accessibility"], // i18n: ids
+            Self::System => &["RSOverlay performance", "Performance log", "Administrator", "Reset"], // i18n: ids
         }
     }
 
@@ -140,7 +143,7 @@ pub fn set_monitor_names(names: &[String]) {
 
 /// A monitor's label: its own name, or "Monitor N" when unknown.
 pub fn monitor_label(i: u32) -> String {
-    MONITOR_LABELS.read().ok().and_then(|l| l.get(i as usize).cloned()).unwrap_or_else(|| format!("Monitor {i}"))
+    MONITOR_LABELS.read().ok().and_then(|l| l.get(i as usize).cloned()).unwrap_or_else(|| tf("Monitor {0}", &[&i]))
 }
 
 /// Names -> labels: unknown names fall back to "Monitor N"; repeated
@@ -152,7 +155,7 @@ pub fn monitor_labels(names: &[String]) -> Vec<String> {
         .map(|(i, n)| {
             let n = n.trim();
             if n.is_empty() {
-                return format!("Monitor {i}");
+                return tf("Monitor {0}", &[&i]);
             }
             let total = names.iter().filter(|m| m.trim() == n).count();
             let nth = names[..i].iter().filter(|m| m.trim() == n).count() + 1;
@@ -252,7 +255,7 @@ impl SourcePicker {
             }
             None => {}
         }
-        let t = ctx.load_texture(format!("winthumb-{hwnd}"), img.clone(), egui::TextureOptions::LINEAR);
+        let t = ctx.load_texture(format!("winthumb-{}", hwnd), img.clone(), egui::TextureOptions::LINEAR);
         let id = t.id();
         self.thumb_tex.insert(hwnd, (*generation, t));
         Some((id, size))
@@ -264,7 +267,7 @@ impl SourcePicker {
             return Some(t.id());
         }
         let img = self.icons.get(&hwnd)?.clone();
-        let t = ctx.load_texture(format!("winicon-{hwnd}"), img, egui::TextureOptions::LINEAR);
+        let t = ctx.load_texture(format!("winicon-{}", hwnd), img, egui::TextureOptions::LINEAR);
         let id = t.id();
         self.icon_tex.insert(hwnd, t);
         Some(id)
@@ -322,9 +325,9 @@ pub enum Anchor {
 impl Anchor {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Wrist => "Wrist",
-            Self::Hmd => "HMD-locked",
-            Self::World => "World-pinned",
+            Self::Wrist => tr("Wrist"),
+            Self::Hmd => tr("HMD-locked"),
+            Self::World => tr("World-pinned"),
         }
     }
 }
@@ -778,7 +781,7 @@ impl DevView {
         }
         self.push_notification(Notification {
             message_type: 1,
-            title: format!("Heavy avatar: {}", a.player),
+            title: tf("Heavy avatar: {0}", &[&a.player]),
             content: format!("{}. Block them in VRChat to stop the lag; report text in Settings › Notifications.", a.summary()),
             source_app: "RSOverlay".into(),
             timeout: 10.0,
@@ -839,9 +842,9 @@ impl DevView {
                 let pct = (b.fraction * 100.0).round() as u32;
                 let est = self.battery_est.estimate(b).filter(|e| !e.charging).map(|e| crate::battery::format_duration(e.secs));
                 lines.push(match (b.charging, est) {
-                    (true, _) => format!("⚡ Headset {pct}% · charging"),
-                    (false, Some(e)) => format!("🔋 Headset {pct}% · ~{e} left"),
-                    (false, None) => format!("🔋 Headset {pct}%"),
+                    (true, _) => tf("⚡ Headset {0}% · charging", &[&pct]),
+                    (false, Some(e)) => tf("🔋 Headset {0}% · ~{1} left", &[&pct, &e]),
+                    (false, None) => tf("🔋 Headset {0}%", &[&pct]),
                 });
             }
         }
@@ -1096,7 +1099,7 @@ impl DevView {
     pub fn voice_begin(&mut self) -> Result<(), String> {
         let muted = self.mic_status().is_some_and(|s| s.present && s.muted);
         if muted && !self.mic_cfg.voice_unmute {
-            return Err("Your mic is muted. Unmute it on the wrist, or let voice typing do it in Settings > Microphone.".into());
+            return Err(tr("Your mic is muted. Unmute it on the wrist, or let voice typing do it in Settings > Microphone.").into());
         }
         if let Some(m) = &mut self.mic {
             m.set_voice_active(true);
@@ -1489,8 +1492,8 @@ impl DevView {
         self.wrist_bg.tick();
         if let Some(v) = self.updates.take_updated_notice() {
             self.push_notification(Notification {
-                title: format!("Updated to RSOverlay {v}"),
-                content: "See what's new in Settings > Updates.".into(),
+                title: tf("Updated to RSOverlay {0}", &[&v]),
+                content: tr("See what's new in Settings > Updates.").into(),
                 source_app: "RSOverlay".into(),
                 timeout: 8.0,
                 ..Default::default()
@@ -1498,10 +1501,10 @@ impl DevView {
         }
         match self.updates.tick() {
             Some(crate::updates::Announce::Available(r)) => {
-                let kind = if r.prerelease { "Test build" } else { "Update" };
+                let kind = if r.prerelease { tr("Test build") } else { tr("Update") };
                 self.push_notification(Notification {
                     title: format!("{kind} available: RSOverlay {}", r.tag),
-                    content: "Settings > Updates to get it.".into(),
+                    content: tr("Settings > Updates to get it.").into(),
                     source_app: "RSOverlay".into(),
                     timeout: 8.0,
                     ..Default::default()
@@ -1509,8 +1512,8 @@ impl DevView {
             }
             Some(crate::updates::Announce::Installed(tag)) => {
                 self.push_notification(Notification {
-                    title: format!("RSOverlay {tag} is installed"),
-                    content: "It starts next time RSOverlay starts (Restart now in Settings > Updates).".into(),
+                    title: tf("RSOverlay {0} is installed", &[&tag]),
+                    content: tr("It starts next time RSOverlay starts (Restart now in Settings > Updates).").into(),
                     source_app: "RSOverlay".into(),
                     timeout: 8.0,
                     ..Default::default()
@@ -1599,7 +1602,7 @@ impl DevView {
                     );
                     ui.horizontal(|ui| {
                         ui.set_height(40.0);
-                        ui.label(egui::RichText::new(format!("RSOverlay · {}", self.page.label())).color(theme::fg_muted()).size(theme::SIZE_BODY));
+                        ui.label(egui::RichText::new(tf("RSOverlay · {0}", &[&self.page.label()])).color(theme::fg_muted()).size(theme::SIZE_BODY));
                         // Version in view, so screenshots in bug reports carry it.
                         ui.label(egui::RichText::new(rsoverlay_core::update::CURRENT).color(theme::fg_faint()).size(theme::SIZE_CAPTION));
                         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -1659,7 +1662,7 @@ impl DevView {
                             ui.horizontal(|ui| {
                                 card_header(ui, icons::KEYBOARD, "Keyboard", accent);
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                    if crate::window_panel::pill(ui, "✕", false, accent).on_hover_text("Hide keyboard").clicked() {
+                                    if crate::window_panel::pill(ui, "✕", false, accent).on_hover_text(tr("Hide keyboard")).clicked() {
                                         self.show_keyboard = false;
                                     }
                                 });
@@ -1792,7 +1795,7 @@ impl DevView {
                 });
             }
             Page::Desktop if !crate::platform::CAPTURE => {
-                crate::platform::not_available_card(ui, "Desktop", "Desktop and window capture", accent);
+                crate::platform::not_available_card(ui, tr("Desktop"), tr("Desktop and window capture"), accent);
             }
             Page::Desktop if !cfg!(windows) && !self.sources.share_available => {
                 crate::platform::capture_unavailable_card(ui, accent);
@@ -1826,8 +1829,8 @@ impl DevView {
             }
             Page::Macros => self.macros.card(ui, injector, accent),
             Page::Layouts => {
-                ui.checkbox(&mut self.restore_session, "Restore last session")
-                    .on_hover_text("Reopen the windows and widgets you had open when VR last closed. A ★ startup slot takes precedence.");
+                ui.checkbox(&mut self.restore_session, tr("Restore last session"))
+                    .on_hover_text(tr("Reopen the windows and widgets you had open when VR last closed. A ★ startup slot takes precedence."));
                 ui.add_space(6.0);
                 if let Some(a) = crate::layouts_page::page(ui, &self.layouts, self.dock_layout, self.dj_note.as_deref(), accent) {
                     self.layout_request = Some(a);
@@ -1849,11 +1852,11 @@ fn help_card(ui: &mut egui::Ui, tutorial: &mut crate::tutorial::Tutorial, accent
         ui.set_width(ui.available_width());
         card_header(ui, icons::CONTROLLER, "Help", accent);
         ui.add_space(6.0);
-        ui.label(theme::body_muted("A short walkthrough in VR: pointing, your wrist, windows, moving panels and the keyboard."));
+        ui.label(theme::body_muted(tr("A short walkthrough in VR: pointing, your wrist, windows, moving panels and the keyboard.")));
         ui.add_space(6.0);
         if tutorial.is_active() {
-            ui.label(egui::RichText::new("It's waiting in VR now.").size(theme::SIZE_CAPTION + 1.0).color(accent));
-        } else if ui.add(egui::Button::new(egui::RichText::new("Show the tutorial again").color(accent)).min_size(egui::vec2(ui.available_width(), 36.0))).clicked() {
+            ui.label(egui::RichText::new(tr("It's waiting in VR now.")).size(theme::SIZE_CAPTION + 1.0).color(accent));
+        } else if ui.add(egui::Button::new(egui::RichText::new(tr("Show the tutorial again")).color(accent)).min_size(egui::vec2(ui.available_width(), 36.0))).clicked() {
             tutorial.start();
         }
     });
@@ -1865,11 +1868,11 @@ fn sync_card(ui: &mut egui::Ui, enabled: &mut bool, line: &str, accent: egui::Co
         ui.set_width(ui.available_width());
         card_header(ui, icons::SETTINGS, "Steam Frame and PC", accent);
         ui.add_space(6.0);
-        ui.checkbox(enabled, "Sync settings between your Steam Frame and PC").on_hover_text(
-            "While the Frame streams your PC, both copies of RSOverlay find each other on your home network and keep your preferences the same (theme, wrist buttons, keyboard, notifications, laser and more). Windows, capture, audio devices and performance settings stay per device. Nothing leaves your network.",
+        ui.checkbox(enabled, tr("Sync settings between your Steam Frame and PC")).on_hover_text(
+            tr("While the Frame streams your PC, both copies of RSOverlay find each other on your home network and keep your preferences the same (theme, wrist buttons, keyboard, notifications, laser and more). Windows, capture, audio devices and performance settings stay per device. Nothing leaves your network."),
         );
         ui.add_space(4.0);
-        ui.label(egui::RichText::new(if line.is_empty() { "Not connected" } else { line }).size(theme::SIZE_CAPTION + 1.0).color(theme::fg_muted()));
+        ui.label(egui::RichText::new(if line.is_empty() { tr("Not connected") } else { line }).size(theme::SIZE_CAPTION + 1.0).color(theme::fg_muted()));
         ui.ctx().request_repaint_after(std::time::Duration::from_secs(5));
     });
 }
@@ -1885,14 +1888,14 @@ fn admin_card(ui: &mut egui::Ui, run_as_admin: &mut bool, elevated: bool, accent
         ui.set_width(ui.available_width());
         card_header(ui, icons::SETTINGS, "Administrator", accent);
         ui.add_space(6.0);
-        ui.checkbox(run_as_admin, "Run as administrator")
-            .on_hover_text("Windows blocks VR input to apps running as administrator unless RSOverlay is elevated too. Applies at next launch.");
+        ui.checkbox(run_as_admin, tr("Run as administrator"))
+            .on_hover_text(tr("Windows blocks VR input to apps running as administrator unless RSOverlay is elevated too. Applies at next launch."));
         ui.add_space(4.0);
         if elevated {
-            ui.label(egui::RichText::new("running elevated — input reaches admin windows").color(accent).size(theme::SIZE_CAPTION + 1.0));
+            ui.label(egui::RichText::new(tr("running elevated — input reaches admin windows")).color(accent).size(theme::SIZE_CAPTION + 1.0));
         } else {
-            ui.label(theme::body_muted("not elevated — admin windows are view-only"));
-            if *run_as_admin && ui.button(egui::RichText::new("Restart as admin now").color(accent)).clicked() {
+            ui.label(theme::body_muted(tr("not elevated — admin windows are view-only")));
+            if *run_as_admin && ui.button(egui::RichText::new(tr("Restart as admin now")).color(accent)).clicked() {
                 restart = true;
             }
         }
@@ -1911,23 +1914,23 @@ fn discord_card(ui: &mut egui::Ui, on: &mut bool, share: &mut rsoverlay_core::co
         ui.add_space(6.0);
         let status = rsoverlay_discord::status();
         ui.add_enabled_ui(status != Status::Unavailable, |ui| {
-            ui.checkbox(on, "Show RSOverlay on my Discord profile").on_hover_text(
-                "Friends see \"Using RSOverlay\" (Desktop / In VR) with a timer. Needs the Discord desktop app, with User Settings › Activity Privacy › Share my activity on.",
+            ui.checkbox(on, tr("Show RSOverlay on my Discord profile")).on_hover_text(
+                tr("Friends see \"Using RSOverlay\" (Desktop / In VR) with a timer. Needs the Discord desktop app, with User Settings › Activity Privacy › Share my activity on."),
             );
         });
         ui.add_enabled_ui(status != Status::Unavailable && *on, |ui| {
             ui.indent("discord-share", |ui| {
-                ui.checkbox(&mut share.show_windows, "Number of open windows").on_hover_text("\"In VR · 3 windows open\" — a count only, never window titles");
-                ui.checkbox(&mut share.show_battery, "Headset battery").on_hover_text("\"Headset 82% · ~1h 40m left\"");
-                ui.checkbox(&mut share.show_music, "What I'm listening to").on_hover_text("Song and artist, visible to everyone who can see your profile");
-                ui.checkbox(&mut share.show_button, "\"Get RSOverlay\" button").on_hover_text("Lets friends open the project page (Discord hides it on your own view)");
+                ui.checkbox(&mut share.show_windows, tr("Number of open windows")).on_hover_text("\"In VR · 3 windows open\" — a count only, never window titles");
+                ui.checkbox(&mut share.show_battery, tr("Headset battery")).on_hover_text("\"Headset 82% · ~1h 40m left\"");
+                ui.checkbox(&mut share.show_music, tr("What I'm listening to")).on_hover_text(tr("Song and artist, visible to everyone who can see your profile"));
+                ui.checkbox(&mut share.show_button, "\"Get RSOverlay\" button").on_hover_text(tr("Lets friends open the project page (Discord hides it on your own view)"));
             });
         });
         let (text, color) = match status {
-            Status::Unavailable => ("Not available in this build", theme::fg_faint()),
-            Status::Off => ("Off", theme::fg_muted()),
-            Status::Waiting => ("Waiting for Discord — is the desktop app running?", theme::fg_muted()),
-            Status::Connected => ("Connected — showing on your profile", accent),
+            Status::Unavailable => (tr("Not available in this build"), theme::fg_faint()),
+            Status::Off => (tr("Off"), theme::fg_muted()),
+            Status::Waiting => (tr("Waiting for Discord — is the desktop app running?"), theme::fg_muted()),
+            Status::Connected => (tr("Connected — showing on your profile"), accent),
         };
         ui.label(egui::RichText::new(text).size(theme::SIZE_CAPTION + 1.0).color(color));
         // Status changes come from the worker thread: keep it fresh.
@@ -1979,31 +1982,31 @@ fn reset_card(ui: &mut egui::Ui, armed_at: &mut Option<f64>, bindings_armed_at: 
                 armed_at,
                 now,
                 width,
-                "Reset all settings",
-                "Tap again to reset everything",
-                "Accent, cards, placement, night light, VR, macros — back to defaults",
+                tr("Reset all settings"),
+                tr("Tap again to reset everything"),
+                tr("Accent, cards, placement, night light, VR, macros — back to defaults"),
             );
             out.bindings = two_step_button(
                 ui,
                 bindings_armed_at,
                 now,
                 width,
-                "Reset all bindings",
-                "Tap again to reset bindings",
-                "Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key",
+                tr("Reset all bindings"),
+                tr("Tap again to reset bindings"),
+                tr("Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key"),
             );
         });
         if bindings_done {
             ui.add_space(4.0);
             ui.horizontal_wrapped(|ui| {
-                ui.label(theme::body_muted("Bindings reset. Restart RSOverlay to finish."));
-                if ui.button("Restart now").clicked() {
+                ui.label(theme::body_muted(tr("Bindings reset. Restart RSOverlay to finish.")));
+                if ui.button(tr("Restart now")).clicked() {
                     out.restart = true;
                 }
             });
         } else {
             ui.add_space(4.0);
-            ui.label(theme::body_muted("Resetting bindings also forgets the ones imported from XSOverlay."));
+            ui.label(theme::body_muted(tr("Resetting bindings also forgets the ones imported from XSOverlay.")));
         }
         if armed_at.is_some() || bindings_armed_at.is_some() {
             ui.ctx().request_repaint();
@@ -2015,10 +2018,10 @@ fn reset_card(ui: &mut egui::Ui, armed_at: &mut Option<f64>, bindings_armed_at: 
 #[allow(clippy::too_many_arguments)]
 /// Steady pointer choices: name, smoothing level, what it's for.
 const STEADY: [(&str, f32, &str); 4] = [
-    ("Off", 0.0, "The laser follows your hand exactly"),
-    ("Light", 0.35, "Takes the edge off a slight tremor"),
-    ("Medium", 0.6, "For noticeably shaky hands"),
-    ("Strong", 0.85, "For strong tremors: steadiest aim, clicks forgive the most wobble"),
+    ("Off", 0.0, "The laser follows your hand exactly"), // i18n: keys
+    ("Light", 0.35, "Takes the edge off a slight tremor"), // i18n: keys
+    ("Medium", 0.6, "For noticeably shaky hands"), // i18n: keys
+    ("Strong", 0.85, "For strong tremors: steadiest aim, clicks forgive the most wobble"), // i18n: keys
 ];
 
 #[allow(clippy::too_many_arguments)]
@@ -2028,43 +2031,43 @@ fn accessibility_card(ui: &mut egui::Ui, steady: &mut f32, scale: &mut f32, lase
         card_header(ui, icons::SETTINGS, "Accessibility", accent);
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("VR text size"));
+            ui.label(theme::body_muted(tr("VR text size")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(scale, 0.8..=1.6).fixed_decimals(1).suffix("×"));
         });
         // Steady pointer as four plain choices (owner, shaky hands: a
         // 0–100 % slider said nothing about what to pick).
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Steady pointer"));
+            ui.label(theme::body_muted(tr("Steady pointer")));
             let now = STEADY.iter().min_by(|a, b| (a.1 - *steady).abs().total_cmp(&(b.1 - *steady).abs())).map(|s| s.0);
             for (name, v, tip) in STEADY {
-                if ui.selectable_label(now == Some(name), name).on_hover_text(tip).clicked() {
+                if ui.selectable_label(now == Some(name), tr(name)).on_hover_text(tr(tip)).clicked() {
                     *steady = v;
                 }
             }
         });
         ui.label(
-            egui::RichText::new("For shaky hands: the laser holds still while you aim and stays quick when you move on purpose. Stronger also lets a click wobble more before it becomes a drag.")
+            egui::RichText::new(tr("For shaky hands: the laser holds still while you aim and stays quick when you move on purpose. Stronger also lets a click wobble more before it becomes a drag."))
                 .size(theme::SIZE_CAPTION + 1.0)
                 .color(theme::fg_muted()),
         );
-        ui.checkbox(lasers, "Laser beams").on_hover_text("Draw a beam from each controller while it points at a panel");
+        ui.checkbox(lasers, tr("Laser beams")).on_hover_text(tr("Draw a beam from each controller while it points at a panel"));
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Laser angle"));
+            ui.label(theme::body_muted(tr("Laser angle")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(laser_angle, -30.0..=30.0).suffix("°").fixed_decimals(0));
         })
         .response
-        .on_hover_text("Tilt the laser up/down to match how you hold your controller");
+        .on_hover_text(tr("Tilt the laser up/down to match how you hold your controller"));
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Pointer size"));
+            ui.label(theme::body_muted(tr("Pointer size")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(pointer_size, 0.5..=2.5).fixed_decimals(1).suffix("×"));
         })
         .response
-        .on_hover_text("Size of the laser cursor and beam");
-        ui.checkbox(reduce_motion, "Reduce motion").on_hover_text("Make page, toast and highlight transitions instant");
-        ui.label(egui::RichText::new("Moving/resizing a panel always shows an accent outline + size readout, with a haptic tick on grab and release.")
+        .on_hover_text(tr("Size of the laser cursor and beam"));
+        ui.checkbox(reduce_motion, tr("Reduce motion")).on_hover_text(tr("Make page, toast and highlight transitions instant"));
+        ui.label(egui::RichText::new(tr("Moving/resizing a panel always shows an accent outline + size readout, with a haptic tick on grab and release."))
             .size(theme::SIZE_CAPTION + 1.0).color(theme::fg_muted()));
     });
 }
@@ -2076,8 +2079,8 @@ fn vr_card(ui: &mut egui::Ui, left_handed: &mut bool, clip: &mut f32, wrist_opac
         card_header(ui, icons::POINTER, "VR", accent);
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Laser hand"));
-            for (lh, label) in [(false, "Right"), (true, "Left")] {
+            ui.label(theme::body_muted(tr("Laser hand")));
+            for (lh, label) in [(false, tr("Right")), (true, tr("Left"))] {
                 let sel = *left_handed == lh;
                 if ui.selectable_label(sel, egui::RichText::new(label).color(if sel { theme::bg_root() } else { theme::fg_muted() })).clicked() {
                     *left_handed = lh;
@@ -2085,19 +2088,19 @@ fn vr_card(ui: &mut egui::Ui, left_handed: &mut bool, clip: &mut f32, wrist_opac
             }
         });
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Hide beyond"));
+            ui.label(theme::body_muted(tr("Hide beyond")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(clip, 30.0..=90.0).suffix("°").fixed_decimals(0));
         })
         .response
-        .on_hover_text("Panels fade out when you look at them from further off-axis than this");
+        .on_hover_text(tr("Panels fade out when you look at them from further off-axis than this"));
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Wrist opacity"));
+            ui.label(theme::body_muted(tr("Wrist opacity")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(wrist_opacity, 0.2..=1.0).fixed_decimals(2));
         });
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Wrist size"));
+            ui.label(theme::body_muted(tr("Wrist size")));
             crate::theme::fit_slider(ui);
             let mut pct = (*wrist_scale * 100.0).round();
             if ui.add(egui::Slider::new(&mut pct, 50.0..=150.0).suffix("%").fixed_decimals(0)).changed() {
@@ -2105,12 +2108,12 @@ fn vr_card(ui: &mut egui::Ui, left_handed: &mut bool, clip: &mut f32, wrist_opac
             }
         })
         .response
-        .on_hover_text("How big the wrist toolbar is. In VR you can also grab it and push the stick left / right.");
-        ui.checkbox(hide_wrist, "Hide wrist toolbar")
-            .on_hover_text("No wrist overlay at all. Open the dashboard with a double-press of A / X (or the menu button) on the wrist hand.");
-        ui.checkbox(startup_card, "Startup logo")
-            .on_hover_text("A short \"RSOverlay is running\" card in front of you when you put the headset on.");
-        if ui.button("Controller bindings").on_hover_text("SteamVR's bindings screen for RSOverlay: change which buttons click, grab, scroll and open the wrist. Opens in VR.").clicked() {
+        .on_hover_text(tr("How big the wrist toolbar is. In VR you can also grab it and push the stick left / right."));
+        ui.checkbox(hide_wrist, tr("Hide wrist toolbar"))
+            .on_hover_text(tr("No wrist overlay at all. Open the dashboard with a double-press of A / X (or the menu button) on the wrist hand."));
+        ui.checkbox(startup_card, tr("Startup logo"))
+            .on_hover_text(tr("A short \"RSOverlay is running\" card in front of you when you put the headset on."));
+        if ui.button(tr("Controller bindings")).on_hover_text(tr("SteamVR's bindings screen for RSOverlay: change which buttons click, grab, scroll and open the wrist. Opens in VR.")).clicked() {
             *bindings = true;
         }
     });
@@ -2130,8 +2133,8 @@ fn gamepad_card(
         ui.set_width(ui.available_width());
         card_header(ui, icons::CONTROLLER, "Gamepad", accent);
         ui.add_space(6.0);
-        ui.checkbox(&mut pad.enabled, "Gamepad shortcuts")
-            .on_hover_text("For sims and seated play with a controller: button combinations that open the dashboard, recenter or show the keyboard. Off by default so your game's controls are never touched.");
+        ui.checkbox(&mut pad.enabled, tr("Gamepad shortcuts"))
+            .on_hover_text(tr("For sims and seated play with a controller: button combinations that open the dashboard, recenter or show the keyboard. Off by default so your game's controls are never touched."));
         // Capture: collect everything pressed until all buttons are let go.
         if let Some((i, acc)) = capture.as_mut() {
             if held != 0 {
@@ -2152,21 +2155,21 @@ fn gamepad_card(
         }
         ui.vertical(|ui| {
             let capturing = capture.map(|(i, _)| i);
-            for (i, label) in ["Dashboard", "Recenter", "Keyboard"].into_iter().enumerate() {
+            for (i, label) in [tr("Dashboard"), tr("Recenter"), tr("Keyboard")].into_iter().enumerate() {
                 let chord = [pad.dashboard, pad.recenter, pad.keyboard][i];
                 ui.horizontal(|ui| {
                     ui.label(theme::body_muted(label));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if capturing == Some(i) {
-                            if ui.button("Cancel").clicked() {
+                            if ui.button(tr("Cancel")).clicked() {
                                 *capture = None;
                             }
-                            ui.label(egui::RichText::new("press the buttons together…").color(accent));
+                            ui.label(egui::RichText::new(tr("press the buttons together…")).color(accent));
                         } else {
-                            if ui.button("Set").on_hover_text("Then press the buttons together on your gamepad").clicked() {
+                            if ui.button(tr("Set")).on_hover_text(tr("Then press the buttons together on your gamepad")).clicked() {
                                 *capture = Some((i, 0));
                             }
-                            if chord != 0 && ui.button("Clear").clicked() {
+                            if chord != 0 && ui.button(tr("Clear")).clicked() {
                                 match i {
                                     0 => pad.dashboard = 0,
                                     1 => pad.recenter = 0,
@@ -2180,7 +2183,7 @@ fn gamepad_card(
             }
         });
         if pad.enabled && held != 0 {
-            ui.label(theme::caption(&format!("Pressed now: {}", chord_name(held))));
+            ui.label(theme::caption(&tf("Pressed now: {0}", &[&chord_name(held)])));
         }
     });
 }
@@ -2202,27 +2205,27 @@ fn vr_panels_card(
         ui.set_width(ui.available_width());
         card_header(ui, icons::LAYERS, "VR panels", accent);
         ui.add_space(6.0);
-        ui.checkbox(hide_with_steamvr, "Hide while the SteamVR menu is open")
-            .on_hover_text("Fade all RSOverlay panels out while SteamVR's own dashboard is up");
-        ui.checkbox(grab_tilt, "Tilt panels with the controller")
-            .on_hover_text("While grabbing, the panel rotates with your hand. Off: it stays upright and faces you.");
-        ui.checkbox(&mut ptr.autohide_toolbars, "Auto-hide window toolbars")
-            .on_hover_text("A window's toolbar (dock, opacity, size, close) only appears while your laser is on it. Cleaner for watching a game or video.");
-        ui.checkbox(&mut ptr.edge_resize, "Resize handles on window edges")
-            .on_hover_text("Point just outside a window's edge or corner: a handle appears next to it. Hold the trigger and drag to resize it.");
-        ui.checkbox(&mut ptr.window_snap, "Snap windows together")
-            .on_hover_text("Drop a window beside another and their edges join: they move together until you Unlink. Off: windows never snap or link. Already linked windows stay linked until you Unlink them.");
-        ui.checkbox(axis_lock, "One stick action at a time")
-            .on_hover_text("While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.");
+        ui.checkbox(hide_with_steamvr, tr("Hide while the SteamVR menu is open"))
+            .on_hover_text(tr("Fade all RSOverlay panels out while SteamVR's own dashboard is up"));
+        ui.checkbox(grab_tilt, tr("Tilt panels with the controller"))
+            .on_hover_text(tr("While grabbing, the panel rotates with your hand. Off: it stays upright and faces you."));
+        ui.checkbox(&mut ptr.autohide_toolbars, tr("Auto-hide window toolbars"))
+            .on_hover_text(tr("A window's toolbar (dock, opacity, size, close) only appears while your laser is on it. Cleaner for watching a game or video."));
+        ui.checkbox(&mut ptr.edge_resize, tr("Resize handles on window edges"))
+            .on_hover_text(tr("Point just outside a window's edge or corner: a handle appears next to it. Hold the trigger and drag to resize it."));
+        ui.checkbox(&mut ptr.window_snap, tr("Snap windows together"))
+            .on_hover_text(tr("Drop a window beside another and their edges join: they move together until you Unlink. Off: windows never snap or link. Already linked windows stay linked until you Unlink them."));
+        ui.checkbox(axis_lock, tr("One stick action at a time"))
+            .on_hover_text(tr("While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre."));
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Grab smoothing"));
+            ui.label(theme::body_muted(tr("Grab smoothing")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(&mut ptr.grab_smoothing, 0.0..=1.0).fixed_decimals(2));
         })
         .response
-        .on_hover_text("Steadier panels while you carry them (higher = calmer, a little more lag)");
+        .on_hover_text(tr("Steadier panels while you carry them (higher = calmer, a little more lag)"));
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Vibration"));
+            ui.label(theme::body_muted(tr("Vibration")));
             crate::theme::fit_slider(ui);
             let mut pct = (ptr.haptics * 100.0).round();
             if ui.add(egui::Slider::new(&mut pct, 0.0..=150.0).fixed_decimals(0).suffix("%")).changed() {
@@ -2230,13 +2233,13 @@ fn vr_panels_card(
             }
         })
         .response
-        .on_hover_text("Controller vibration on clicks and grabs (0% = off)");
+        .on_hover_text(tr("Controller vibration on clicks and grabs (0% = off)"));
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Resolution"));
+            ui.label(theme::body_muted(tr("Resolution")));
             for (v, label, tip) in [
-                (1.0, "Standard", "Default sharpness"),
-                (1.5, "High", "Sharper text for high-resolution headsets (more GPU memory)"),
-                (2.0, "Ultra", "Sharpest text, e.g. Bigscreen Beyond or Pimax (about 4× the GPU memory)"),
+                (1.0, tr("Standard"), tr("Default sharpness")),
+                (1.5, tr("High"), tr("Sharper text for high-resolution headsets (more GPU memory)")),
+                (2.0, tr("Ultra"), tr("Sharpest text, e.g. Bigscreen Beyond or Pimax (about 4× the GPU memory)")),
             ] {
                 let sel = (*render_scale - v).abs() < 0.01;
                 if ui
@@ -2249,19 +2252,19 @@ fn vr_panels_card(
             }
         });
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Unwatched panels"));
+            ui.label(theme::body_muted(tr("Unwatched panels")));
             crate::theme::fit_slider(ui);
-            ui.add(egui::Slider::new(background_fps, 1.0..=90.0).fixed_decimals(0).suffix(" fps"));
+            ui.add(egui::Slider::new(background_fps, 1.0..=90.0).fixed_decimals(0).suffix(tr(" fps")));
         })
         .response
-        .on_hover_text("How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.");
+        .on_hover_text(tr("How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye."));
         ui.horizontal(|ui| {
             use rsoverlay_core::config::SizeKeep;
-            ui.label(theme::body_muted("Size preservation"));
+            ui.label(theme::body_muted(tr("Size preservation")));
             for (v, label, tip) in [
-                (SizeKeep::Auto, "Automatic", "The new window fits inside the panel's current frame"),
-                (SizeKeep::Height, "Height", "The content keeps its height: a wider window makes a wider panel"),
-                (SizeKeep::Width, "Width", "The content keeps its width: a taller window makes a taller panel"),
+                (SizeKeep::Auto, tr("Automatic"), tr("The new window fits inside the panel's current frame")),
+                (SizeKeep::Height, tr("Height"), tr("The content keeps its height: a wider window makes a wider panel")),
+                (SizeKeep::Width, tr("Width"), tr("The content keeps its width: a taller window makes a taller panel")),
             ] {
                 let sel = *size_keep == v;
                 if ui
@@ -2274,7 +2277,7 @@ fn vr_panels_card(
             }
         })
         .response
-        .on_hover_text("When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size");
+        .on_hover_text(tr("When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size"));
     });
 }
 
@@ -2292,12 +2295,12 @@ fn wrist_look_card(
         ui.set_width(ui.available_width());
         card_header(ui, icons::CLOCK, "Wrist look", accent);
         ui.add_space(6.0);
-        for (label, value, table) in [("Clock", &mut *clock, &crate::locale::CLOCK_FORMATS[..]), ("Date", &mut *date, &crate::locale::DATE_FORMATS[..])] {
+        for (label, value, table) in [(tr("Clock"), &mut *clock, &crate::locale::CLOCK_FORMATS[..]), (tr("Date"), &mut *date, &crate::locale::DATE_FORMATS[..])] {
             ui.horizontal(|ui| {
                 ui.label(theme::body_muted(label));
                 for (slug, text) in table {
                     let sel = value.as_str() == *slug;
-                    if ui.selectable_label(sel, egui::RichText::new(*text).color(if sel { theme::bg_root() } else { theme::fg_muted() })).clicked() {
+                    if ui.selectable_label(sel, egui::RichText::new(tr(text)).color(if sel { theme::bg_root() } else { theme::fg_muted() })).clicked() {
                         *value = slug.to_string();
                     }
                 }
@@ -2309,18 +2312,18 @@ fn wrist_look_card(
             bg.files = crate::backgrounds::list(&crate::backgrounds::dir());
         }
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Background"));
-            let shown = if bg.file.is_empty() { "None".to_string() } else { bg.file.clone() };
+            ui.label(theme::body_muted(tr("Background")));
+            let shown = if bg.file.is_empty() { tr("None").to_string() } else { bg.file.clone() };
             egui::ComboBox::from_id_source("wrist-bg").selected_text(shown).show_ui(ui, |ui| {
-                ui.selectable_value(&mut bg.file, String::new(), "None");
+                ui.selectable_value(&mut bg.file, String::new(), tr("None"));
                 for f in bg.files.clone() {
                     ui.selectable_value(&mut bg.file, f.clone(), f);
                 }
             });
-            if ui.button("Refresh").clicked() {
+            if ui.button(tr("Refresh")).clicked() {
                 bg.files = crate::backgrounds::list(&crate::backgrounds::dir());
             }
-            if ui.button("Open folder").on_hover_text("Drop PNG or JPG images here, then Refresh").clicked() {
+            if ui.button(tr("Open folder")).on_hover_text(tr("Drop PNG or JPG images here, then Refresh")).clicked() {
                 let d = crate::backgrounds::dir();
                 let _ = std::fs::create_dir_all(&d);
                 crate::backgrounds::open_folder(&d);
@@ -2329,14 +2332,14 @@ fn wrist_look_card(
         });
         if !bg.file.is_empty() {
             ui.horizontal(|ui| {
-                ui.label(theme::body_muted("Darken"));
+                ui.label(theme::body_muted(tr("Darken")));
                 crate::theme::fit_slider(ui);
                 ui.add(egui::Slider::new(&mut bg.dim, 0.0..=0.9).fixed_decimals(2));
             })
             .response
-            .on_hover_text("Darkens the image so the clock stays easy to read");
+            .on_hover_text(tr("Darkens the image so the clock stays easy to read"));
         }
-        ui.checkbox(media_theme, "Media theme").on_hover_text("Accent colour follows the album art while music plays");
+        ui.checkbox(media_theme, tr("Media theme")).on_hover_text(tr("Accent colour follows the album art while music plays"));
     });
 }
 
@@ -2348,32 +2351,32 @@ fn wrist_toolbar_card(ui: &mut egui::Ui, mask: &mut u16, compact: &mut u32, sess
         ui.set_width(ui.available_width());
         card_header(ui, icons::GRID, "Wrist toolbar", accent);
         ui.add_space(6.0);
-        ui.label(theme::body_muted("Compact wrist shows"))
-            .on_hover_text("What the wrist shows before you press More. In VR: More, then Edit, and tap items to show / hide them.");
+        ui.label(theme::body_muted(tr("Compact wrist shows")))
+            .on_hover_text(tr("What the wrist shows before you press More. In VR: More, then Edit, and tap items to show / hide them."));
         ui.horizontal_wrapped(|ui| {
             for &(bit, name) in c::SECTIONS {
-                compact_toggle(ui, compact, bit, name);
+                compact_toggle(ui, compact, bit, tr(name));
             }
         });
         ui.horizontal_wrapped(|ui| {
-            ui.label(theme::caption("Status chips"));
+            ui.label(theme::caption(tr("Status chips")));
             for &(bit, name) in c::CHIPS {
-                compact_toggle(ui, compact, bit, name);
+                compact_toggle(ui, compact, bit, tr(name));
             }
         });
-        egui::CollapsingHeader::new(theme::body_muted("Customise buttons")).id_source("wrist-buttons").show(ui, |ui| {
-            ui.label(theme::caption("Compact wrist"));
+        egui::CollapsingHeader::new(theme::body_muted(tr("Customise buttons"))).id_source("wrist-buttons").show(ui, |ui| {
+            ui.label(theme::caption(tr("Compact wrist")));
             ui.horizontal_wrapped(|ui| {
                 for (i, name) in c::ACTION_NAMES.iter().enumerate() {
-                    compact_toggle(ui, compact, c::action_bit(i), name);
+                    compact_toggle(ui, compact, c::action_bit(i), tr(name));
                 }
             });
             ui.add_space(4.0);
-            ui.label(theme::caption("Full toolbar (after More)"));
+            ui.label(theme::caption(tr("Full toolbar (after More)")));
             ui.horizontal_wrapped(|ui| {
                 for (i, name) in c::ACTION_NAMES.iter().enumerate() {
                     let mut on = *mask & (1 << i) != 0;
-                    if ui.checkbox(&mut on, *name).changed() {
+                    if ui.checkbox(&mut on, tr(name)).changed() {
                         *mask ^= 1 << i;
                         if *mask & c::ALL_ACTIONS == 0 {
                             *mask |= 1 << 3; // keep at least the dashboard button
@@ -2382,15 +2385,15 @@ fn wrist_toolbar_card(ui: &mut egui::Ui, mask: &mut u16, compact: &mut u32, sess
                 }
             });
         });
-        if ui.small_button("Default compact set").clicked() {
+        if ui.small_button(tr("Default compact set")).clicked() {
             *compact = rsoverlay_core::config::DEFAULT_WRIST_COMPACT;
         }
         // Session stats exist only in the VR shell.
         if let Some(reset) = session_reset {
             ui.horizontal(|ui| {
                 if ui
-                    .small_button("Reset session stats")
-                    .on_hover_text("Start the cable turns, distance walked and dropped / reprojected frame counts from zero (on the wrist, hold one of those chips)")
+                    .small_button(tr("Reset session stats"))
+                    .on_hover_text(tr("Start the cable turns, distance walked and dropped / reprojected frame counts from zero (on the wrist, hold one of those chips)"))
                     .clicked()
                 {
                     *reset = true;
@@ -2465,41 +2468,41 @@ fn keyboard_card(ui: &mut egui::Ui, kb: &mut KeyboardPrefs, favs: &mut rsoverlay
             ui.add_space(4.0);
         }
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Opacity"));
+            ui.label(theme::body_muted(tr("Opacity")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(&mut kb.opacity, 0.2..=1.0).fixed_decimals(2));
         });
-        ui.checkbox(&mut kb.suggestions, "Word suggestions")
-            .on_hover_text("Up to five ways to finish the word you're typing, above the keys; tap one to type the rest. English for now. Words you finish rank higher until RSOverlay closes.");
-        ui.checkbox(&mut kb.swipe, "Swipe typing")
-            .on_hover_text("Hold the trigger on a word's first letter and sweep through the rest, then let go: the word is typed with a space. The bar offers other readings; tap one to swap it in. English for now. A quick tap still types one letter.");
-        ui.checkbox(&mut kb.outline, "Outline where typing goes")
-            .on_hover_text("While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.");
+        ui.checkbox(&mut kb.suggestions, tr("Word suggestions"))
+            .on_hover_text(tr("Up to five ways to finish the word you're typing, above the keys; tap one to type the rest. English for now. Words you finish rank higher until RSOverlay closes."));
+        ui.checkbox(&mut kb.swipe, tr("Swipe typing"))
+            .on_hover_text(tr("Hold the trigger on a word's first letter and sweep through the rest, then let go: the word is typed with a space. The bar offers other readings; tap one to swap it in. English for now. A quick tap still types one letter."));
+        ui.checkbox(&mut kb.outline, tr("Outline where typing goes"))
+            .on_hover_text(tr("While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way."));
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Key presses"));
-            ui.selectable_value(&mut kb.sounds, false, "Haptics only (silent)").on_hover_text("Every key press buzzes the controller, no sound");
-            ui.selectable_value(&mut kb.sounds, true, "Sounds + haptics").on_hover_text("A soft tap sound as well as the buzz");
+            ui.label(theme::body_muted(tr("Key presses")));
+            ui.selectable_value(&mut kb.sounds, false, tr("Haptics only (silent)")).on_hover_text(tr("Every key press buzzes the controller, no sound"));
+            ui.selectable_value(&mut kb.sounds, true, tr("Sounds + haptics")).on_hover_text(tr("A soft tap sound as well as the buzz"));
         });
         ui.add_enabled_ui(kb.sounds, |ui| {
             ui.horizontal(|ui| {
-                ui.label(theme::body_muted("Volume"));
+                ui.label(theme::body_muted(tr("Volume")));
                 crate::theme::fit_slider(ui);
                 ui.add(egui::Slider::new(&mut kb.volume, 0.0..=1.0).fixed_decimals(2));
             });
             ui.horizontal(|ui| {
-                ui.label(theme::body_muted("Sound pack"));
+                ui.label(theme::body_muted(tr("Sound pack")));
                 // A retired built-in ("builtin:…") plays the default.
                 if !rsoverlay_audio::typing::valid_pack_name(&kb.pack) {
                     kb.pack.clear();
                 }
-                let current = if kb.pack.is_empty() { "Soft (default)".to_string() } else { kb.pack.clone() };
+                let current = if kb.pack.is_empty() { tr("Soft (default)").to_string() } else { kb.pack.clone() };
                 egui::ComboBox::from_id_source("sound-pack").selected_text(current).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut kb.pack, String::new(), "Soft (default)");
+                    ui.selectable_value(&mut kb.pack, String::new(), tr("Soft (default)"));
                     for p in &kb.packs {
                         ui.selectable_value(&mut kb.pack, p.clone(), p);
                     }
                 });
-                if ui.small_button("Refresh").clicked() {
+                if ui.small_button(tr("Refresh")).clicked() {
                     kb.packs = rsoverlay_audio::typing::list_packs(&rsoverlay_core::config::sounds_dir());
                 }
             })
@@ -2533,11 +2536,11 @@ fn typing_unavailable(ui: &egui::Ui) -> Option<String> {
 /// Settings › Keyboard: the saved favourites (saved and switched with the
 /// star on the VR keyboard's bar): rename and delete here.
 fn keyboard_favourites(ui: &mut egui::Ui, favs: &mut rsoverlay_core::kbfav::KbFavourites) {
-    ui.label(theme::body_muted("Favourites")).on_hover_text(
-        "Saved keyboard set-ups: where it floats, its size and layout, opacity, pin, repeat and VRChat mode. In VR, tap the star on the keyboard's bar to save the current one or switch.",
+    ui.label(theme::body_muted(tr("Favourites"))).on_hover_text(
+        tr("Saved keyboard set-ups: where it floats, its size and layout, opacity, pin, repeat and VRChat mode. In VR, tap the star on the keyboard's bar to save the current one or switch."),
     );
     if favs.list.is_empty() {
-        ui.label(theme::caption("None yet. In VR, put the keyboard where you like it, then tap the star on its bar and Save."));
+        ui.label(theme::caption(tr("None yet. In VR, put the keyboard where you like it, then tap the star on its bar and Save.")));
         return;
     }
     let mut delete = None;
@@ -2556,7 +2559,7 @@ fn keyboard_favourites(ui: &mut egui::Ui, favs: &mut rsoverlay_core::kbfav::KbFa
                 ui.data_mut(|d| d.remove::<String>(id));
             }
             ui.label(theme::caption(&favs.list[i].summary()));
-            if ui.small_button("Delete").clicked() {
+            if ui.small_button(tr("Delete")).clicked() {
                 delete = Some(i);
             }
         });
@@ -2570,19 +2573,19 @@ fn keyboard_favourites(ui: &mut egui::Ui, favs: &mut rsoverlay_core::kbfav::KbFa
 fn voice_typing(ui: &mut egui::Ui, kb: &mut KeyboardPrefs) {
     use rsoverlay_core::config::{VoiceCompute, VoiceModel};
     if !crate::platform::VOICE_TYPING {
-        ui.label(theme::body_muted("Voice typing")).on_hover_text("The mic button on the VR keyboard.");
-        ui.label(theme::body_muted(&crate::platform::not_available_text("Voice typing")));
+        ui.label(theme::body_muted(tr("Voice typing"))).on_hover_text(tr("The mic button on the VR keyboard."));
+        ui.label(theme::body_muted(&crate::platform::not_available_text(tr("Voice typing"))));
         return;
     }
-    ui.label(theme::body_muted("Voice typing")).on_hover_text(
-        "The mic button on the VR keyboard: speak, press it again, and the text is typed (or added to your VRChat message). Speech is recognised on this PC (Whisper); nothing is sent anywhere.",
+    ui.label(theme::body_muted(tr("Voice typing"))).on_hover_text(
+        tr("The mic button on the VR keyboard: speak, press it again, and the text is typed (or added to your VRChat message). Speech is recognised on this PC (Whisper); nothing is sent anywhere."),
     );
     ui.horizontal(|ui| {
-        ui.label(theme::body_muted("Model"));
+        ui.label(theme::body_muted(tr("Model")));
         for (v, label, tip) in [
-            (VoiceModel::Fast, "Fast", "Whisper base, 60 MB download on first use. Quick and fine for short messages."),
-            (VoiceModel::Accurate, "Accurate", "Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower."),
-            (VoiceModel::Best, "Best", "Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead."),
+            (VoiceModel::Fast, tr("Fast"), tr("Whisper base, 60 MB download on first use. Quick and fine for short messages.")),
+            (VoiceModel::Accurate, tr("Accurate"), tr("Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.")),
+            (VoiceModel::Best, tr("Best"), tr("Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.")),
         ] {
             let sel = kb.voice_model == v;
             if ui
@@ -2595,10 +2598,10 @@ fn voice_typing(ui: &mut egui::Ui, kb: &mut KeyboardPrefs) {
         }
     });
     ui.horizontal(|ui| {
-        ui.label(theme::body_muted("Run on"));
+        ui.label(theme::body_muted(tr("Run on")));
         for (v, label, tip) in [
-            (VoiceCompute::Gpu, "GPU", "Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU."),
-            (VoiceCompute::Cpu, "CPU", "Uses a few CPU cores while transcribing. Slower, but touches neither the GPU nor video memory."),
+            (VoiceCompute::Gpu, tr("GPU"), tr("Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.")),
+            (VoiceCompute::Cpu, tr("CPU"), tr("Uses a few CPU cores while transcribing. Slower, but touches neither the GPU nor video memory.")),
         ] {
             let sel = kb.voice_compute == v;
             if ui
@@ -2610,25 +2613,25 @@ fn voice_typing(ui: &mut egui::Ui, kb: &mut KeyboardPrefs) {
             }
         }
         let dev = rsoverlay_core::config::voice_device();
-        let text = if dev.is_empty() { "In use: shown after your first dictation".to_string() } else { format!("In use: {dev}") };
+        let text = if dev.is_empty() { tr("In use: shown after your first dictation").to_string() } else { tf("In use: {0}", &[&dev]) };
         ui.label(theme::body_muted(&text));
     });
     let mics = kb.mics.get_or_insert_with(rsoverlay_audio::mic::devices).clone();
     ui.horizontal(|ui| {
-        ui.label(theme::body_muted("Microphone"));
-        let current = mics.iter().find(|m| m.id == kb.mic).map_or("Windows default".to_string(), |m| m.name.clone());
+        ui.label(theme::body_muted(tr("Microphone")));
+        let current = mics.iter().find(|m| m.id == kb.mic).map_or(tr("Windows default").to_string(), |m| m.name.clone());
         egui::ComboBox::from_id_source("voice-mic").width(260.0).selected_text(current).show_ui(ui, |ui| {
-            ui.selectable_value(&mut kb.mic, String::new(), "Windows default");
+            ui.selectable_value(&mut kb.mic, String::new(), tr("Windows default"));
             for m in &mics {
                 ui.selectable_value(&mut kb.mic, m.id.clone(), &m.name);
             }
         });
-        if ui.small_button("Refresh").clicked() {
+        if ui.small_button(tr("Refresh")).clicked() {
             kb.mics = None;
         }
     });
-    ui.checkbox(&mut kb.mute_vrchat, "Mute VRChat while dictating").on_hover_text(
-        "Mutes your VRChat mic while you dictate and unmutes it after, so the world doesn't hear you (VRChat OSC on, Toggle Voice). Listens on VRChat's OSC output port 9001: turn this off if another OSC app needs that port.",
+    ui.checkbox(&mut kb.mute_vrchat, tr("Mute VRChat while dictating")).on_hover_text(
+        tr("Mutes your VRChat mic while you dictate and unmutes it after, so the world doesn't hear you (VRChat OSC on, Toggle Voice). Listens on VRChat's OSC output port 9001: turn this off if another OSC app needs that port."),
     );
 }
 
@@ -2641,20 +2644,20 @@ fn microphone_card(ui: &mut egui::Ui, cfg: &mut rsoverlay_core::config::MicCfg, 
         card_header(ui, icons::MIC, "Microphone", accent);
         ui.add_space(6.0);
         if !crate::platform::audio() {
-            ui.label(theme::body_muted(&crate::platform::audio_missing_text("Microphone mute")));
+            ui.label(theme::body_muted(&crate::platform::audio_missing_text(tr("Microphone mute"))));
             return;
         }
         ui.label(theme::body_muted(if cfg!(windows) {
-            "Mutes your Windows microphone itself, so Discord, VRChat and every other app go silent at once."
+            tr("Mutes your Windows microphone itself, so Discord, VRChat and every other app go silent at once.")
         } else {
-            "Mutes your system microphone itself, so Discord, VRChat and every other app go silent at once."
+            tr("Mutes your system microphone itself, so Discord, VRChat and every other app go silent at once.")
         }));
         ui.horizontal_wrapped(|ui| {
-            ui.label(theme::body_muted("Mode"));
+            ui.label(theme::body_muted(tr("Mode")));
             for (m, tip) in [
-                (MicMode::Toggle, "Press to mute, press again to unmute. RSOverlay leaves the mute as you set it, also when it closes."),
-                (MicMode::HoldToTalk, "Push-to-talk: the mic is muted except while you hold the Mic binding. Clicking the wrist button leaves it open until you click again. When RSOverlay closes, the mic goes back to how it was before."),
-                (MicMode::HoldToMute, "Push-to-mute: the mic is live except while you hold the Mic binding. Clicking the wrist button keeps it muted until you click again. When RSOverlay closes, the mic goes back to how it was before."),
+                (MicMode::Toggle, tr("Press to mute, press again to unmute. RSOverlay leaves the mute as you set it, also when it closes.")),
+                (MicMode::HoldToTalk, tr("Push-to-talk: the mic is muted except while you hold the Mic binding. Clicking the wrist button leaves it open until you click again. When RSOverlay closes, the mic goes back to how it was before.")),
+                (MicMode::HoldToMute, tr("Push-to-mute: the mic is live except while you hold the Mic binding. Clicking the wrist button keeps it muted until you click again. When RSOverlay closes, the mic goes back to how it was before.")),
             ] {
                 let sel = cfg.mode == m;
                 if ui.selectable_label(sel, egui::RichText::new(m.label()).color(if sel { theme::bg_root() } else { theme::fg_muted() })).on_hover_text(tip).clicked() {
@@ -2662,15 +2665,15 @@ fn microphone_card(ui: &mut egui::Ui, cfg: &mut rsoverlay_core::config::MicCfg, 
                 }
             }
         });
-        ui.checkbox(&mut cfg.sounds, "Sound on mute / unmute")
-            .on_hover_text("A short soft chime, falling when the mic mutes and rising when it opens. Uses the alert volume (Settings > Notifications); silent at 0.");
-        ui.checkbox(&mut cfg.voice_unmute, "Voice typing opens a muted mic")
-            .on_hover_text("While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.");
-        ui.checkbox(&mut cfg.discord_mute, "Also press Discord's mute key")
-            .on_hover_text("Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add \"Toggle Mute\" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.");
+        ui.checkbox(&mut cfg.sounds, tr("Sound on mute / unmute"))
+            .on_hover_text(tr("A short soft chime, falling when the mic mutes and rising when it opens. Uses the alert volume (Settings > Notifications); silent at 0."));
+        ui.checkbox(&mut cfg.voice_unmute, tr("Voice typing opens a muted mic"))
+            .on_hover_text(tr("While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first."));
+        ui.checkbox(&mut cfg.discord_mute, tr("Also press Discord's mute key"))
+            .on_hover_text(tr("Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add \"Toggle Mute\" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right."));
         if cfg.discord_mute {
             ui.horizontal(|ui| {
-                ui.label(theme::body_muted("Discord's key"));
+                ui.label(theme::body_muted(tr("Discord's key")));
                 let err = (!cfg.discord_keys.trim().is_empty()).then(|| cfg.discord_keys.trim().to_ascii_lowercase().parse::<rsoverlay_input::Shortcut>().err()).flatten();
                 let resp = ui.add(
                     egui::TextEdit::singleline(&mut cfg.discord_keys)
@@ -2683,16 +2686,16 @@ fn microphone_card(ui: &mut egui::Ui, cfg: &mut rsoverlay_core::config::MicCfg, 
                 }
             });
             if cfg.discord_keys.trim().is_empty() {
-                ui.label(theme::body_muted("Type the combination you gave \"Toggle Mute\" in Discord. The key also reaches the game in front of you, so pick one it ignores."));
+                ui.label(theme::body_muted(tr("Type the combination you gave \"Toggle Mute\" in Discord. The key also reaches the game in front of you, so pick one it ignores.")));
             }
         }
         if let Some(s) = status {
-            let text = if !s.present { "No microphone found".to_string() } else { format!("{}: {}", s.device, if s.muted { "muted" } else { "live" }) };
+            let text = if !s.present { tr("No microphone found").to_string() } else { format!("{}: {}", s.device, if s.muted { "muted" } else { "live" }) };
             ui.label(theme::body_muted(&text));
         }
         ui.add_space(2.0);
-        ui.label(theme::body_muted("For a button on your controller, bind \"Microphone mute / push-to-talk\" in SteamVR's controller bindings (nothing is bound by default)."));
-        if ui.button("Controller bindings").on_hover_text("SteamVR's bindings screen for RSOverlay. Opens in VR.").clicked() {
+        ui.label(theme::body_muted(tr("For a button on your controller, bind \"Microphone mute / push-to-talk\" in SteamVR's controller bindings (nothing is bound by default).")));
+        if ui.button(tr("Controller bindings")).on_hover_text(tr("SteamVR's bindings screen for RSOverlay. Opens in VR.")).clicked() {
             *bindings = true;
         }
     });
@@ -2820,7 +2823,7 @@ fn notifications_card(
         ui.set_width(ui.available_width());
         card_header(ui, icons::BELL, "Notifications", accent);
         ui.add_space(6.0);
-        ui.label(theme::body_muted("In VR, toasts float in front of you:"));
+        ui.label(theme::body_muted(tr("In VR, toasts float in front of you:")));
         let slider = |ui: &mut egui::Ui, label: &str, v: &mut f32, r: std::ops::RangeInclusive<f32>, suffix: &str| {
             ui.horizontal(|ui| {
                 ui.label(theme::body_muted(label));
@@ -2828,18 +2831,18 @@ fn notifications_card(
                 ui.add(egui::Slider::new(v, r).fixed_decimals(2).suffix(suffix));
             });
         };
-        slider(ui, "Size", &mut n.size_m, 0.15..=0.6, " m");
-        slider(ui, "Height", &mut n.offset_y, -0.4..=0.2, " m");
-        slider(ui, "Distance", &mut n.distance_m, 0.3..=1.5, " m");
+        slider(ui, tr("Size"), &mut n.size_m, 0.15..=0.6, " m");
+        slider(ui, tr("Height"), &mut n.offset_y, -0.4..=0.2, " m");
+        slider(ui, tr("Distance"), &mut n.distance_m, 0.3..=1.5, " m");
         if cfg!(target_os = "linux") {
             ui.add_space(6.0);
-            ui.checkbox(&mut n.desktop, "Show my desktop's notifications in VR").on_hover_text(
-                "Mirrors what your desktop notifies (chat, mail, ...) as toasts. Reads notifications from the session bus; nothing is stored or sent anywhere. Muting an app below works for these too.",
+            ui.checkbox(&mut n.desktop, tr("Show my desktop's notifications in VR")).on_hover_text(
+                tr("Mirrors what your desktop notifies (chat, mail, ...) as toasts. Reads notifications from the session bus; nothing is stored or sent anywhere. Muting an app below works for these too."),
             );
         }
         ui.add_space(6.0);
-        ui.checkbox(&mut n.heavy_avatars, "Warn about lag-heavy VRChat avatars").on_hover_text(
-            "Reads VRChat's own log and warns when someone loads an avatar heavy enough to lag everyone (dozens of particle systems, effects VRChat had to limit). Block them in VRChat to stop it. Nothing is changed in VRChat or sent anywhere.",
+        ui.checkbox(&mut n.heavy_avatars, tr("Warn about lag-heavy VRChat avatars")).on_hover_text(
+            tr("Reads VRChat's own log and warns when someone loads an avatar heavy enough to lag everyone (dozens of particle systems, effects VRChat had to limit). Block them in VRChat to stop it. Nothing is changed in VRChat or sent anywhere."),
         );
         if n.heavy_avatars && !avatar_alerts.is_empty() {
             for a in avatar_alerts.iter().rev() {
@@ -2847,7 +2850,7 @@ fn notifications_card(
                     let time = a.when.get(11..16).unwrap_or("");
                     ui.label(theme::body_muted(&format!("{time}  {}", a.player))).on_hover_text(a.summary());
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.button("Save report").on_hover_text("Saves ready-to-paste text for VRChat's report form to Documents and opens it").clicked() {
+                        if ui.button(tr("Save report")).on_hover_text(tr("Saves ready-to-paste text for VRChat's report form to Documents and opens it")).clicked() {
                             match rsoverlay_core::vrcwatch::save_report(a) {
                                 Ok(p) => {
                                     rsoverlay_core::update::open_path(&p.to_string_lossy());
@@ -2861,27 +2864,27 @@ fn notifications_card(
         }
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Sound volume"));
+            ui.label(theme::body_muted(tr("Sound volume")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(&mut n.volume, 0.0..=1.0).fixed_decimals(2));
         });
         egui::Grid::new("alert-sounds").num_columns(3).spacing([12.0, 8.0]).show(ui, |ui| {
         for (i, kind) in AlertKind::ALL.into_iter().enumerate() {
             {
-                ui.label(theme::body_muted(kind.label()));
+                ui.label(theme::body_muted(tr(kind.label())));
                 let shown = match n.sounds[i].as_str() {
-                    BUILTIN => "Built-in".to_string(),
-                    NONE => "Silent".to_string(),
+                    BUILTIN => tr("Built-in").to_string(),
+                    NONE => tr("Silent").to_string(),
                     f => f.to_string(),
                 };
                 egui::ComboBox::from_id_source(("alert-sound", i)).selected_text(shown).width(180.0).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut n.sounds[i], BUILTIN.to_string(), "Built-in");
-                    ui.selectable_value(&mut n.sounds[i], NONE.to_string(), "Silent");
+                    ui.selectable_value(&mut n.sounds[i], BUILTIN.to_string(), tr("Built-in"));
+                    ui.selectable_value(&mut n.sounds[i], NONE.to_string(), tr("Silent"));
                     for f in &n.files {
                         ui.selectable_value(&mut n.sounds[i], f.clone(), f);
                     }
                 });
-                if ui.small_button("▶").on_hover_text("Test").clicked() {
+                if ui.small_button("▶").on_hover_text(tr("Test")).clicked() {
                     test.push(DueSound { kind, volume: 1.0, choice: None });
                 }
                 ui.end_row();
@@ -2891,10 +2894,10 @@ fn notifications_card(
         app_sounds_section(ui, n, test, apps);
         ui.horizontal(|ui| {
             let dir = rsoverlay_core::config::sounds_dir();
-            if ui.small_button("Refresh").clicked() {
+            if ui.small_button(tr("Refresh")).clicked() {
                 n.files = rsoverlay_audio::alerts::list_sound_files(&dir);
             }
-            if ui.small_button("Open sounds folder").clicked() {
+            if ui.small_button(tr("Open sounds folder")).clicked() {
                 let _ = std::fs::create_dir_all(&dir);
                 #[cfg(windows)]
                 let _ = std::process::Command::new("explorer").arg(&dir).spawn();
@@ -2916,10 +2919,10 @@ fn notifications_card(
 fn app_sounds_section(ui: &mut egui::Ui, n: &mut NotificationPrefs, test: &mut Vec<DueSound>, apps: &[String]) {
     use rsoverlay_audio::alerts::{AlertKind, BUILTIN, NONE};
     ui.add_space(6.0);
-    ui.label(theme::body_muted("Sound per app"))
-        .on_hover_text("Default follows the sounds above. Silent still shows the toast, just without sound; to hide an app's toasts too, use Mute in the history. An app that asks for no sound stays silent.");
+    ui.label(theme::body_muted(tr("Sound per app")))
+        .on_hover_text(tr("Default follows the sounds above. Silent still shows the toast, just without sound; to hide an app's toasts too, use Mute in the history. An app that asks for no sound stays silent."));
     if apps.is_empty() {
-        ui.label(theme::body_muted("Apps that send notifications show up here."));
+        ui.label(theme::body_muted(tr("Apps that send notifications show up here.")));
         return;
     }
     egui::ScrollArea::vertical().id_source("app-sounds").max_height(150.0).auto_shrink([true, true]).show(ui, |ui| {
@@ -2929,16 +2932,16 @@ fn app_sounds_section(ui: &mut egui::Ui, n: &mut NotificationPrefs, test: &mut V
                 ui.label(if muted { theme::body_muted(&format!("{app} (muted)")) } else { theme::body_muted(app) });
                 let cur = n.app_sounds.get(app).cloned();
                 let shown = match cur.as_deref() {
-                    None => "Default".to_string(),
-                    Some(BUILTIN) => "Built-in".to_string(),
-                    Some(NONE) => "Silent".to_string(),
+                    None => tr("Default").to_string(),
+                    Some(BUILTIN) => tr("Built-in").to_string(),
+                    Some(NONE) => tr("Silent").to_string(),
                     Some(f) => f.to_string(),
                 };
                 let mut pick = cur.clone();
                 egui::ComboBox::from_id_source(("app-sound", app)).selected_text(shown).width(150.0).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut pick, None, "Default");
-                    ui.selectable_value(&mut pick, Some(NONE.to_string()), "Silent");
-                    ui.selectable_value(&mut pick, Some(BUILTIN.to_string()), "Built-in");
+                    ui.selectable_value(&mut pick, None, tr("Default"));
+                    ui.selectable_value(&mut pick, Some(NONE.to_string()), tr("Silent"));
+                    ui.selectable_value(&mut pick, Some(BUILTIN.to_string()), tr("Built-in"));
                     for f in &n.files {
                         ui.selectable_value(&mut pick, Some(f.clone()), f);
                     }
@@ -2955,7 +2958,7 @@ fn app_sounds_section(ui: &mut egui::Ui, n: &mut NotificationPrefs, test: &mut V
                     }
                 }
                 let play = n.app_sounds.get(app).filter(|c| c.as_str() != NONE).cloned();
-                if ui.add_enabled(cur.as_deref() != Some(NONE), egui::Button::new("▶").small()).on_hover_text("Test").clicked() {
+                if ui.add_enabled(cur.as_deref() != Some(NONE), egui::Button::new("▶").small()).on_hover_text(tr("Test")).clicked() {
                     test.push(DueSound { kind: AlertKind::Notification, volume: 1.0, choice: play });
                 }
                 ui.end_row();
@@ -2970,14 +2973,14 @@ fn window_input_card(ui: &mut egui::Ui, ptr: &mut PointerPrefs, accent: egui::Co
         ui.set_width(ui.available_width());
         card_header(ui, icons::MONITOR, "Window input", accent);
         ui.add_space(6.0);
-        ui.checkbox(&mut ptr.mouse_follows, "Mouse follows the laser")
-            .on_hover_text("On: pointing at a window moves your real mouse (hover menus, tooltips). Off: the mouse only moves when you click or drag, so it stays put while you look around.");
-        ui.checkbox(&mut ptr.touch_input, "Touch input")
-            .on_hover_text("The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse.");
-        ui.checkbox(&mut ptr.block_game_input, "Block game input while pointing (experimental)")
-            .on_hover_text("While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.");
-        ui.checkbox(&mut ptr.steamvr_laser, "Use SteamVR's laser (experimental)")
-            .on_hover_text("SteamVR draws the laser and decides clicks on RSOverlay's panels. The game doesn't get controller input while you point at a panel. Known to miss clicks on some setups; off uses RSOverlay's own laser.");
+        ui.checkbox(&mut ptr.mouse_follows, tr("Mouse follows the laser"))
+            .on_hover_text(tr("On: pointing at a window moves your real mouse (hover menus, tooltips). Off: the mouse only moves when you click or drag, so it stays put while you look around."));
+        ui.checkbox(&mut ptr.touch_input, tr("Touch input"))
+            .on_hover_text(tr("The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse."));
+        ui.checkbox(&mut ptr.block_game_input, tr("Block game input while pointing (experimental)"))
+            .on_hover_text(tr("While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves."));
+        ui.checkbox(&mut ptr.steamvr_laser, tr("Use SteamVR's laser (experimental)"))
+            .on_hover_text(tr("SteamVR draws the laser and decides clicks on RSOverlay's panels. The game doesn't get controller input while you point at a panel. Known to miss clicks on some setups; off uses RSOverlay's own laser."));
     });
 }
 
@@ -2987,39 +2990,39 @@ fn pointer_card(ui: &mut egui::Ui, scroll: &mut f32, ptr: &mut PointerPrefs, acc
         card_header(ui, icons::POINTER, "Pointer", accent);
         ui.add_space(6.0);
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Click point"));
+            ui.label(theme::body_muted(tr("Click point")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(&mut ptr.click_point, 0.3..=1.0).fixed_decimals(2).custom_formatter(|v, _| match v {
-                v if v >= 0.995 => "Full click".into(),
+                v if v >= 0.995 => tr("Full click").into(),
                 v => format!("{:.0}%", v * 100.0),
             }));
         })
         .response
-        .on_hover_text("How far you pull the trigger to click. Full click = only the trigger's own click (Index). Lower = lighter clicks.");
+        .on_hover_text(tr("How far you pull the trigger to click. Full click = only the trigger's own click (Index). Lower = lighter clicks."));
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Scroll speed"));
+            ui.label(theme::body_muted(tr("Scroll speed")));
             crate::theme::fit_slider(ui);
             ui.add(egui::Slider::new(scroll, 0.25..=3.0).fixed_decimals(2).suffix("×"));
         });
-        ui.checkbox(&mut ptr.long_press, "Long-press for right click")
-            .on_hover_text("Hold the trigger still to right-click. Moving first still drags; letting go early still clicks.");
+        ui.checkbox(&mut ptr.long_press, tr("Long-press for right click"))
+            .on_hover_text(tr("Hold the trigger still to right-click. Moving first still drags; letting go early still clicks."));
         ui.add_enabled_ui(ptr.long_press, |ui| {
             ui.horizontal(|ui| {
-                ui.label(theme::body_muted("Long-press time"));
+                ui.label(theme::body_muted(tr("Long-press time")));
                 crate::theme::fit_slider(ui);
                 ui.add(egui::Slider::new(&mut ptr.long_press_s, 0.3..=1.5).fixed_decimals(1).suffix(" s"));
             });
         });
         ui.horizontal(|ui| {
-            ui.label(theme::body_muted("Double-click delay"));
+            ui.label(theme::body_muted(tr("Double-click delay")));
             crate::theme::fit_slider(ui);
             let mut ms = ptr.double_click_s * 1000.0;
-            if ui.add(egui::Slider::new(&mut ms, 0.0..=800.0).fixed_decimals(0).suffix(" ms")).changed() {
+            if ui.add(egui::Slider::new(&mut ms, 0.0..=800.0).fixed_decimals(0).suffix(tr(" ms"))).changed() {
                 ptr.double_click_s = ms / 1000.0;
             }
         })
         .response
-        .on_hover_text("A second click this soon after the first, and close to it, lands exactly on it, so hand shake doesn't break double-clicks. 0 = off.");
+        .on_hover_text(tr("A second click this soon after the first, and close to it, lands exactly on it, so hand shake doesn't break double-clicks. 0 = off."));
     });
 }
 
@@ -3044,7 +3047,7 @@ fn media_card(ui: &mut egui::Ui, info: Option<&MediaInfo>, accent: egui::Color32
                 media_controls(ui, m.playing, accent);
             }
             _ => {
-                ui.label(theme::body_muted("nothing playing"));
+                ui.label(theme::body_muted(tr("nothing playing")));
                 ui.add_space(8.0);
                 // Controls stay visible even when SMTC reports nothing —
                 // some sessions report "stopped" while the key presses
@@ -3058,18 +3061,18 @@ fn media_card(ui: &mut egui::Ui, info: Option<&MediaInfo>, accent: egui::Color32
 fn media_controls(ui: &mut egui::Ui, playing: bool, accent: egui::Color32) {
     ui.horizontal(|ui| {
         let btn = |src, size: f32, tint, w: f32| egui::Button::image(icons::icon(src, size, tint)).min_size(egui::vec2(w, 32.0));
-        if ui.add(btn(icons::PREV, 14.0, theme::fg_primary(), 36.0)).on_hover_text("Previous track").clicked() {
+        if ui.add(btn(icons::PREV, 14.0, theme::fg_primary(), 36.0)).on_hover_text(tr("Previous track")).clicked() {
             media::send(MediaCommand::Previous);
         }
         let play_pause = if playing { icons::PAUSE } else { icons::PLAY };
         if ui
             .add(btn(play_pause, 16.0, accent, 44.0))
-            .on_hover_text(if playing { "Pause" } else { "Play" })
+            .on_hover_text(if playing { tr("Pause") } else { tr("Play") })
             .clicked()
         {
             media::send(MediaCommand::PlayPause);
         }
-        if ui.add(btn(icons::NEXT, 14.0, theme::fg_primary(), 36.0)).on_hover_text("Next track").clicked() {
+        if ui.add(btn(icons::NEXT, 14.0, theme::fg_primary(), 36.0)).on_hover_text(tr("Next track")).clicked() {
             media::send(MediaCommand::Next);
         }
     });
@@ -3104,14 +3107,14 @@ fn performance_card(
     theme::card().show(ui, |ui| {
         ui.set_width(ui.available_width());
         card_header(ui, icons::PULSE, "RSOverlay performance", accent);
-        ui.label(theme::body_muted("RSOverlay's own footprint, for the curious. Your PC and game: the PC performance card."));
+        ui.label(theme::body_muted(tr("RSOverlay's own footprint, for the curious. Your PC and game: the PC performance card.")));
         ui.add_space(8.0);
         let own = snap.map(|s| s.own).unwrap_or_default();
         let tiles = [
-            ("CPU", own.cpu_pct.map_or("—".into(), |c| format!("{c:.1}%"))),
-            ("RAM", if own.ram > 0 { format_bytes(own.ram) } else { "—".into() }),
-            ("VRAM", own.vram.map_or("—".into(), format_bytes)),
-            ("Frame", format!("{frame_ms:.2} ms")),
+            (tr("CPU"), own.cpu_pct.map_or("—".into(), |c| format!("{c:.1}%"))),
+            (tr("RAM"), if own.ram > 0 { format_bytes(own.ram) } else { "—".into() }),
+            (tr("VRAM"), own.vram.map_or("—".into(), format_bytes)),
+            (tr("Frame"), format!("{frame_ms:.2} ms")),
         ];
         ui.columns(4, |cols| {
             for (c, (k, v)) in cols.iter_mut().zip(tiles) {
@@ -3138,14 +3141,14 @@ fn performance_card(
                 })
                 .collect();
             ui.painter().add(egui::Shape::line(pts, egui::Stroke::new(1.5_f32, accent)));
-            ui.painter().text(r.right_top() + egui::vec2(-8.0, 6.0), egui::Align2::RIGHT_TOP, format!("peak {top:.1} ms"),
+            ui.painter().text(r.right_top() + egui::vec2(-8.0, 6.0), egui::Align2::RIGHT_TOP, tf("peak {0} ms", &[&format!("{:.1}", top)]),
                 egui::FontId::monospace(theme::SIZE_CAPTION), theme::fg_muted());
         }
         ui.add_space(8.0);
         for badge in [
-            "GPU-to-GPU capture — zero CPU frame copies",
-            "Native Rust — no browser engine",
-            "Hidden panels cost nothing — not rendered",
+            tr("GPU-to-GPU capture — zero CPU frame copies"),
+            tr("Native Rust — no browser engine"),
+            tr("Hidden panels cost nothing — not rendered"),
         ] {
             ui.horizontal_top(|ui| {
                 ui.painter().circle_filled(ui.cursor().min + egui::vec2(4.0, 9.0), 3.0, accent);
@@ -3154,7 +3157,7 @@ fn performance_card(
             });
         }
         ui.add_space(6.0);
-        kv(ui, "overlay fps", &format!("{fps:.0}"));
+        kv(ui, tr("overlay fps"), &format!("{fps:.0}"));
         kv(ui, "notifications", &notifs.to_string());
     });
 }
@@ -3168,7 +3171,7 @@ fn stats_card(ui: &mut egui::Ui, frame_count: u64, fps: f32, notifs: u64, accent
         kv(ui, "frame", &frame_count.to_string());
         kv(ui, "fps", &format!("{:.1}", fps));
         kv(ui, "notifications", &notifs.to_string());
-        kv(ui, "ws bind", "127.0.0.1:42069");
+        kv(ui, tr("ws bind"), "127.0.0.1:42069");
     });
 }
 
@@ -3195,8 +3198,8 @@ fn placement_card(ui: &mut egui::Ui, p: &mut Placement, accent: egui::Color32) {
         placement_slider(ui, "W", &mut p.size_w, 0.1, 0.8);
         placement_slider(ui, "H", &mut p.size_h, 0.08, 0.6);
         ui.add_space(4.0);
-        placement_slider(ui, "Curve", &mut p.curvature, 0.0, 1.0);
-        placement_slider(ui, "Opacity", &mut p.opacity, 0.2, 1.0);
+        placement_slider(ui, tr("Curve"), &mut p.curvature, 0.0, 1.0);
+        placement_slider(ui, tr("Opacity"), &mut p.opacity, 0.2, 1.0);
     });
 }
 
@@ -3232,7 +3235,7 @@ fn history_card(
                 let clear = ui.add_enabled(
                     !history.is_empty(),
                     egui::Button::new(
-                        egui::RichText::new("Clear all")
+                        egui::RichText::new(tr("Clear all"))
                             .color(if history.is_empty() {
                                 theme::fg_muted()
                             } else {
@@ -3250,10 +3253,10 @@ fn history_card(
         ui.add_space(6.0);
         if !muted.is_empty() {
             ui.horizontal_wrapped(|ui| {
-                ui.label(theme::body_muted("Muted:"));
+                ui.label(theme::body_muted(tr("Muted:")));
                 let mut unmute = None;
                 for app in muted.iter() {
-                    if ui.small_button(format!("{app}  ✕")).on_hover_text("Unmute: show toasts and play sounds again").clicked() {
+                    if ui.small_button(format!("{app}  ✕")).on_hover_text(tr("Unmute: show toasts and play sounds again")).clicked() {
                         unmute = Some(app.clone());
                     }
                 }
@@ -3264,7 +3267,7 @@ fn history_card(
             ui.add_space(4.0);
         }
         if history.is_empty() {
-            ui.label(theme::body_muted("no notifications yet"));
+            ui.label(theme::body_muted(tr("no notifications yet")));
             return;
         }
         egui::ScrollArea::vertical()
@@ -3309,8 +3312,8 @@ fn history_entry_row(ui: &mut egui::Ui, entry: &HistoryEntry, muted: &[String]) 
                 );
                 if !app.is_empty() && !muted.iter().any(|m| m == app) {
                     mute = ui
-                        .small_button("Mute")
-                        .on_hover_text(format!("Mute {app}: its notifications go to history only, no toast or sound"))
+                        .small_button(tr("Mute"))
+                        .on_hover_text(tf("Mute {0}: its notifications go to history only, no toast or sound", &[&app]))
                         .clicked();
                 }
                 if !app.is_empty() {
@@ -3368,7 +3371,7 @@ fn appearance_card(
             card_header(ui, icons::SETTINGS, "Appearance", *accent);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let btn = egui::Button::new(
-                    egui::RichText::new("Reset defaults")
+                    egui::RichText::new(tr("Reset defaults"))
                         .color(theme::fg_muted())
                         .size(theme::SIZE_CAPTION)
                         .extra_letter_spacing(1.0),
@@ -3376,7 +3379,7 @@ fn appearance_card(
                 if ui
                     .add(btn)
                     .on_hover_text(
-                        "Clear accent, placement, card toggles back to defaults",
+                        tr("Clear accent, placement, card toggles back to defaults"),
                     )
                     .clicked()
                 {
@@ -3388,14 +3391,14 @@ fn appearance_card(
         // Theme: every panel follows on its next frame.
         let custom = theme::custom();
         ui.horizontal_wrapped(|ui| {
-            ui.label(theme::body_muted("Theme"));
+            ui.label(theme::body_muted(tr("Theme")));
             let now = theme::mode();
             for m in theme::Mode::ALL {
                 let tip = match m {
-                    theme::Mode::System => "Follow Windows / your desktop: AMOLED when it's dark, Light when it's light",
-                    theme::Mode::Amoled => "True black everywhere: unlit pixels on OLED headsets",
-                    theme::Mode::Dark => "Black background with dark grey cards and controls",
-                    theme::Mode::Light => "Light background, white cards, dark text",
+                    theme::Mode::System => tr("Follow Windows / your desktop: AMOLED when it's dark, Light when it's light"),
+                    theme::Mode::Amoled => tr("True black everywhere: unlit pixels on OLED headsets"),
+                    theme::Mode::Dark => tr("Black background with dark grey cards and controls"),
+                    theme::Mode::Light => tr("Light background, white cards, dark text"),
                 };
                 if ui.selectable_label(custom.is_none() && now == m, m.label()).on_hover_text(tip).clicked() {
                     theme::set_mode(m);
@@ -3403,25 +3406,25 @@ fn appearance_card(
             }
             // Named themes: built in, then the files in the themes folder.
             for t in theme::themes() {
-                let tip = if t.builtin { "Built-in colour theme".to_owned() } else { format!("From the themes folder ({}.toml or similar)", t.name) };
+                let tip = if t.builtin { tr("Built-in colour theme").to_owned() } else { format!("From the themes folder ({}.toml or similar)", t.name) };
                 let on = custom.as_ref().is_some_and(|c| c.name == t.name);
-                if ui.selectable_label(on, t.name.as_str()).on_hover_text(tip).clicked() {
+                if ui.selectable_label(on, tr(t.name.as_str())).on_hover_text(tip).clicked() {
                     theme::set_theme(t);
                 }
             }
         });
         ui.horizontal(|ui| {
             let dir = rsoverlay_core::config::themes_dir();
-            if ui.button("Open themes folder").on_hover_text("Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.").clicked() {
+            if ui.button(tr("Open themes folder")).on_hover_text("Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.").clicked() {
                 let _ = std::fs::create_dir_all(&dir);
                 let example = dir.join("my-theme.toml");
                 let empty = std::fs::read_dir(&dir).map_or(true, |mut d| d.next().is_none());
                 if empty {
-                    let _ = std::fs::write(&example, theme::theme_file("My theme", &theme::palette()));
+                    let _ = std::fs::write(&example, theme::theme_file(tr("My theme"), &theme::palette()));
                 }
                 crate::backgrounds::open_folder(&dir);
             }
-            if ui.button("Reload").on_hover_text("Read the themes folder again after editing a file").clicked() {
+            if ui.button(tr("Reload")).on_hover_text(tr("Read the themes folder again after editing a file")).clicked() {
                 *theme_errors = theme::reload_themes(&dir);
             }
         });
@@ -3445,30 +3448,30 @@ fn appearance_card(
                         egui::Stroke::new(1.5_f32, theme::fg_primary()),
                     );
                 }
-                resp.on_hover_text(*name).clicked().then(|| *accent = *preset);
+                resp.on_hover_text(tr(name)).clicked().then(|| *accent = *preset);
             }
             ui.color_edit_button_srgba(accent);
         });
         ui.add_space(6.0);
         // One row: all card show/hide checkboxes side by side.
         ui.horizontal_wrapped(|ui| {
-            ui.checkbox(show_mirror, "Mirror");
-            ui.checkbox(show_media, "Media");
-            ui.checkbox(show_chat, "Chat");
-            ui.checkbox(show_keyboard, "Keyboard");
-            ui.checkbox(show_history, "History");
-            ui.checkbox(show_battery, "Battery");
-            ui.checkbox(show_macros, "Macros");
-            ui.checkbox(show_volume, "Volume");
-            ui.checkbox(show_system, "PC performance");
+            ui.checkbox(show_mirror, tr("Mirror"));
+            ui.checkbox(show_media, tr("Media"));
+            ui.checkbox(show_chat, tr("Chat"));
+            ui.checkbox(show_keyboard, tr("Keyboard"));
+            ui.checkbox(show_history, tr("History"));
+            ui.checkbox(show_battery, tr("Battery"));
+            ui.checkbox(show_macros, tr("Macros"));
+            ui.checkbox(show_volume, tr("Volume"));
+            ui.checkbox(show_system, tr("PC performance"));
         });
         ui.add_space(8.0);
         // Language picker — shows the native-script name so a Russian
         // user sees Русский. Hidden until the UI text is actually
         // translated (see `i18n::UI_TRANSLATED`).
-        let auto_name = format!("Automatic ({})", crate::i18n::system_lang().native_name());
+        let auto_name = tf("Automatic ({0})", &[&crate::i18n::system_lang().native_name()]);
         let before = *language;
-        egui::ComboBox::from_label("Language")
+        egui::ComboBox::from_label(tr("Language"))
             .selected_text(language.map_or(auto_name.clone(), |l| l.native_name().to_owned()))
             .show_ui(ui, |ui| {
                 ui.selectable_value(language, None, auto_name.as_str());
@@ -3479,7 +3482,7 @@ fn appearance_card(
         if *language != before {
             crate::i18n::set(language.unwrap_or_else(crate::i18n::system_lang));
         }
-        egui::ComboBox::from_label("Layout")
+        egui::ComboBox::from_label(tr("Layout"))
             .selected_text(keyboard_layout.label())
             .show_ui(ui, |ui| {
                 for l in crate::keyboard_layout::LayoutId::all() {
@@ -3504,7 +3507,7 @@ fn chatbox_card(
         let edit = ui.add(
             egui::TextEdit::singleline(draft)
                 .desired_width(f32::INFINITY)
-                .hint_text("message VRChat chatbox…"),
+                .hint_text(tr("message VRChat chatbox…")),
         );
         // Own row: inside a justified column a bare button would stretch
         // to full width.
@@ -3521,8 +3524,8 @@ fn chatbox_card(
             draft.clear();
         }
         ui.add_space(4.0);
-        ui.checkbox(share_now_playing, "share now playing")
-            .on_hover_text("Post ♪ Title — Artist to the chatbox on track change");
+        ui.checkbox(share_now_playing, tr("share now playing"))
+            .on_hover_text(tr("Post ♪ Title — Artist to the chatbox on track change"));
     });
     result
 }
@@ -3535,9 +3538,9 @@ fn forward_toggle(ui: &mut egui::Ui, on: &mut bool, accent: egui::Color32) {
         ui.horizontal(|ui| {
             ui.checkbox(on, "");
             ui.label(theme::body(if *on {
-                "clicks on the mirror reach the real desktop"
+                tr("clicks on the mirror reach the real desktop")
             } else {
-                "clicks on the mirror are inert"
+                tr("clicks on the mirror are inert")
             }));
         });
     });
@@ -3598,7 +3601,7 @@ fn mirror_card(
                 }
             }
             None => {
-                ui.label(theme::body_muted("no monitor captured"));
+                ui.label(theme::body_muted(tr("no monitor captured")));
             }
         }
     });
@@ -3673,10 +3676,10 @@ fn paint_splash(ctx: &egui::Context, age: f32, accent: egui::Color32, wrist_side
                     ui.vertical_centered(|ui| {
                         ui.add(icon(icons::BRAND, 96.0, fade(accent)));
                         ui.add_space(16.0);
-                        ui.label(egui::RichText::new("RSOverlay").font(theme::display(56.0)).color(fade(theme::fg_primary())));
-                        ui.label(egui::RichText::new("is running").size(22.0).color(fade(theme::fg_muted())));
+                        ui.label(egui::RichText::new(tr("RSOverlay")).font(theme::display(56.0)).color(fade(theme::fg_primary())));
+                        ui.label(egui::RichText::new(tr("is running")).size(22.0).color(fade(theme::fg_muted())));
                         ui.add_space(20.0);
-                        ui.label(egui::RichText::new(format!("Look at your {wrist_side} wrist to begin")).size(17.0).color(fade(theme::fg_muted())));
+                        ui.label(egui::RichText::new(tf("Look at your {0} wrist to begin", &[&wrist_side])).size(17.0).color(fade(theme::fg_muted())));
                     });
                 });
         });

@@ -1,0 +1,719 @@
+ fps
+ ms
+ · keyboard
++ add
+1 alert
+12 h
+24 h
+A second click this soon after the first, and close to it, lands exactly on it, so hand shake doesn't break double-clicks. 0 = off.
+A short "RSOverlay is running" card in front of you when you put the headset on.
+A short soft chime, falling when the mic mutes and rising when it opens. Uses the alert volume (Settings > Notifications); silent at 0.
+A short walkthrough in VR: pointing, your wrist, windows, moving panels and the keyboard.
+A soft tap sound as well as the buzz
+A window's toolbar (dock, opacity, size, close) only appears while your laser is on it. Cleaner for watching a game or video.
+AMOLED
+Accent color
+Accent colour follows the album art while music plays
+Accent, cards, placement, night light, VR, macros — back to defaults
+Accessibility
+Accurate
+Add
+Add a window or monitor
+Add window
+Administrator
+Aim your controller's laser at this card and pull the trigger. That's a click, and it's how everything here works.
+Alerts
+All monitors
+All releases
+Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.
+Also press Discord's mute key
+Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.
+Appearance
+Apps that send notifications show up here.
+Apps you hid from this list: show them again to open or unhide one
+Asks GitHub at startup and every few hours (one anonymous request).
+Audio
+Auto-hide window toolbars
+Automatic
+Automatic ({0})
+Available from inside VR
+Average load
+Back
+Background
+Batteries
+Batteries · show when devices report them
+Battery
+Best
+Big screen
+Bindings reset. Restart RSOverlay to finish.
+Black background with dark grey cards and controls
+Block game input while pointing
+Block game input while pointing (experimental)
+Brightness
+Bring a window in
+Bring your settings and controller bindings over: Settings > Import from XSOverlay.
+Budget
+Built-in
+Built-in colour theme
+CPU
+CPU / GPU
+CPU frame
+CPU {0} · GPU {1}
+CPU {0} · GPU {1} ms
+Cable
+Cable turns
+Cable turns --
+Cancel
+Capture a window or monitor
+Chat
+Check again
+Check for updates automatically
+Check now
+Checking and installing…
+Checking…
+Choose what the compact wrist shows
+Clear
+Clear accent, placement, card toggles back to defaults
+Clear all
+Clear this slot
+Click point
+Click to mute
+Click to unmute
+Clock
+Clock and date format
+Close
+Close all
+Close all floating panels
+Closes and reopens RSOverlay on the new version. Your settings and layouts are kept.
+Compact
+Compact wrist
+Compact wrist shows
+Connected — showing on your profile
+Controller
+Controller bindings
+Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key
+Controller vibration on clicks and grabs (0% = off)
+Copy
+Core
+Couldn't install it yet: {0}. Nothing was changed; it tries again at the next check.
+Couldn't open the DJ window (too many windows open?)
+Couldn't reach GitHub. Try again later.
+Crop
+Crop a window
+Crop: drag over the part of the window to keep
+Crop: show only part of this window (the waveforms of a DJ app, a chat column) and make it big.
+Cropped: only part of this window shows. Click to change the part or show the whole window again.
+Curve
+Customise buttons
+DEV
+DJ layout
+Dark
+Darken
+Darkens everything you see, games and the dashboard too, on top of your headset's own brightness (it doesn't change the screen's brightness itself). It stays after RSOverlay closes; set it back to 100 % to undo.
+Darkens the image so the clock stays easy to read
+Dashboard
+Date
+Default
+Default compact set
+Default follows the sounds above. Silent still shows the toast, just without sound; to hide an app's toasts too, use Mute in the history. An app that asks for no sound stays silent.
+Default sharpness
+Delete
+Desktop
+Desktop and window capture
+Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share.
+Devices
+Devices ({0} hidden)
+Dim filter
+Discord
+Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add "Toggle Mute" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.
+Discord's key
+Distance
+Distance walked
+Dock
+Dock to {0}
+Docked to the panels beside it — they move together. Unlink to move this one alone.
+Done
+Double-click delay
+Downloading {0} / {1} MB
+Downloading {0} MB
+Downloads the new version in the background, checks its SHA-256 and swaps it in. It starts the next time RSOverlay starts; nothing restarts on its own.
+Downloads the new version, checks it, and swaps it in. You restart when it suits you.
+Draw a beam from each controller while it points at a panel
+Drop PNG or JPG images here, then Refresh
+Drop a window beside another and their edges join: they move together until you Unlink. Off: windows never snap or link. Already linked windows stay linked until you Unlink them.
+Dropped frames
+Dropped frames --
+Edit
+Every key press buzzes the controller, no sound
+FPS
+Fade all RSOverlay panels out while SteamVR's own dashboard is up
+Fast
+Favourites
+Filter windows…
+Finds the running rekordbox or Serato DJ window and floats it in front of you
+Finish editing the compact wrist
+Focus
+Focus mode: hold back notifications and dim the windows you aren't looking at
+Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard
+Follow Windows / your desktop: AMOLED when it's dark, Light when it's light
+For a button on your controller, bind "Microphone mute / push-to-talk" in SteamVR's controller bindings (nothing is bound by default).
+For noticeably shaky hands
+For shaky hands: the laser holds still while you aim and stays quick when you move on purpose. Stronger also lets a click wobble more before it becomes a drag.
+For sims and seated play with a controller: button combinations that open the dashboard, recenter or show the keyboard. Off by default so your game's controls are never touched.
+For strong tremors: steadiest aim, clicks forgive the most wobble
+Forgets the imported bindings; RSOverlay's defaults are back the next time it starts in VR (restart SteamVR after)
+Frame
+Frame rate, CPU and GPU frame times, reprojection, load and GPU temperature, once a second. Stays on this PC.
+Frame time
+Frame time --
+Frame time: CPU (game + SteamVR) and GPU, per frame. Red when either is over the budget below
+Frames
+Frames SteamVR had to reuse because the game wasn't ready in time
+Frames SteamVR had to reuse because the game wasn't ready in time (lower is better)
+Friends see "Using RSOverlay" (Desktop / In VR) with a timer. Needs the Discord desktop app, with User Settings › Activity Privacy › Share my activity on.
+From
+Full
+Full brightness
+Full click
+Full frame rate even out of the corner of your eye (videos, a game you watch). Uses a little more GPU.
+Full toolbar (after More)
+Full. Delete one to save another
+GPU
+GPU frame
+GPU peak
+GPU {0} · core {1}
+GPU-to-GPU capture — zero CPU frame copies
+Game frame rate / headset refresh rate (SteamVR)
+Game frames per second / your headset's refresh rate
+Gamepad
+Gamepad shortcuts
+General
+Grab smoothing
+Grab this panel and drop it onto another widget to merge them into tabs
+HMD
+HMD-locked
+Haptics only (silent)
+Head
+Head movement along the floor, small jitter ignored
+Headset battery
+Heavy avatar: {0}
+Height
+Held back mostly by the {0}
+Help
+Hidden
+Hidden devices don't show anywhere and don't raise low-battery alerts
+Hidden on the compact wrist — tap to show
+Hidden panels cost nothing — not rendered
+Hide
+Hide beyond
+Hide every {0} window from this list
+Hide hidden
+Hide keyboard
+Hide panels beyond angle
+Hide the keyboard
+Hide while the SteamVR menu is open
+Hide wrist toolbar
+High
+High contrast
+History
+Hold the trigger on a word's first letter and sweep through the rest, then let go: the word is typed with a space. The bar offers other readings; tap one to swap it in. English for now. A quick tap still types one letter.
+Hold the trigger still to right-click. Moving first still drags; letting go early still clicks.
+Hold to reset the session stats (cable turns, distance, frames)
+Hold {0} on a panel to carry it. Push the {1} up or down to bring it closer or further, left or right to resize.
+Home
+How big the wrist toolbar is. In VR you can also grab it and push the stick left / right.
+How far you have physically turned since the start, so you know which way to untwist the headset cable
+How far you pull the trigger to click. Full click = only the trigger's own click (Index). Lower = lighter clicks.
+How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.
+Import
+Import again
+Import from XSOverlay
+Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).
+Imported {0} setting{1} and {2} controller binding set{3}.
+In VR, toasts float in front of you:
+In use: shown after your first dictation
+In use: {0}
+Include test builds
+Input
+Input forwarding
+Install update
+Install updates automatically
+It starts next time RSOverlay starts (Restart now in Settings > Updates).
+It's waiting in VR now.
+KEYBOARD
+Keep smooth when not looking
+Keep that panel as it is; picks open new panels again
+Key presses
+Keyboard
+Keyboard and voice
+Keyboard layout
+L hand
+LISTENING {0}s · press the mic again when you're done
+Language
+Laser angle
+Laser beams
+Laser hand
+Layout
+Layout slots
+Layouts
+Layouts are saved and loaded from inside VR. Slots saved there show up here.
+Left
+Left hand
+Less
+Lets friends open the project page (Discord hides it on your own view)
+Light
+Light background, white cards, dark text
+Live. Hold the Mic binding to mute. Click to mute
+Load
+Load at VR startup
+Load this slot
+Load this slot at startup
+Loading audio devices
+Local build: update checks are off (only release builds update).
+Long-press for right click
+Long-press time
+Look at your {0} wrist to begin
+Look at your {0} wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.
+Macros
+Make page, toast and highlight transitions instant
+Make this panel big enough to read its text from where you are (up to 90° of your view)
+Master
+Media
+Media theme
+Media · shows while something plays
+Medium
+Mic
+Microphone
+Microphone mute
+Microphone mute and push-to-talk
+Midnight
+Minimal
+Mirror
+Mirrors what your desktop notifies (chat, mail, ...) as toasts. Reads notifications from the session bus; nothing is stored or sent anywhere. Muting an app below works for these too.
+Mode
+Model
+Monitor {0}
+More
+Mouse follows the laser
+Move and resize
+Moving · {0} cm wide · {1} m away
+Moving/resizing a panel always shows an accent outline + size readout, with a haptic tick on grab and release.
+Music volume down
+Music volume up
+Mute
+Mute VRChat while dictating
+Mute or unmute your microphone (Windows' own mute, so Discord and games go silent too)
+Mute {0}: its notifications go to history only, no toast or sound
+Muted
+Muted until you hold the Mic binding. Click to leave it open
+Muted. Click to unmute
+Muted:
+Mutes your VRChat mic while you dictate and unmutes it after, so the world doesn't hear you (VRChat OSC on, Toggle Voice). Listens on VRChat's OSC output port 9001: turn this off if another OSC app needs that port.
+Mutes your Windows microphone itself, so Discord, VRChat and every other app go silent at once.
+Mutes your system microphone itself, so Discord, VRChat and every other app go silent at once.
+My theme
+Native Rust — no browser engine
+New
+New version
+Next
+Next slot
+Next track
+Night light
+No alerts
+No devices found
+No microphone found
+No wrist overlay at all. Open the dashboard with a double-press of A / X (or the menu button) on the wrist hand.
+None
+None yet. In VR, put the keyboard where you like it, then tap the star on its bar and Save.
+Not available in this build
+Not connected
+Not imported (no equivalent)
+Not now
+Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.
+Nothing is shared yet: press the button above and pick a screen or window.
+Nothing was changed.
+Nothing was changed. You can get it from the release page instead.
+Notification history
+Notifications
+Notifications · {0} unread
+Now playing
+Number of open windows
+Numpad
+OSC /avatar/parameters/{0}/HMD, {1}/LeftHand, {2}/Charging/HMD ... (float 0-1 / bool)
+Off
+Off. Turn it on to see how each session went, and what slowed it down.
+On
+On: pointing at a window moves your real mouse (hover menus, tooltips). Off: the mouse only moves when you click or drag, so it stays put while you look around.
+One CSV per session (a row per second) for a spreadsheet. The last 100 sessions are kept.
+One stick action at a time
+Opacity
+Open every monitor at once, arranged in an arc around you (left to right as on your desk)
+Open folder
+Open logs
+Open notifications
+Open or close the dashboard
+Open sounds folder
+Open the dashboard by double-pressing {0} on your left controller, or with Dashboard on your wrist. Settings has the rest.
+Open the dashboard with Dashboard on your wrist. Settings has the rest.
+Open themes folder
+Open. Click to mute again
+Opens a new bug report with your version filled in
+Opens the release in your browser
+Outline where typing goes
+PC performance
+Page
+Panel resolution
+Panels fade out when you look at them from further off-axis than this
+Paper
+Paste
+Pause
+Performance log
+Pick a different window or monitor for this panel: it stays where it is (Settings › VR panels › Size preservation decides its new size)
+Pick a window or monitor — it opens floating in front of you. Grip to carry it, dock it from its toolbar.
+Pick what the “{0}” panel shows instead
+Pin
+Pin to have the dashboard reopen right here instead of in front of you.
+Pin to keep this one visible when the wrist Windows button hides your windows.
+Pinned
+Pinned: stays visible when the wrist Windows button hides your windows. Click to unpin.
+Pinned: the dashboard reopens right here instead of in front of you. Click to unpin.
+Place my DJ software
+Placed {0}
+Placed {0} and its second window
+Placement
+Play
+Play / pause
+Play a short chime in VR with the low-battery alert
+Point and click
+Point at it to carry on.
+Point just outside a window's edge or corner: a handle appears next to it. Hold the trigger and drag to resize it.
+Pointer
+Pointer size
+Pop out
+Pop out as a floating widget
+Post ♪ Title — Artist to the chatbox on track change
+Press Add on your wrist, then pick a monitor or an open window. It appears in front of you.
+Press Next with the trigger to carry on.
+Press to mute, press again to unmute. RSOverlay leaves the mute as you set it, also when it closes.
+Pressed now: {0}
+Previous
+Previous settings saved as {0}
+Previous slot
+Previous track
+Pull this tab out into its own panel
+Push-to-mute: the mic is live except while you hold the Mic binding. Clicking the wrist button keeps it muted until you click again. When RSOverlay closes, the mic goes back to how it was before.
+Push-to-talk: the mic is muted except while you hold the Mic binding. Clicking the wrist button leaves it open until you click again. When RSOverlay closes, the mic goes back to how it was before.
+Put your headset on first
+R hand
+RAM
+RAM --
+RAM {0}/{1} GB
+RSOverlay
+RSOverlay performance
+RSOverlay {0} is installed
+RSOverlay · {0}
+RSOverlay's own footprint, for the curious. Your PC and game: the PC performance card.
+Read the themes folder again after editing a file
+Readable size
+Reads VRChat's own log and warns when someone loads an avatar heavy enough to lag everyone (dozens of particle systems, effects VRChat had to limit). Block them in VRChat to stop it. Nothing is changed in VRChat or sent anywhere.
+Recenter
+Recenter panels in front of you
+Record how games run in VR
+Recording {0}
+Reduce motion
+Refresh
+Refresh and size options for this window
+Release page
+Reload
+Remove
+Reopen the windows and widgets you had open when VR last closed. A ★ startup slot takes precedence.
+Report a problem
+Reproj
+Reprojected
+Reset
+Reset all bindings
+Reset all settings
+Reset defaults
+Reset session stats
+Resetting bindings also forgets the ones imported from XSOverlay.
+Resize handles on window edges
+Resize the real window
+Resizing · {0} cm wide
+Resolution
+Restart as admin now
+Restart now
+Restore last session
+Right
+Right hand
+Run as administrator
+Run on
+Save
+Save every floating window, widget and the keyboard — position, size and dock — into a slot. Tap a slot to load it; ★ loads it when VR starts.
+Save here
+Save report
+Save the current arrangement here
+Save this keyboard as Favourite {0}
+Saved keyboard set-ups: where it floats, its size and layout, opacity, pin, repeat and VRChat mode. In VR, tap the star on the keyboard's bar to save the current one or switch.
+Saved panel layouts
+Saves ready-to-paste text for VRChat's report form to Documents and opens it
+Scheduled
+Scroll speed
+Search settings, pages, windows…
+See what's new in Settings > Updates.
+Session timer
+Set
+Settings
+Settings > Help shows this tutorial again.
+Settings > Updates
+Settings > Updates to get it.
+Settings are live now. Restart SteamVR so the new bindings show up in its binding screen.
+Share a screen or window…
+Share now playing
+Sharper text for high-resolution headsets (more GPU memory)
+Sharpest text, e.g. Bigscreen Beyond or Pimax (about 4× the GPU memory)
+Show / hide cards
+Show RSOverlay on my Discord profile
+Show all
+Show another window here
+Show each device with the icon from your own SteamVR install (Index, Quest, Vive, trackers…). Off: RSOverlay's own icons.
+Show fewer
+Show fewer options
+Show hidden ({0})
+Show more options
+Show my desktop's notifications in VR
+Show only the outlined part
+Show or hide the keyboard
+Show or hide your windows and the keyboard, without the dashboard
+Show the keyboard
+Show the tutorial again
+Show the whole window again
+Show {0} in this list again
+Shown
+Shown on the compact wrist — tap to hide
+Silent
+Size
+Size of the laser cursor and beam
+Size preservation
+Skip this version
+Skip tutorial
+Skipped for now. Import whenever you like.
+Slot {0}
+Slot {0} · empty
+Snap
+Snap off: this window never joins other windows. Click to let it snap edge to edge again.
+Snap on: this window joins other windows edge to edge when you drop it beside them. Click to keep it apart.
+Snap windows together
+Soft (default)
+Song and artist, visible to everyone who can see your profile
+Sound on mute / unmute
+Sound pack
+Sound per app
+Sound volume
+Sounds + haptics
+Split
+Standard
+Start the cable turns, distance walked and dropped / reprojected frame counts from zero (on the wrist, hold one of those chips)
+Start these counts from zero
+Startup
+Startup logo
+Stats
+Status chips
+Steadier panels while you carry them (higher = calmer, a little more lag)
+Steady pointer
+Steam Frame and PC
+SteamVR device icons
+SteamVR draws the laser and decides clicks on RSOverlay's panels. The game doesn't get controller input while you point at a panel. Known to miss clicks on some setups; off uses RSOverlay's own laser.
+SteamVR's bindings screen for RSOverlay. Opens in VR.
+SteamVR's bindings screen for RSOverlay: change which buttons click, grab, scroll and open the wrist. Opens in VR.
+SteamVR's counts for the game since the start: {0}% dropped, {1}% reprojected of {2} frames shown
+Strong
+Swipe
+Swipe typing
+Sync settings between your Steam Frame and PC
+System
+TRK
+TYPING INTO RSOVERLAY
+TYPING INTO {0}
+Takes the edge off a slight tremor
+Tap a text box and the keyboard opens, or press Keyboard on your wrist. The mic key on it types what you say.
+Tap again to reset bindings
+Tap again to reset everything
+Test
+Test build
+The content keeps its height: a wider window makes a wider panel
+The content keeps its width: a taller window makes a taller panel
+The import didn't finish: {0}
+The laser follows your hand exactly
+The mic button on the VR keyboard.
+The mic button on the VR keyboard: speak, press it again, and the text is typed (or added to your VRChat message). Speech is recognised on this PC (Whisper); nothing is sent anywhere.
+The microphone apps listen to. Sets the Windows default (Default, Multimedia and Communications) so every app follows.
+The most video memory in use and the hottest the GPU got
+The new window fits inside the panel's current frame
+The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse.
+The volume mixer
+Theme
+Then press the buttons together on your gamepad
+This release can only be downloaded from its page.
+This session
+This window is running as administrator
+Thu 26 Nov
+Thu, Nov 26
+Tilt
+Tilt off: a held window always turns to face you. Click to rotate windows with your controller.
+Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.
+Tilt panels with the controller
+Tilt the laser up/down to match how you hold your controller
+Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)
+Touch input
+Touch input for windows
+Tracker
+True black everywhere: unlit pixels on OLED headsets
+Try again
+Try the Keyboard button to carry on.
+Type the combination you gave "Toggle Mute" in Discord. The key also reaches the game in front of you, so pick one it ignores.
+Typical (half the frames are faster) and the slowest 1%. Red when the typical frame takes longer than the headset allows
+Ultra
+Unhide
+Unlink
+Unmute
+Unmute: show toasts and play sounds again
+Until
+Unwatched panels
+Unwatched panels refresh rate
+Up to five ways to finish the word you're typing, above the keys; tap one to type the rest. English for now. Words you finish rank higher until RSOverlay closes.
+Update
+Update didn't finish: {0}
+Updated to RSOverlay {0}
+Updates
+Updates are handled by Steam.
+Use RSOverlay's own bindings
+Use SteamVR's laser (experimental)
+Uses a few CPU cores while transcribing. Slower, but touches neither the GPU nor video memory.
+VR
+VR FPS
+VR fps --
+VR panels
+VR text size
+VR · SteamVR frame timing
+VRAM
+VRAM --
+VRAM {0}/{1} GB
+VRChat
+VRChat chatbox
+VRChat message… (Enter sends)
+Version
+Vibration
+Voice typing
+Voice typing failed: {0}
+Voice typing opens a muted mic
+Volume
+Volume mixer
+Waiting for Discord — is the desktop app running?
+Waiting for a game in VR
+Waiting for your desktop…
+Walked
+Walked --
+Walked {0}
+Warm the whole headset, games too
+Warmth
+Warn about lag-heavy VRChat avatars
+What I'm listening to
+What the wrist shows before you press More. In VR: More, then Edit, and tap items to show / hide them.
+What's new in this version
+What's new in {0}
+When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size
+Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes.
+While grabbing, the panel rotates with your hand. Off: it stays upright and faces you.
+While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.
+While the Frame streams your PC, both copies of RSOverlay find each other on your home network and keep your preferences the same (theme, wrist buttons, keyboard, notifications, laser and more). Windows, capture, audio devices and performance settings stay per device. Nothing leaves your network.
+While the game was running; core = the busiest CPU core
+While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.
+While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.
+Whisper base, 60 MB download on first use. Quick and fine for short messages.
+Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.
+Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.
+Width
+Window
+Window input
+Window opacity: see your game world through this window (the toolbar stays solid)
+Window toolbar
+Windows
+Windows (UAC) blocks VR input to it — use your PC's mouse/keyboard,
+Windows blocks VR input to apps running as administrator unless RSOverlay is elevated too. Applies at next launch.
+Windows default
+Windows hide with the dashboard
+Windows on the wrist shows or hides them again.
+Windows only for now.
+Word suggestions
+World
+World-pinned
+Wrist
+Wrist background
+Wrist look
+Wrist opacity
+Wrist size
+Wrist toolbar
+Wrist toolbar buttons
+XSOverlay found on this PC
+XSOverlay found: {0}.
+XSOverlay's files aren't there any more
+XSOverlay's settings weren't found on this PC.
+You can also drag a window's corner. Its bar docks it to a hand, your head or the room.
+You're set
+You're up to date.
+Your desktop asks what to share (a screen or a window). RSOverlay remembers screens, so they come back next time without asking.
+Your layouts
+Your main monitor as one large curved screen in front of you, pinned
+Your mic is muted. Unmute it on the wrist, or let voice typing do it in Settings > Microphone.
+Your wrist
+base = "{0}": use "amoled", "dark" or "light"
+capture unavailable
+chime when low
+clay
+clicks on the mirror are inert
+clicks on the mirror reach the real desktop
+download is damaged (checksum mismatch)
+fps over time, line = {0} Hz
+full in ~{0}
+grip button
+heather
+hold: real
+input injection unavailable in this mode
+is running
+kraft
+looking for windows…
+menu button
+message VRChat chatbox…
+no audio output device
+no battery-reporting devices
+no macros — hit Edit to add one
+no monitor captured
+no notifications yet
+not elevated — admin windows are view-only
+nothing playing
+olive
+or enable Settings → Administrator → Run as administrator.
+overlay fps
+peak {0} ms
+press the buttons together…
+rekordbox or Serato DJ, large and tilted at deck height in front of you, with its second window (the browser) beside it. Crop it to the waveforms from a window's toolbar, then save the result into a slot.
+repeat: on
+rose
+running elevated — input reaches admin windows
+send to VRChat avatar
+sent {0}
+share now playing
+sky
+tip: bind OBS scenes to f13–f24
+unknown colour "{0}" (known: {1})
+warn below
+white
+ws bind
+{0} battery low
+{0} widget
+~{0} left
+★ startup
+⚡ Headset {0}% · charging
+🔋 Headset {0}%
+🔋 Headset {0}% · ~{1} left

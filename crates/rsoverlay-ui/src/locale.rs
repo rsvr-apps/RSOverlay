@@ -5,6 +5,8 @@
 //! Windows: queried from the user's locale via `GetLocaleInfoEx`.
 //! Linux/macOS: inferred from `LC_TIME` / `LC_ALL` / `LANG` as fallback.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 /// Does the current user's locale use a 24-hour clock?
 /// Clock override (Settings › Wrist toolbar): 0 = system, 1 = 12 h,
 /// 2 = 24 h. Date style: 0 = "Thu, Nov 26", 1 = "Thu 26 Nov",
@@ -13,9 +15,9 @@ static CLOCK_MODE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::ne
 static DATE_MODE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
 /// Clock choices as (config slug, label).
-pub const CLOCK_FORMATS: [(&str, &str); 3] = [("system", "System"), ("12h", "12 h"), ("24h", "24 h")];
+pub const CLOCK_FORMATS: [(&str, &str); 3] = [("system", "System"), ("12h", "12 h"), ("24h", "24 h")]; // i18n: keys
 /// Date choices as (config slug, label).
-pub const DATE_FORMATS: [(&str, &str); 3] = [("system", "Thu, Nov 26"), ("day-month", "Thu 26 Nov"), ("iso", "2026-11-26")];
+pub const DATE_FORMATS: [(&str, &str); 3] = [("system", "Thu, Nov 26"), ("day-month", "Thu 26 Nov"), ("iso", "2026-11-26")]; // i18n: keys
 
 fn index_of(table: &[(&str, &str)], slug: &str) -> u8 {
     table.iter().position(|(s, _)| *s == slug).unwrap_or(0) as u8

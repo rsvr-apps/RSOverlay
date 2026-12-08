@@ -1,5 +1,7 @@
 //! System load card — CPU / GPU / RAM / VRAM meters + overlay fps.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::icons::{self, icon};
 use crate::{motion, theme};
 use rsoverlay_sysinfo::{format_bytes, Sampler};
@@ -42,20 +44,20 @@ impl SystemCard {
                                 .size(theme::SIZE_CAPTION + 1.0)
                                 .color(if behind { theme::DANGER } else { theme::fg_muted() }),
                         )
-                        .on_hover_text("Game frame rate / headset refresh rate (SteamVR)");
+                        .on_hover_text(tr("Game frame rate / headset refresh rate (SteamVR)"));
                     });
                 }
             });
             ui.add_space(6.0);
-            meter(ui, "CPU", s.cpu_pct, None, accent);
+            meter(ui, tr("CPU"), s.cpu_pct, None, accent);
             // Busiest core: games like VRChat hit one main thread's limit
             // long before the average looks high.
-            meter(ui, "Core", s.cpu_max_core_pct, None, accent);
-            meter(ui, "GPU", s.gpu_pct, s.gpu_pct.zip(s.gpu_temp).map(|(p, t)| format!("{p:.0}% {t:.0}°")), accent);
+            meter(ui, tr("Core"), s.cpu_max_core_pct, None, accent);
+            meter(ui, tr("GPU"), s.gpu_pct, s.gpu_pct.zip(s.gpu_temp).map(|(p, t)| format!("{p:.0}% {t:.0}°")), accent);
             let ram = (s.ram_total > 0).then(|| 100.0 * s.ram_used as f32 / s.ram_total as f32);
-            meter(ui, "RAM", ram, Some(format_bytes(s.ram_used)), accent);
+            meter(ui, tr("RAM"), ram, Some(format_bytes(s.ram_used)), accent);
             if let (Some(u), Some(t)) = (s.vram_used, s.vram_total) {
-                meter(ui, "VRAM", Some(100.0 * u as f32 / t as f32), Some(format_bytes(u)), accent);
+                meter(ui, tr("VRAM"), Some(100.0 * u as f32 / t as f32), Some(format_bytes(u)), accent);
             }
             if let Some(v) = vr {
                 ui.add_space(8.0);
@@ -90,15 +92,15 @@ fn vr_rows(ui: &mut egui::Ui, v: &rsoverlay_core::perf::VrPerf, accent: egui::Co
     ui.horizontal(|ui| {
         ui.painter().circle_filled(ui.cursor().min + egui::vec2(4.0, 10.0), 3.5, dot);
         ui.add_space(12.0);
-        ui.label(theme::body_muted("VR · SteamVR frame timing"));
+        ui.label(theme::body_muted(tr("VR · SteamVR frame timing")));
     });
-    line(ui, "FPS", format!("{:.0} / {:.0}", v.fps, v.hz), behind, "Game frames per second / your headset's refresh rate");
-    line(ui, "Frame", format!("CPU {:.1} · GPU {:.1} ms", v.cpu_ms, v.gpu_ms), v.cpu_ms.max(v.gpu_ms) > v.budget_ms,
-        "Frame time: CPU (game + SteamVR) and GPU, per frame. Red when either is over the budget below");
-    line(ui, "Budget", format!("{:.1} ms · {:+.1} ms left", v.budget_ms, v.headroom_ms), v.headroom_ms < 0.0,
-        "Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)");
-    line(ui, "Reproj", format!("{:.0}% · {} dropped", v.reprojected_pct, v.dropped), v.reprojected_pct > 10.0,
-        "Frames SteamVR had to reuse because the game wasn't ready in time (lower is better)");
+    line(ui, tr("FPS"), format!("{:.0} / {:.0}", v.fps, v.hz), behind, tr("Game frames per second / your headset's refresh rate"));
+    line(ui, tr("Frame"), tf("CPU {0} · GPU {1} ms", &[&format!("{:.1}", v.cpu_ms), &format!("{:.1}", v.gpu_ms)]), v.cpu_ms.max(v.gpu_ms) > v.budget_ms,
+        tr("Frame time: CPU (game + SteamVR) and GPU, per frame. Red when either is over the budget below"));
+    line(ui, tr("Budget"), format!("{:.1} ms · {:+.1} ms left", v.budget_ms, v.headroom_ms), v.headroom_ms < 0.0,
+        tr("Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)"));
+    line(ui, tr("Reproj"), format!("{:.0}% · {} dropped", v.reprojected_pct, v.dropped), v.reprojected_pct > 10.0,
+        tr("Frames SteamVR had to reuse because the game wasn't ready in time (lower is better)"));
 }
 
 /// Session stats: cable turns, distance walked, dropped / reprojected
@@ -107,8 +109,8 @@ fn session_rows(ui: &mut egui::Ui, st: &rsoverlay_core::session::SessionStats) -
     use rsoverlay_core::session::{format_distance, format_turns};
     let mut reset = false;
     ui.horizontal(|ui| {
-        ui.label(theme::body_muted("This session"));
-        reset = ui.small_button("Reset").on_hover_text("Start these counts from zero").clicked();
+        ui.label(theme::body_muted(tr("This session")));
+        reset = ui.small_button(tr("Reset")).on_hover_text(tr("Start these counts from zero")).clicked();
     });
     let line = |ui: &mut egui::Ui, label: &str, value: String, bad: bool, tip: &str| {
         ui.horizontal(|ui| {
@@ -122,13 +124,13 @@ fn session_rows(ui: &mut egui::Ui, st: &rsoverlay_core::session::SessionStats) -
         .on_hover_text(tip);
     };
     if let Some(t) = st.turns {
-        line(ui, "Cable", format_turns(t), t.abs() >= 2.0, "How far you have physically turned since the start, so you know which way to untwist the headset cable");
+        line(ui, tr("Cable"), format_turns(t), t.abs() >= 2.0, tr("How far you have physically turned since the start, so you know which way to untwist the headset cable"));
     }
-    line(ui, "Walked", format_distance(st.walked_m), false, "Head movement along the floor, small jitter ignored");
+    line(ui, tr("Walked"), format_distance(st.walked_m), false, tr("Head movement along the floor, small jitter ignored"));
     if let Some(f) = st.frames {
         let (dp, rp) = (f.pct(f.dropped), f.pct(f.reprojected));
-        line(ui, "Frames", format!("{} dropped · {} reproj", f.dropped, f.reprojected), dp > 1.0 || rp > 10.0,
-            &format!("SteamVR's counts for the game since the start: {:.1}% dropped, {:.1}% reprojected of {} frames shown", dp, rp, f.presents));
+        line(ui, tr("Frames"), format!("{} dropped · {} reproj", f.dropped, f.reprojected), dp > 1.0 || rp > 10.0,
+            &tf("SteamVR's counts for the game since the start: {0}% dropped, {1}% reprojected of {2} frames shown", &[&format!("{:.1}", dp), &format!("{:.1}", rp), &f.presents]));
     }
     reset
 }

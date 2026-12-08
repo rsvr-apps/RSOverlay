@@ -13,6 +13,8 @@
 //! - Paused / stopped / empty title → stay quiet, and forget the last
 //!   track so resuming re-announces it.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::media::MediaInfo;
 use std::time::{Duration, Instant};
 

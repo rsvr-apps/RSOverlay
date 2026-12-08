@@ -4,6 +4,8 @@
 //! F13–F24 bindings, Win+Shift+S): those fire no matter which window has
 //! focus, so pressing a button in the overlay reaches the target app.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::theme;
 use rsoverlay_input::{InputInjector, Shortcut};
 use std::time::{Duration, Instant};
@@ -49,7 +51,7 @@ impl MacroDeck {
                 ui.label(theme::card_title("Macros"));
                 crate::widgets::popout_button(ui, "Macros", accent);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let label = if self.editing { "Done" } else { "Edit" };
+                    let label = if self.editing { tr("Done") } else { tr("Edit") };
                     let text = egui::RichText::new(label)
                         .color(if self.editing {
                             accent
@@ -83,7 +85,7 @@ impl MacroDeck {
 
     fn grid(&mut self, ui: &mut egui::Ui, injector: Option<&InputInjector>, accent: egui::Color32) {
         if self.entries.is_empty() {
-            ui.label(theme::body_muted("no macros — hit Edit to add one"));
+            ui.label(theme::body_muted(tr("no macros — hit Edit to add one")));
             return;
         }
         let gap = ui.spacing().item_spacing.x;
@@ -126,7 +128,7 @@ impl MacroDeck {
         }
         if let Some((label, result)) = fired {
             self.status = Some(match result {
-                Ok(()) => (format!("sent {label}"), true, Instant::now()),
+                Ok(()) => (tf("sent {0}", &[&label]), true, Instant::now()),
                 Err(e) => (format!("{label}: {e:#}"), false, Instant::now()),
             });
         }
@@ -157,7 +159,7 @@ impl MacroDeck {
                 }
                 if ui
                     .button(egui::RichText::new("×").color(theme::fg_muted()))
-                    .on_hover_text("Remove")
+                    .on_hover_text(tr("Remove"))
                     .clicked()
                 {
                     remove = Some(i);
@@ -173,17 +175,17 @@ impl MacroDeck {
             if ui
                 .add_enabled(
                     can_add,
-                    egui::Button::new(egui::RichText::new("+ add").color(accent)),
+                    egui::Button::new(egui::RichText::new(tr("+ add")).color(accent)),
                 )
                 .clicked()
             {
                 self.entries.push(MacroEntry {
-                    label: "New".into(),
+                    label: tr("New").into(),
                     keys: "f13".into(),
                 });
             }
             ui.label(
-                egui::RichText::new("tip: bind OBS scenes to f13–f24")
+                egui::RichText::new(tr("tip: bind OBS scenes to f13–f24"))
                     .size(theme::SIZE_CAPTION)
                     .color(theme::fg_muted()),
             );
@@ -198,7 +200,7 @@ fn hover_text(
 ) -> String {
     match (parsed, injector) {
         (Err(err), _) => format!("{keys}: {err}"),
-        (Ok(_), None) => "input injection unavailable in this mode".into(),
+        (Ok(_), None) => tr("input injection unavailable in this mode").into(),
         (Ok(_), Some(_)) => keys.to_string(),
     }
 }

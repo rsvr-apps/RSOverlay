@@ -15,6 +15,8 @@ pub enum Target {
     Widget(WidgetKind),
 }
 
+/// Titles and hints are English (they double as ids); they're shown
+/// translated, and a query matches either language.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Entry {
     pub title: String,
@@ -22,6 +24,13 @@ pub struct Entry {
     pub hint: &'static str,
     pub keywords: &'static str,
     pub target: Target,
+}
+
+impl Entry {
+    /// The hint in the UI language, each `›` part on its own.
+    pub fn hint_text(&self) -> String {
+        self.hint.split(" › ").map(crate::i18n::tr).collect::<Vec<_>>().join(" › ")
+    }
 }
 
 /// Static part of the index: every page and setting.
@@ -35,7 +44,7 @@ fn static_entries() -> Vec<Entry> {
     };
     let mut v: Vec<Entry> = Page::ALL
         .iter()
-        .map(|p| Entry { title: p.label().to_string(), hint: "Page", keywords: "", target: Target::Page(*p) })
+        .map(|p| Entry { title: p.label().to_string(), hint: "Page", keywords: "", target: Target::Page(*p) }) // i18n: keys
         .collect();
     v.extend([
         card("Accent color", "Settings › Appearance", "colour theme pink rose teal", Settings, "Appearance"),
@@ -104,15 +113,15 @@ pub fn index(windows: &[CaptureSource], widgets: bool) -> Vec<Entry> {
     let mut v = static_entries();
     v.extend(windows.iter().map(|w| Entry {
         title: w.label(),
-        hint: "Window",
+        hint: "Window", // i18n: keys
         keywords: "open capture mirror desktop",
         target: Target::Window(w.clone()),
     }));
     if widgets {
         use WidgetKind::*;
         v.extend([NowPlaying, System, Volume, Battery, Macros, Chat, Notifications].map(|k| Entry {
-            title: format!("{} widget", k.label()),
-            hint: "Pop out",
+            title: crate::i18n::tf("{0} widget", &[&crate::i18n::tr(k.label())]),
+            hint: "Pop out", // i18n: keys
             keywords: "widget float dock",
             target: Target::Widget(k),
         }));
@@ -132,8 +141,11 @@ pub fn search<'a>(entries: &'a [Entry], query: &str, limit: usize) -> Vec<&'a En
     let mut hits: Vec<(u8, usize, &Entry)> = entries
         .iter()
         .filter_map(|e| {
-            let title = e.title.to_lowercase();
-            let hay = format!("{title} {}", e.keywords);
+            let shown = crate::i18n::tr(&e.title).to_lowercase();
+            let english = e.title.to_lowercase();
+            let hay = format!("{english} {shown} {}", e.keywords);
+            // Rank on whichever title the query was typed in.
+            let title = if words.iter().all(|w| shown.contains(w)) { shown } else { english };
             if !words.iter().all(|w| hay.contains(w)) {
                 return None;
             }

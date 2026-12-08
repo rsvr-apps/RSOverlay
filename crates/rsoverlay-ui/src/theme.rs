@@ -8,6 +8,8 @@
 //! marking where you are (selected item, page-title rule), never
 //! decoration.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use egui::Color32;
 
 /// Colour theme (Settings › Appearance). One global mode for every panel;
@@ -46,10 +48,10 @@ impl Mode {
 
     pub fn label(self) -> &'static str {
         match self {
-            Mode::System => "System",
-            Mode::Amoled => "AMOLED",
-            Mode::Dark => "Dark",
-            Mode::Light => "Light",
+            Mode::System => tr("System"),
+            Mode::Amoled => tr("AMOLED"),
+            Mode::Dark => tr("Dark"),
+            Mode::Light => tr("Light"),
         }
     }
 }
@@ -136,17 +138,17 @@ const fn rgb(v: u32) -> Color32 {
 pub fn builtin_themes() -> Vec<Theme> {
     let t = |name: &str, palette: Palette| Theme { name: name.into(), palette, builtin: true };
     vec![
-        t("Midnight", Palette {
+        t("Midnight", Palette { // i18n: keys
             root: rgb(0x05070D), card: rgb(0x0B0F19), raised: rgb(0x131A28), hover: rgb(0x1B2436), active: rgb(0x243047),
             stroke: rgb(0x1E2738), fg: rgb(0xE8EDF7), muted: rgb(0x8F9AB3), faint: rgb(0x4D5870),
             key: rgb(0x0B0F19), legend: rgb(0xC8D2E6), light: false,
         }),
-        t("Paper", Palette {
+        t("Paper", Palette { // i18n: keys
             root: rgb(0xF4F1EA), card: rgb(0xFBF9F4), raised: rgb(0xECE7DC), hover: rgb(0xE2DCCF), active: rgb(0xD7D0C1),
             stroke: rgb(0xDDD6C8), fg: rgb(0x1F1B16), muted: rgb(0x6B6358), faint: rgb(0xABA394),
             key: rgb(0xFBF9F4), legend: rgb(0x2E2924), light: true,
         }),
-        t("High contrast", Palette {
+        t("High contrast", Palette { // i18n: keys
             root: rgb(0x000000), card: rgb(0x000000), raised: rgb(0x111111), hover: rgb(0x2A2A2A), active: rgb(0x3A3A3A),
             stroke: rgb(0x8A8A8A), fg: rgb(0xFFFFFF), muted: rgb(0xD6D6D6), faint: rgb(0xA0A0A0),
             key: rgb(0x000000), legend: rgb(0xFFFFFF), light: false,
@@ -193,14 +195,14 @@ pub fn parse_theme(file_stem: &str, text: &str) -> Result<Theme, String> {
         "amoled" => AMOLED,
         "dark" => DARK,
         "light" => LIGHT,
-        other => return Err(format!("base = \"{other}\": use \"amoled\", \"dark\" or \"light\"")),
+        other => return Err(tf("base = \"{0}\": use \"amoled\", \"dark\" or \"light\"", &[&other])),
     };
     for (k, val) in &v {
         if k == "base" || k == "name" {
             continue;
         }
         let Some(dst) = slot(&mut palette, k) else {
-            return Err(format!("unknown colour \"{k}\" (known: {})", THEME_KEYS.join(", ")));
+            return Err(tf("unknown colour \"{0}\" (known: {1})", &[&k, &THEME_KEYS.join(", ")]));
         };
         *dst = val.as_str().and_then(parse_hex).ok_or_else(|| format!("{k}: expected \"#rrggbb\""))?;
     }
@@ -417,13 +419,13 @@ pub const CHARGING: Color32 = Color32::from_rgb(0x5C, 0xD6, 0x7A);
 
 /// Accent choices offered in the Appearance picker: muted tones.
 pub const ACCENT_PRESETS: &[(&str, Color32)] = &[
-    ("rose",    Color32::from_rgb(0xE8, 0x8F, 0xA2)),
-    ("clay",    Color32::from_rgb(0xD9, 0x77, 0x57)),
-    ("kraft",   Color32::from_rgb(0xD4, 0xA2, 0x7F)),
-    ("olive",   Color32::from_rgb(0x9A, 0xAE, 0x7A)),
-    ("sky",     Color32::from_rgb(0x6A, 0x9B, 0xCC)),
-    ("heather", Color32::from_rgb(0xA8, 0x95, 0xD0)),
-    ("white",   Color32::from_rgb(0xF2, 0xF2, 0xF4)),
+    ("rose",    Color32::from_rgb(0xE8, 0x8F, 0xA2)), // i18n: keys
+    ("clay",    Color32::from_rgb(0xD9, 0x77, 0x57)), // i18n: keys
+    ("kraft",   Color32::from_rgb(0xD4, 0xA2, 0x7F)), // i18n: keys
+    ("olive",   Color32::from_rgb(0x9A, 0xAE, 0x7A)), // i18n: keys
+    ("sky",     Color32::from_rgb(0x6A, 0x9B, 0xCC)), // i18n: keys
+    ("heather", Color32::from_rgb(0xA8, 0x95, 0xD0)), // i18n: keys
+    ("white",   Color32::from_rgb(0xF2, 0xF2, 0xF4)), // i18n: keys
 ];
 
 pub const RADIUS_CARD: f32 = 14.0;
@@ -599,8 +601,10 @@ pub fn caption(text: &str) -> egui::RichText {
 }
 
 /// Card title: medium-weight sans.
+/// A card's title. Callers pass the English caption (it doubles as the
+/// card's id for search and pop-out); it's translated here.
 pub fn card_title(text: &str) -> egui::RichText {
-    egui::RichText::new(text).font(medium(SIZE_CARD_TITLE)).color(fg_primary())
+    egui::RichText::new(crate::i18n::tr(text)).font(medium(SIZE_CARD_TITLE)).color(fg_primary())
 }
 
 pub fn body(text: &str) -> egui::RichText {

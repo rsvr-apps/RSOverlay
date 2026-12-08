@@ -13,6 +13,7 @@
 //! - **Modifiers**: tap = sticky for the next key, double-tap = locked
 //!   until tapped again.
 
+use crate::i18n::{tf, tr};
 use crate::laser::Hand;
 use crate::theme;
 use rsoverlay_input::physical::{self, LabelMods, ScanKey};
@@ -177,9 +178,9 @@ impl KbLayout {
     }
     pub fn label(self) -> &'static str {
         match self {
-            Self::Compact => "Compact",
-            Self::Full => "Full",
-            Self::Minimal => "Minimal",
+            Self::Compact => "Compact", // i18n: keys
+            Self::Full => "Full", // i18n: keys
+            Self::Minimal => "Minimal", // i18n: keys
         }
     }
     /// Width in key units.
@@ -991,7 +992,7 @@ impl VrKeyboard {
         let target = if internal { Some("RSOverlay") } else { self.target.as_deref() };
         let target_r = target.filter(|_| !self.vrchat && !busy_caption).map(|t| {
             let t = t.to_uppercase();
-            let s = if words.is_empty() { format!("TYPING INTO {t}") } else { format!("→ {t}") };
+            let s = if words.is_empty() { tf("TYPING INTO {0}", &[&t]) } else { format!("→ {t}") };
             let clip = egui::Rect::from_min_max(bar.min, egui::pos2(bar.left() + (right - bar.left()) * 0.7, bar.max.y));
             painter_bar.with_clip_rect(clip).text(bar.left_center(), egui::Align2::LEFT_CENTER, s, label_font.clone(), accent).intersect(clip)
         });
@@ -1007,26 +1008,26 @@ impl VrKeyboard {
             painter_bar.text(bar.left_center(), egui::Align2::LEFT_CENTER, t, egui::FontId::proportional(theme::SIZE_CAPTION + 1.0), c);
         };
         if let Dictation::Recording { secs, .. } = self.dictation {
-            caption(&format!("LISTENING {secs:.0}s · press the mic again when you're done"), theme::DANGER);
+            caption(&tf("LISTENING {0}s · press the mic again when you're done", &[&format!("{secs:.0}")]), theme::DANGER);
         } else if let Dictation::Working(t) = &self.dictation {
             caption(&t.to_uppercase(), accent);
         } else if let Dictation::Failed(t) = &self.dictation {
-            caption(&format!("Voice typing failed: {t}"), theme::DANGER);
+            caption(&tf("Voice typing failed: {0}", &[t]), theme::DANGER);
         } else if (chips_on || target_r.is_some()) && !self.vrchat {
             // The target label (drawn above) and chips say it all.
         } else if self.vrchat {
-            let shown = if self.vrc_buf.is_empty() { "VRChat message… (Enter sends)".to_string() } else { format!("{}|", self.vrc_buf) };
+            let shown = if self.vrc_buf.is_empty() { tr("VRChat message… (Enter sends)").to_string() } else { format!("{}|", self.vrc_buf) };
             painter_bar.text(bar.left_center(), egui::Align2::LEFT_CENTER, shown,
                 egui::FontId::proportional(theme::SIZE_BODY), if self.vrc_buf.is_empty() { theme::fg_muted() } else { theme::fg_primary() });
         } else if internal && !chips_on {
-            painter_bar.text(bar.left_center(), egui::Align2::LEFT_CENTER, "TYPING INTO RSOVERLAY",
+            painter_bar.text(bar.left_center(), egui::Align2::LEFT_CENTER, tr("TYPING INTO RSOVERLAY"),
                 egui::FontId::proportional(theme::SIZE_CAPTION + 1.0), accent);
         } else if self.blocked {
             painter_bar.text(bar.left_center(), egui::Align2::LEFT_CENTER,
-                "Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard",
+                tr("Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard"),
                 egui::FontId::proportional(theme::SIZE_CAPTION + 2.0), theme::DANGER);
         } else {
-            painter_bar.text(bar.left_center(), egui::Align2::LEFT_CENTER, "KEYBOARD", label_font.clone(), theme::fg_muted());
+            painter_bar.text(bar.left_center(), egui::Align2::LEFT_CENTER, tr("KEYBOARD"), label_font.clone(), theme::fg_muted());
         }
 
         let area = egui::Rect::from_min_max(egui::pos2(card.left() + 12.0, bar.bottom() + 4.0), card.max - egui::vec2(12.0, 12.0));
@@ -1484,11 +1485,11 @@ impl VrKeyboard {
         crate::icons::paint(&painter, star, egui::Rect::from_center_size(fav_r.center(), egui::vec2(22.0, 22.0)), if self.fav_open { accent } else { theme::fg_primary() });
         draw_lock(&painter, lock_r.center(), self.locked_pos, if self.locked_pos { egui::Stroke::new(2.0_f32, accent) } else { stroke });
         draw_close(&painter, close_r.center(), stroke);
-        for (r, t, on) in [(vrc_r, "VRChat", self.vrchat), (swipe_r, "Swipe", self.swipe_typing), (copy_r, "Copy", false), (paste_r, "Paste", false), (size_r, self.layout.label(), self.layout != KbLayout::Compact), (numpad_r, "Numpad", numpad)] {
+        for (r, t, on) in [(vrc_r, "VRChat", self.vrchat), (swipe_r, "Swipe", self.swipe_typing), (copy_r, "Copy", false), (paste_r, "Paste", false), (size_r, self.layout.label(), self.layout != KbLayout::Compact), (numpad_r, "Numpad", numpad)] { // i18n: keys
             if !r.is_positive() {
                 continue;
             }
-            painter.text(r.center(), egui::Align2::CENTER_CENTER, t,
+            painter.text(r.center(), egui::Align2::CENTER_CENTER, tr(t),
                 egui::FontId::proportional(theme::SIZE_CAPTION + 2.0), if on { accent } else { theme::fg_primary() });
         }
         if self.multi_layout {
@@ -1499,7 +1500,7 @@ impl VrKeyboard {
         }
         if repeat_r.is_positive() {
             painter.text(repeat_r.center(), egui::Align2::CENTER_CENTER,
-                if self.auto_repeat { "repeat: on" } else { "hold: real" },
+                tr(if self.auto_repeat { "repeat: on" } else { "hold: real" }), // i18n: keys
                 egui::FontId::proportional(theme::SIZE_CAPTION + 2.0), if self.auto_repeat { accent } else { theme::fg_primary() });
         }
 
@@ -1534,7 +1535,7 @@ impl VrKeyboard {
         let full = self.favs.len() >= rsoverlay_core::kbfav::MAX_FAVOURITES;
         painter.rect_filled(l.save, 12.0, if !full && hover(l.save) { accent.gamma_multiply(0.35) } else { crate::theme::veil(if full { 0x08 } else { 0x10 }) });
         crate::icons::paint(painter, crate::icons::PLUS, egui::Rect::from_center_size(egui::pos2(l.save.left() + 28.0, l.save.center().y), egui::vec2(22.0, 22.0)), if full { theme::fg_faint() } else { accent });
-        let text = if full { "Full. Delete one to save another".to_string() } else { format!("Save this keyboard as Favourite {}", self.favs.len() + 1) };
+        let text = if full { tr("Full. Delete one to save another").to_string() } else { tf("Save this keyboard as Favourite {0}", &[&(self.favs.len() + 1)]) };
         painter.text(egui::pos2(l.save.left() + 56.0, l.save.center().y), egui::Align2::LEFT_CENTER, text, font, if full { theme::fg_faint() } else { theme::fg_primary() });
     }
 

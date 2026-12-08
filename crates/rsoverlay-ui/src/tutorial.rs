@@ -12,6 +12,8 @@
 //! panel; when it's done, [`Tutorial::is_active`] is false and the shell
 //! does no work for it at all.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::theme;
 
 /// Steps in the walkthrough.
@@ -63,7 +65,7 @@ impl Controller {
     fn grip(self) -> &'static str {
         match self {
             Self::Index | Self::Touch => "grip",
-            Self::Vive | Self::Wmr => "grip button",
+            Self::Vive | Self::Wmr => tr("grip button"),
             Self::Generic => "grip",
         }
     }
@@ -82,7 +84,7 @@ impl Controller {
         match self {
             Self::Index => Some("A"),
             Self::Touch => Some("X"),
-            Self::Vive | Self::Wmr => Some("menu button"),
+            Self::Vive | Self::Wmr => Some(tr("menu button")),
             Self::Generic => None,
         }
     }
@@ -192,41 +194,37 @@ impl Tutorial {
         let side = if self.wrist_side.is_empty() { "left" } else { self.wrist_side };
         match i {
             0 => Step {
-                title: "Point and click",
-                body: "Aim your controller's laser at this card and pull the trigger. That's a click, and it's how everything here works.".into(),
-                hint: "Press Next with the trigger to carry on.".into(),
+                title: tr("Point and click"),
+                body: tr("Aim your controller's laser at this card and pull the trigger. That's a click, and it's how everything here works.").into(),
+                hint: tr("Press Next with the trigger to carry on.").into(),
             },
             1 => Step {
-                title: "Your wrist",
-                body: format!("Look at your {side} wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest."),
-                hint: "Point at it to carry on.".into(),
+                title: tr("Your wrist"),
+                body: tf("Look at your {0} wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.", &[&side]),
+                hint: tr("Point at it to carry on.").into(),
             },
             2 => Step {
-                title: "Bring a window in",
-                body: "Press Add on your wrist, then pick a monitor or an open window. It appears in front of you.".into(),
-                hint: "Windows on the wrist shows or hides them again.".into(),
+                title: tr("Bring a window in"),
+                body: tr("Press Add on your wrist, then pick a monitor or an open window. It appears in front of you.").into(),
+                hint: tr("Windows on the wrist shows or hides them again.").into(),
             },
             3 => Step {
-                title: "Move and resize",
-                body: format!(
-                    "Hold {} on a panel to carry it. Push the {} up or down to bring it closer or further, left or right to resize.",
-                    c.grip(),
-                    c.stick()
-                ),
-                hint: "You can also drag a window's corner. Its bar docks it to a hand, your head or the room.".into(),
+                title: tr("Move and resize"),
+                body: tf("Hold {0} on a panel to carry it. Push the {1} up or down to bring it closer or further, left or right to resize.", &[&c.grip(), &c.stick()]),
+                hint: tr("You can also drag a window's corner. Its bar docks it to a hand, your head or the room.").into(),
             },
             4 => Step {
-                title: "Keyboard and voice",
-                body: "Tap a text box and the keyboard opens, or press Keyboard on your wrist. The mic key on it types what you say.".into(),
-                hint: "Try the Keyboard button to carry on.".into(),
+                title: tr("Keyboard and voice"),
+                body: tr("Tap a text box and the keyboard opens, or press Keyboard on your wrist. The mic key on it types what you say.").into(),
+                hint: tr("Try the Keyboard button to carry on.").into(),
             },
             _ => Step {
-                title: "You're set",
+                title: tr("You're set"),
                 body: match c.dashboard_button() {
-                    Some(b) => format!("Open the dashboard by double-pressing {b} on your left controller, or with Dashboard on your wrist. Settings has the rest."),
-                    None => "Open the dashboard with Dashboard on your wrist. Settings has the rest.".into(),
+                    Some(b) => tf("Open the dashboard by double-pressing {0} on your left controller, or with Dashboard on your wrist. Settings has the rest.", &[&b]),
+                    None => tr("Open the dashboard with Dashboard on your wrist. Settings has the rest.").into(),
                 },
-                hint: "Settings > Help shows this tutorial again.".into(),
+                hint: tr("Settings > Help shows this tutorial again.").into(),
             },
         }
     }
@@ -249,7 +247,7 @@ impl Tutorial {
             ui.horizontal(|ui| {
                 ui.label(egui::RichText::new(format!("{} of {}", step + 1, STEPS)).size(theme::SIZE_CAPTION + 1.0).color(accent));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    let skip = egui::Button::new(egui::RichText::new("Skip tutorial").size(theme::SIZE_CAPTION + 2.0).color(theme::fg_muted())).min_size(egui::vec2(0.0, 28.0));
+                    let skip = egui::Button::new(egui::RichText::new(tr("Skip tutorial")).size(theme::SIZE_CAPTION + 2.0).color(theme::fg_muted())).min_size(egui::vec2(0.0, 28.0));
                     if ui.add(skip).clicked() {
                         go = Some(Nav::Skip);
                     }
@@ -264,13 +262,13 @@ impl Tutorial {
                 ui.add_space(left);
             }
             ui.horizontal(|ui| {
-                let back = egui::Button::new(egui::RichText::new("Back").size(16.0)).min_size(egui::vec2(96.0, 38.0));
+                let back = egui::Button::new(egui::RichText::new(tr("Back")).size(16.0)).min_size(egui::vec2(96.0, 38.0));
                 if ui.add_enabled(step > 0, back).clicked() {
                     go = Some(Nav::Back);
                 }
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     let last = step + 1 >= STEPS;
-                    let label = if last { "Done" } else { "Next" };
+                    let label = if last { tr("Done") } else { tr("Next") };
                     let next = egui::Button::new(egui::RichText::new(label).size(16.0).color(theme::bg_root())).fill(accent).min_size(egui::vec2(110.0, 38.0));
                     if ui.add(next).clicked() {
                         go = Some(Nav::Next);

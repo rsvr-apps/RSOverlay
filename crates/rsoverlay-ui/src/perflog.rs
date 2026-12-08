@@ -1,5 +1,7 @@
 //! Settings › Performance log: record how games ran, and look back.
 
+#[allow(unused_imports)]
+use crate::i18n::{tf, tr};
 use crate::icons;
 use crate::theme;
 use rsoverlay_core::perflog::{self, Summary};
@@ -92,17 +94,17 @@ impl PerfLog {
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
             crate::views::card_header(ui, icons::PULSE, "Performance log", accent);
-            ui.checkbox(&mut self.enabled, "Record how games run in VR")
-                .on_hover_text("Frame rate, CPU and GPU frame times, reprojection, load and GPU temperature, once a second. Stays on this PC.");
+            ui.checkbox(&mut self.enabled, tr("Record how games run in VR"))
+                .on_hover_text(tr("Frame rate, CPU and GPU frame times, reprojection, load and GPU temperature, once a second. Stays on this PC."));
             if self.enabled {
                 ui.label(theme::body_muted(&match &self.recording {
-                    Some(g) => format!("Recording {g}"),
-                    None => "Waiting for a game in VR".into(),
+                    Some(g) => tf("Recording {0}", &[&g]),
+                    None => tr("Waiting for a game in VR").into(),
                 }));
             }
             if self.sessions.is_empty() {
                 if !self.enabled {
-                    ui.label(theme::body_muted("Off. Turn it on to see how each session went, and what slowed it down."));
+                    ui.label(theme::body_muted(tr("Off. Turn it on to see how each session went, and what slowed it down.")));
                 }
                 return;
             }
@@ -127,12 +129,12 @@ impl PerfLog {
             }
             ui.add_space(4.0);
             ui.horizontal(|ui| {
-                if self.sessions.len() > SHORT_LIST && ui.button(if self.all { "Show fewer" } else { "Show all" }).clicked() {
+                if self.sessions.len() > SHORT_LIST && ui.button(if self.all { tr("Show fewer") } else { tr("Show all") }).clicked() {
                     self.all = !self.all;
                 }
                 if ui
-                    .button("Open folder")
-                    .on_hover_text("One CSV per session (a row per second) for a spreadsheet. The last 100 sessions are kept.")
+                    .button(tr("Open folder"))
+                    .on_hover_text(tr("One CSV per session (a row per second) for a spreadsheet. The last 100 sessions are kept."))
                     .clicked()
                 {
                     rsoverlay_core::update::open_performance_folder();
@@ -184,7 +186,7 @@ fn details(ui: &mut egui::Ui, s: &Summary, accent: egui::Color32) -> bool {
     ui.painter().text(
         inner.left_bottom(),
         egui::Align2::LEFT_BOTTOM,
-        format!("fps over time, line = {:.0} Hz", s.hz),
+        tf("fps over time, line = {0} Hz", &[&format!("{:.0}", s.hz)]),
         egui::FontId::proportional(theme::SIZE_CAPTION),
         theme::fg_muted(),
     );
@@ -200,23 +202,23 @@ fn details(ui: &mut egui::Ui, s: &Summary, accent: egui::Color32) -> bool {
         .on_hover_text(tip);
     };
     let budget = 1000.0 / s.hz.max(1.0);
-    const TIP: &str = "Typical (half the frames are faster) and the slowest 1%. Red when the typical frame takes longer than the headset allows";
-    line(ui, "GPU frame", format!("{:.1} ms · slowest 1% {:.1}", s.gpu_ms[0], s.gpu_ms[1]), s.gpu_ms[0] > budget, TIP);
-    line(ui, "CPU frame", format!("{:.1} ms · slowest 1% {:.1}", s.cpu_ms[0], s.cpu_ms[1]), s.cpu_ms[0] > budget, TIP);
+    const TIP: &str = "Typical (half the frames are faster) and the slowest 1%. Red when the typical frame takes longer than the headset allows"; // i18n: keys
+    line(ui, tr("GPU frame"), format!("{:.1} ms · slowest 1% {:.1}", s.gpu_ms[0], s.gpu_ms[1]), s.gpu_ms[0] > budget, tr(TIP));
+    line(ui, tr("CPU frame"), format!("{:.1} ms · slowest 1% {:.1}", s.cpu_ms[0], s.cpu_ms[1]), s.cpu_ms[0] > budget, tr(TIP));
     let rp = s.reprojected_pct();
-    line(ui, "Reprojected", format!("{rp:.1}% · {} dropped", s.dropped), rp > 10.0, "Frames SteamVR had to reuse because the game wasn't ready in time");
+    line(ui, tr("Reprojected"), format!("{rp:.1}% · {} dropped", s.dropped), rp > 10.0, tr("Frames SteamVR had to reuse because the game wasn't ready in time"));
     let pct = |v: Option<f32>| v.map_or("–".to_string(), |v| format!("{v:.0}%"));
-    line(ui, "Average load", format!("GPU {} · core {}", pct(s.gpu_pct), pct(s.core_pct)), false, "While the game was running; core = the busiest CPU core");
+    line(ui, tr("Average load"), tf("GPU {0} · core {1}", &[&pct(s.gpu_pct), &pct(s.core_pct)]), false, tr("While the game was running; core = the busiest CPU core"));
     if s.vram_max.is_some() || s.gpu_temp_max.is_some() {
         let v = s.vram_max.map(rsoverlay_sysinfo::format_bytes);
         let t = s.gpu_temp_max.map(|t| format!("{t:.0} °C"));
-        line(ui, "GPU peak", v.into_iter().chain(t).collect::<Vec<_>>().join(" · "), false, "The most video memory in use and the hottest the GPU got");
+        line(ui, tr("GPU peak"), v.into_iter().chain(t).collect::<Vec<_>>().join(" · "), false, tr("The most video memory in use and the hottest the GPU got"));
     }
     ui.horizontal(|ui| {
         if let Some(w) = s.held_back_by() {
-            ui.label(egui::RichText::new(format!("Held back mostly by the {w}")).color(theme::DANGER));
+            ui.label(egui::RichText::new(tf("Held back mostly by the {0}", &[&w])).color(theme::DANGER));
         }
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.small_button("Delete").clicked()).inner
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| ui.small_button(tr("Delete")).clicked()).inner
     })
     .inner
 }
