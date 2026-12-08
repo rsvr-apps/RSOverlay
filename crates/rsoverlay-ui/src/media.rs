@@ -61,7 +61,7 @@ impl MediaWorker {
                     // wrist without a cover for the whole song. Ask again
                     // every 2 s, for up to a minute.
                     art_retry += 1;
-                    if art_retry % 4 == 0 && art_retry <= 120 {
+                    if art_retry.is_multiple_of(4) && art_retry <= 120 {
                         art = art_look();
                     }
                 }
