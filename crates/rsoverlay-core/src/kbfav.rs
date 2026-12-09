@@ -3,7 +3,10 @@
 //! bar. Up to [`MAX_FAVOURITES`], stored in `config.toml`.
 //!
 //! The pose is a world pose, like a layout slot's keyboard (M53): a
-//! favourite that sits on your desk stays on your desk.
+//! favourite that sits on your desk stays on your desk. A favourite can
+//! instead follow your view (placed where it sat relative to where you
+//! looked when it was saved), and can go with a layout slot (loading the
+//! slot applies it).
 
 use serde::{Deserialize, Serialize};
 
@@ -41,6 +44,14 @@ pub struct KbFavourite {
     pub auto_repeat: bool,
     /// VRChat chatbox mode.
     pub vrchat: bool,
+    /// The pose relative to your level view when it was saved (row-major
+    /// 3x4). `None` in favourites saved before this existed.
+    pub head: Option<[[f32; 4]; 3]>,
+    /// Apply it relative to where you look now ([`Self::head`]) instead
+    /// of at its place in the room.
+    pub follow_head: bool,
+    /// Layout slot (0-based) that applies this favourite when loaded.
+    pub slot: Option<usize>,
 }
 
 impl Default for KbFavourite {
@@ -54,6 +65,9 @@ impl Default for KbFavourite {
             pinned: false,
             auto_repeat: false,
             vrchat: false,
+            head: None,
+            follow_head: false,
+            slot: None,
         }
     }
 }
@@ -72,6 +86,11 @@ impl KbFavourite {
     fn sane(&self) -> bool {
         self.pose.iter().flatten().all(|v| v.is_finite())
     }
+
+    /// Follows your view, and can (it has a view-relative pose).
+    pub fn follows_head(&self) -> bool {
+        self.follow_head && self.head.is_some()
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -89,14 +108,46 @@ impl KbFavourites {
         self.list.truncate(MAX_FAVOURITES);
         for i in 0..self.list.len() {
             let f = &mut self.list[i];
+            if f.head.is_some_and(|h| !h.iter().flatten().all(|v| v.is_finite())) {
+                f.head = None;
+            }
+            f.follow_head &= f.head.is_some();
+            f.slot = f.slot.filter(|s| *s < crate::layouts::SLOTS);
+            let f = &mut self.list[i];
             f.width = if f.width.is_finite() { f.width.clamp(MIN_WIDTH_M, MAX_WIDTH_M) } else { 0.75 };
             f.opacity = if f.opacity.is_finite() { f.opacity.clamp(MIN_OPACITY, 1.0) } else { 1.0 };
             let name = clean_name(&f.name);
             let taken: Vec<&str> = self.list[..i].iter().map(|o| o.name.as_str()).collect();
             let name = if name.is_empty() || taken.contains(&name.as_str()) { auto_name(&taken) } else { name };
             self.list[i].name = name;
+            // One favourite per slot: the first keeps it.
+            if let Some(s) = self.list[i].slot {
+                if self.list[..i].iter().any(|o| o.slot == Some(s)) {
+                    self.list[i].slot = None;
+                }
+            }
         }
         self
+    }
+
+    /// Link favourite `i` to layout `slot` (or unlink with `None`); a
+    /// slot goes with one favourite, so any other link to it is dropped.
+    pub fn set_slot(&mut self, i: usize, slot: Option<usize>) {
+        if i >= self.list.len() {
+            return;
+        }
+        let slot = slot.filter(|s| *s < crate::layouts::SLOTS);
+        if slot.is_some() {
+            for f in self.list.iter_mut().filter(|f| f.slot == slot) {
+                f.slot = None;
+            }
+        }
+        self.list[i].slot = slot;
+    }
+
+    /// The favourite that goes with layout `slot`.
+    pub fn for_slot(&self, slot: usize) -> Option<usize> {
+        self.list.iter().position(|f| f.slot == Some(slot))
     }
 
     pub fn is_full(&self) -> bool {
@@ -241,5 +292,50 @@ mod tests {
     fn summary_reads_well() {
         let f = KbFavourite { size: KbSize::Full, width: 0.75, opacity: 0.8, ..Default::default() };
         assert_eq!(f.summary(), "Full · 75 cm · 80%");
+    }
+
+    #[test]
+    fn a_slot_goes_with_one_favourite() {
+        let mut f = KbFavourites::default();
+        f.add(fav(0.7));
+        f.add(fav(0.8));
+        f.set_slot(0, Some(2));
+        assert_eq!(f.for_slot(2), Some(0));
+        f.set_slot(1, Some(2));
+        assert_eq!((f.list[0].slot, f.for_slot(2)), (None, Some(1)));
+        f.set_slot(1, Some(99));
+        assert_eq!(f.list[1].slot, None, "no such slot");
+        assert_eq!(f.for_slot(2), None);
+        f.set_slot(7, Some(1)); // no such favourite: nothing happens
+        assert_eq!(f.for_slot(1), None);
+    }
+
+    #[test]
+    fn hand_edited_links_and_view_poses_are_cleaned_up() {
+        let mut a = fav(0.7);
+        a.slot = Some(3);
+        a.follow_head = true; // but no view pose: can't follow
+        let mut b = fav(0.8);
+        b.slot = Some(3); // taken by the first
+        b.head = Some([[f32::NAN; 4]; 3]);
+        b.follow_head = true;
+        let mut c = fav(0.9);
+        c.slot = Some(42);
+        c.head = Some([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, -0.4], [0.0, 0.0, 1.0, -0.5]]);
+        c.follow_head = true;
+        let f = KbFavourites { list: vec![a, b, c] }.sanitized();
+        assert_eq!(f.list.iter().map(|x| x.slot).collect::<Vec<_>>(), [Some(3), None, None]);
+        assert_eq!(f.list.iter().map(|x| x.follows_head()).collect::<Vec<_>>(), [false, false, true]);
+        assert!(f.list[1].head.is_none());
+    }
+
+    #[test]
+    fn old_favourites_load_in_the_room_and_unlinked() {
+        let f: KbFavourites = toml::from_str("[[list]]
+name = \"Desk\"
+width = 0.8
+").unwrap();
+        let f = f.sanitized();
+        assert_eq!((f.list[0].head, f.list[0].follow_head, f.list[0].slot), (None, false, None));
     }
 }

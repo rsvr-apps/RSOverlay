@@ -215,6 +215,9 @@ pub fn seed_dev_view(
     dev.notif.muted = nc.muted_apps.clone();
     dev.notif.desktop = nc.desktop_toasts;
     dev.notif.heavy_avatars = nc.heavy_avatars;
+    dev.notif.network = nc.network;
+    dev.notif.network_token = nc.network_token.clone();
+    dev.notif.network_at_start = (nc.network, nc.network_token.clone());
     dev.notif.app_sounds = nc.app_sounds.clone();
     dev.notif.files = rsoverlay_audio::alerts::list_sound_files(&rsoverlay_core::config::sounds_dir());
     dev.vr_state = cfg.vr_state.clone();
@@ -382,6 +385,7 @@ pub fn play_mic_cues(dev: &mut rsoverlay_ui::views::DevView, discord: Option<&dy
     // Discord's own mute follows what the user did (not Windows-side or
     // voice typing changes).
     crate::discord_mute::forward(&events, &dev.mic_cfg, discord);
+    crate::discord_mute::press_buttons(&mut dev.discord_presses, &dev.mic_cfg, discord);
     if dev.mic_cfg.sounds {
         // Several in one frame: the last state is what you should hear.
         if let Some(e) = events.iter().rev().find(|e| e.cause != Cause::Voice) {
@@ -497,6 +501,8 @@ pub fn config_from_dev_view(
         sound_low_battery: b,
         desktop_toasts: dev.notif.desktop,
         heavy_avatars: dev.notif.heavy_avatars,
+        network: dev.notif.network,
+        network_token: dev.notif.network_token.clone(),
         muted_apps: dev.notif.muted.clone(),
         app_sounds: dev.notif.app_sounds.clone(),
     };
@@ -1743,6 +1749,8 @@ mod config_roundtrip_tests {
             sound_low_battery: "none".into(),
             desktop_toasts: true,
             heavy_avatars: true,
+            network: true,
+            network_token: "0123456789abcdef0123456789abcdef".into(),
             muted_apps: vec!["VRCX".into()],
             app_sounds: [("Chatty".to_string(), "none".to_string()), ("VRCX".to_string(), "ping.wav".to_string())].into(),
         };

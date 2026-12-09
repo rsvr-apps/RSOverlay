@@ -511,7 +511,9 @@ fn run_main() -> Result<()> {
     let notify_rx = if args.no_notify {
         None
     } else {
-        let cfg = NotifyConfig { bind: args.notify_bind };
+        let n = &config.notifications;
+        let token = n.network_token.trim();
+        let cfg = NotifyConfig { bind: args.notify_bind, network_token: (n.network && !token.is_empty()).then(|| token.to_string()) };
         Some(spawn_notify(&rt_handle, cfg))
     };
 

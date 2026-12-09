@@ -12,8 +12,24 @@ modification.
 - Also XSOverlay's older UDP API on the same port: one JSON notification per
   datagram (same fields), as the XSNotifications library sends it — used by
   e.g. the XSOverlay VRChat Parser.
-- Auth: localhost is unauthenticated by default; non-localhost origins require
-  a bearer token configured in `%APPDATA%\RSOverlay\config.toml`.
+- Auth: apps on the same PC need nothing. Other devices are refused unless
+  the user turns on Settings › Notifications › **Accept notifications from
+  other devices**; then the WebSocket listens on every interface and other
+  devices must send the token shown there, as `?token=<token>` in the URL or
+  an `Authorization: Bearer <token>` header (401 otherwise). The UDP API
+  can't carry a token and stays on `127.0.0.1`.
+
+## Discovery (mDNS)
+
+While network access is on, the server is advertised over mDNS / DNS-SD:
+
+- Service type: `_rsoverlay._tcp.local.`, instance `RSOverlay <host>`
+- Port: the server's port (42069)
+- TXT: `path=/api/v1/send`, `api=xsoverlay` (the message shape below),
+  `auth=token`
+
+The token is never advertised: a companion app asks the user for it once
+(Settings › Notifications › Copy).
 
 ## Message shape
 

@@ -127,7 +127,6 @@ Devices ({0} hidden)	Dispositivos ({0} ocultos)
 Dim filter	Filtro de escurecimento
 Discord	Discord
 Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add "Toggle Mute" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.	O Discord não tem uma tecla de mudo própria: no Discord, abra Configurações de Usuário > Atalhos, adicione "Alternar Mudo" e grave uma combinação que nada mais use (F13 a F24 são seguras), depois digite a mesma aqui. O RSOverlay a aperta sempre que você silencia ou reativa com o botão Mic ou o mapeamento (nos modos de segurar, ao apertar e ao soltar), então o Discord também mostra o mudo vermelho. O microfone do seu Windows fica silenciado de qualquer jeito; o mudo do Discord só muda o ícone dele e o que o servidor mostra. O RSOverlay não vê o estado do Discord: se você clicar no mudo do próprio Discord à mão, os dois saem de sincronia, e mais um toque em Mic acerta tudo.
-Discord's key	Tecla do Discord
 Distance	Distância
 Distance walked	Distância percorrida
 Dock	Acoplar
@@ -724,3 +723,29 @@ Imported. Settings: {0} · controller binding sets: {1}	Importado. Ajustes: {0} 
 Attach rsoverlay.log when you report a problem	Anexe o rsoverlay.log ao relatar um problema
 The log files help us find bugs: attach rsoverlay.log to your report	Os arquivos de log nos ajudam a encontrar bugs: anexe o rsoverlay.log ao seu relato
 Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.	Seus próprios temas de cores: um arquivo .toml cada. Um arquivo inicial com as cores atuais é criado lá para você.
+Accept notifications from other devices	Aceitar notificações de outros dispositivos
+Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.	Aplicado onde ficava na sua visão ao salvar, para onde quer que você olhe agora. Desativado: volta ao lugar dele na sala.
+Applies the next time RSOverlay starts.	Vale na próxima vez que o RSOverlay iniciar.
+Apps that don't look for RSOverlay by themselves: ws://<this PC's address>:42069/api/v1/send?token=<token>	Apps que não encontram o RSOverlay sozinhos: ws://<endereço deste PC>:42069/api/v1/send?token=<token>
+Copy the token to paste into the app	Copiar o token para colar no app
+Deafen	Surdo
+Devices using the old token are refused from the next start	Dispositivos com o token antigo são recusados a partir da próxima inicialização
+Discord and Deafen buttons on the wrist toolbar. They press the keys you set for "Toggle Mute" and "Toggle Deafen" in Discord (User Settings > Keybinds), so they only change Discord, not your Windows mic. Each button shows once its key is set. RSOverlay can't see Discord's state, so the buttons don't light up.	Botões Discord e Surdo na barra do pulso. Eles apertam as teclas que você definiu para "Toggle Mute" e "Toggle Deafen" no Discord (Configurações de Usuário > Atalhos), então só mudam o Discord, não o microfone do Windows. Cada botão aparece quando sua tecla está definida. O RSOverlay não vê o estado do Discord, por isso os botões não acendem.
+Discord buttons on the wrist	Botões do Discord no pulso
+Discord's deafen key	Tecla de ensurdecer do Discord
+Discord's mute key	Tecla de mudo do Discord
+Follows your view	Segue sua visão
+Gather every open window into a tidy grid in front of you	Reúne todas as janelas abertas numa grade organizada na sua frente
+Grid	Grade
+Layout slot	Slot de layout
+Lets apps on your phone or another PC on the same network send notifications to RSOverlay. They find it by themselves (mDNS, as _rsoverlay._tcp) and must send the token below. Apps on this PC never need it. Windows may ask once whether RSOverlay may use the network.	Permite que apps do seu celular ou de outro PC na mesma rede enviem notificações ao RSOverlay. Eles o encontram sozinhos (mDNS, como _rsoverlay._tcp) e precisam enviar o token abaixo. Apps deste PC nunca precisam dele. O Windows pode perguntar uma vez se o RSOverlay pode usar a rede.
+Loading this layout slot also applies this favourite. A slot goes with one favourite.	Carregar este slot de layout também aplica este favorito. Um slot vai com um só favorito.
+New token	Novo token
+Presses Discord's Toggle Deafen key: you stop hearing Discord, and it mutes you too	Aperta a tecla "Toggle Deafen" do Discord: você deixa de ouvir o Discord, e ele também silencia você
+Presses Discord's Toggle Mute key: mutes or unmutes you in Discord only	Aperta a tecla "Toggle Mute" do Discord: silencia ou reativa você só no Discord
+Saved by an older version: save it again from the keyboard's star in VR to use this.	Salvo por uma versão antiga: salve de novo pela estrela do teclado no VR para usar.
+Token	Token
+Type the combination you gave "Toggle Deafen" in Discord to show the Deafen button.	Digite a combinação que você deu a "Toggle Deafen" no Discord para mostrar o botão Surdo.
+live	ativo
+muted	mudo
+{0}: {1}. {2}. Mode and sounds: Settings > Microphone	{0}: {1}. {2}. Modo e sons: Configurações > Microfone

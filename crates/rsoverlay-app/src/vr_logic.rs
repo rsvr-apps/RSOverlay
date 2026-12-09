@@ -63,6 +63,47 @@ pub(crate) fn arc_poses(eye: Vec3A, fwd: Vec3A, widths: &[f32], radius: f32, gap
         .collect()
 }
 
+/// Columns of the Grid arrangement for `n` windows: one row up to three,
+/// then as square as it gets (4 → 2×2, 5-9 → 3 wide, more → 4 wide).
+pub(crate) fn grid_cols(n: usize) -> usize {
+    match n {
+        0..=3 => n.max(1),
+        4 => 2,
+        5..=9 => 3,
+        _ => 4,
+    }
+}
+
+/// Widest a Grid row wraps around you (radians, about 100°): a wider
+/// row moves out instead.
+const GRID_MAX_ARC: f32 = 1.75;
+
+/// "Grid": windows (`sizes`: width, height in metres, in reading order)
+/// in rows of [`grid_cols`], each row an arc around the eye, rows
+/// stacked `gap` apart and the whole grid centred `drop` below eye
+/// height. Poses in the view frame (eye at the origin, −Z ahead). Sizes
+/// stay as they are; the radius is `min_radius`, or more when the widest
+/// row would wrap past [`GRID_MAX_ARC`].
+pub(crate) fn grid_poses(sizes: &[(f32, f32)], gap: f32, drop: f32, min_radius: f32) -> Vec<Affine3A> {
+    if sizes.is_empty() {
+        return Vec::new();
+    }
+    let rows: Vec<&[(f32, f32)]> = sizes.chunks(grid_cols(sizes.len())).collect();
+    let row_w = |r: &[(f32, f32)]| r.iter().map(|s| s.0).sum::<f32>() + gap * r.len().saturating_sub(1) as f32;
+    let widest = rows.iter().map(|r| row_w(r)).fold(0.0, f32::max);
+    let radius = (widest / GRID_MAX_ARC).max(min_radius);
+    let heights: Vec<f32> = rows.iter().map(|r| r.iter().map(|s| s.1).fold(0.0, f32::max)).collect();
+    let total = heights.iter().sum::<f32>() + gap * (rows.len() - 1) as f32;
+    let mut top = drop + total / 2.0;
+    let mut out = Vec::with_capacity(sizes.len());
+    for (r, h) in rows.iter().zip(&heights) {
+        let widths: Vec<f32> = r.iter().map(|s| s.0).collect();
+        out.extend(arc_poses(Vec3A::ZERO, Vec3A::NEG_Z, &widths, radius, gap, top - h / 2.0));
+        top -= h + gap;
+    }
+    out
+}
+
 /// Degrees between the head's gaze and the direction to `p`.
 pub(crate) fn gaze_angle(hmd: &Affine3A, p: Vec3A) -> f32 {
     let gaze = -hmd.matrix3.z_axis;
@@ -2434,5 +2475,56 @@ mod session_id_tests {
         let a = super::steamvr_session_id().expect("SteamVR running");
         println!("session {a}");
         assert_eq!(super::steamvr_session_id().as_ref(), Some(&a));
+    }
+}
+
+#[cfg(test)]
+mod grid_tests {
+    use super::*;
+
+    #[test]
+    fn columns_stay_near_square() {
+        let cols: Vec<usize> = (0..=12).map(grid_cols).collect();
+        assert_eq!(cols, [1, 1, 2, 3, 2, 3, 3, 3, 3, 3, 4, 4, 4]);
+    }
+
+    #[test]
+    fn rows_stack_top_down_left_to_right_without_overlap() {
+        let sizes = [(1.0, 0.6), (0.8, 0.45), (1.2, 0.7), (0.9, 0.5), (0.5, 0.3)];
+        let gap = 0.05;
+        let p = grid_poses(&sizes, gap, -0.15, 1.25);
+        assert_eq!(p.len(), 5);
+        // 3 + 2: the first row above the second, centred on -0.15.
+        let (r1, r2) = (p[0].translation.y, p[3].translation.y);
+        assert!(r1 > r2);
+        assert!((r1 - (-0.15 + (0.7 + 0.05 + 0.5) / 2.0 - 0.7 / 2.0)).abs() < 1e-4, "{r1}");
+        // Row gap: the tallest of each row, half each, plus the gap.
+        assert!(((r1 - r2) - (0.7 / 2.0 + 0.05 + 0.5 / 2.0)).abs() < 1e-4);
+        // Left to right within a row, every panel facing the eye.
+        assert!(p[0].translation.x < p[1].translation.x && p[1].translation.x < p[2].translation.x);
+        assert!(p[3].translation.x < p[4].translation.x);
+        for q in &p {
+            let to_eye = Vec3A::new(-q.translation.x, 0.0, -q.translation.z).normalize();
+            assert!(q.matrix3.z_axis.dot(to_eye) > 0.999);
+            assert!(q.translation.z < 0.0, "ahead of you");
+        }
+        // Neighbours on an arc don't overlap: chord between centres ≥ half widths.
+        for (a, b, wa, wb) in [(0, 1, 1.0, 0.8), (1, 2, 0.8, 1.2), (3, 4, 0.9, 0.5)] {
+            let d = Vec3A::new(p[b].translation.x - p[a].translation.x, 0.0, p[b].translation.z - p[a].translation.z).length();
+            assert!(d >= (wa + wb) / 2.0 * 0.97, "{a}-{b}: {d}");
+        }
+    }
+
+    #[test]
+    fn a_wide_row_moves_out_instead_of_wrapping_around() {
+        let near = grid_poses(&[(0.5, 0.3); 2], 0.05, 0.0, 1.0);
+        assert!((near[0].translation.length() - 1.0).abs() < 1e-3);
+        let wide = grid_poses(&[(1.5, 0.9); 3], 0.05, 0.0, 1.0);
+        let r = Vec3A::new(wide[0].translation.x, 0.0, wide[0].translation.z).length();
+        assert!(r > 2.5, "radius {r}");
+        // The outer panels stay within the arc limit either side.
+        let ang = wide[0].translation.x.atan2(-wide[0].translation.z).abs();
+        assert!(ang < GRID_MAX_ARC / 2.0, "{ang}");
+        assert!(grid_poses(&[], 0.05, 0.0, 1.0).is_empty());
     }
 }

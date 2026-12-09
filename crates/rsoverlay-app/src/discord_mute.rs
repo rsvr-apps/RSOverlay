@@ -57,6 +57,26 @@ pub fn forward(events: &[MicEvent], cfg: &MicCfg, sender: Option<&dyn KeySender>
     sent
 }
 
+/// The wrist's Discord buttons: press each queued key (mute: Discord's
+/// Toggle Mute combination, deafen: Toggle Deafen). Independent of "Also
+/// press Discord's mute key". Drains `presses`; returns how many were sent.
+pub fn press_buttons(presses: &mut Vec<rsoverlay_ui::wrist::DiscordKey>, cfg: &MicCfg, sender: Option<&dyn KeySender>) -> usize {
+    use rsoverlay_ui::wrist::DiscordKey;
+    let mut sent = 0;
+    for k in presses.drain(..) {
+        let text = match k {
+            DiscordKey::Mute => &cfg.discord_keys,
+            DiscordKey::Deafen => &cfg.discord_deafen_keys,
+        };
+        let (Some(keys), Some(sender)) = (rsoverlay_ui::views::discord_key(text), sender) else { continue };
+        match sender.send(&keys) {
+            Ok(()) => sent += 1,
+            Err(e) => tracing::warn!("Discord {k:?} key not sent: {e:#}"),
+        }
+    }
+    sent
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -123,5 +143,22 @@ mod tests {
         assert_eq!(forward(&e, &cfg(true, "f13"), None), 0);
         let f = Fake { fail: true, ..Default::default() };
         assert_eq!(forward(&e, &cfg(true, "f13"), Some(&f)), 0);
+    }
+
+    #[test]
+    fn wrist_buttons_press_their_own_key_even_without_the_mic_link() {
+        use rsoverlay_ui::wrist::DiscordKey;
+        let f = Fake::default();
+        let c = MicCfg { discord_keys: "Ctrl+Shift+F13".into(), discord_deafen_keys: "ctrl+shift+f14".into(), ..Default::default() };
+        let mut q = vec![DiscordKey::Deafen, DiscordKey::Mute];
+        assert_eq!(press_buttons(&mut q, &c, Some(&f)), 2);
+        assert!(q.is_empty());
+        let (m, d): (Shortcut, Shortcut) = ("ctrl+shift+f13".parse().unwrap(), "ctrl+shift+f14".parse().unwrap());
+        assert_eq!(*f.sent.borrow(), vec![d, m]);
+        // No deafen key: that press is dropped, the queue still drains.
+        let c = MicCfg { discord_keys: "f13".into(), ..Default::default() };
+        let mut q = vec![DiscordKey::Deafen];
+        assert_eq!(press_buttons(&mut q, &c, Some(&f)), 0);
+        assert!(q.is_empty());
     }
 }

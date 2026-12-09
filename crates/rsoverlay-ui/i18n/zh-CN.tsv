@@ -127,7 +127,6 @@ Devices ({0} hidden)	设备（已隐藏 {0} 个）
 Dim filter	调暗滤镜
 Discord	Discord
 Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add "Toggle Mute" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.	Discord 没有专用的静音键：请在 Discord 中打开“用户设置 > 按键绑定”，添加“切换静音”并录入一个没有其他用途的组合键（F13 到 F24 都很安全），然后在这里输入同一个按键。每当你用“麦克风”按钮或绑定来静音或取消静音时，RSOverlay 都会按下它（在按住模式下，按下和松开时各按一次），这样 Discord 也会显示红色的静音状态。无论如何，你的 Windows 麦克风都会被静音；Discord 的静音只会改变它的图标和服务器上显示的状态。RSOverlay 无法获知 Discord 的状态：如果你手动点了 Discord 自己的静音，两边就会不同步，再按一次“麦克风”即可恢复一致。
-Discord's key	Discord 按键
 Distance	距离
 Distance walked	步行距离
 Dock	停靠
@@ -724,3 +723,29 @@ Imported. Settings: {0} · controller binding sets: {1}	已导入。设置：{0}
 Attach rsoverlay.log when you report a problem	报告问题时请附上 rsoverlay.log
 The log files help us find bugs: attach rsoverlay.log to your report	日志文件能帮助我们找到错误：请在报告中附上 rsoverlay.log
 Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.	你自己的配色主题：每个主题一个 .toml 文件。这里会为你放一个使用当前颜色的起始文件。
+Accept notifications from other devices	接收来自其他设备的通知
+Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.	应用到保存时它在你视野中所处的位置，无论你现在看向哪里。关闭：回到它在房间里的位置。
+Applies the next time RSOverlay starts.	下次启动 RSOverlay 时生效。
+Apps that don't look for RSOverlay by themselves: ws://<this PC's address>:42069/api/v1/send?token=<token>	无法自行发现 RSOverlay 的应用：ws://<这台电脑的地址>:42069/api/v1/send?token=<令牌>
+Copy the token to paste into the app	复制令牌，粘贴到应用中
+Deafen	拒听
+Devices using the old token are refused from the next start	使用旧令牌的设备将从下次启动起被拒绝
+Discord and Deafen buttons on the wrist toolbar. They press the keys you set for "Toggle Mute" and "Toggle Deafen" in Discord (User Settings > Keybinds), so they only change Discord, not your Windows mic. Each button shows once its key is set. RSOverlay can't see Discord's state, so the buttons don't light up.	手腕工具栏上的 Discord 按钮和“拒听”按钮。它们会按下你在 Discord 中为“Toggle Mute”和“Toggle Deafen”设置的按键（用户设置 > 按键绑定），因此只影响 Discord，不影响你的 Windows 麦克风。每个按钮在设置好按键后才会显示。RSOverlay 无法获知 Discord 的状态，所以按钮不会亮起。
+Discord buttons on the wrist	手腕上的 Discord 按钮
+Discord's deafen key	Discord 拒听键
+Discord's mute key	Discord 静音键
+Follows your view	跟随视野
+Gather every open window into a tidy grid in front of you	把所有打开的窗口整齐排成网格，集中到你面前
+Grid	网格
+Layout slot	布局槽位
+Lets apps on your phone or another PC on the same network send notifications to RSOverlay. They find it by themselves (mDNS, as _rsoverlay._tcp) and must send the token below. Apps on this PC never need it. Windows may ask once whether RSOverlay may use the network.	允许手机或同一网络中另一台电脑上的应用向 RSOverlay 发送通知。它们会自动发现（mDNS，即 _rsoverlay._tcp），并且必须附带下面的令牌。这台电脑上的应用无需令牌。Windows 可能会询问一次是否允许 RSOverlay 使用网络。
+Loading this layout slot also applies this favourite. A slot goes with one favourite.	加载此布局槽位时，也会应用这个收藏。一个槽位对应一个收藏。
+New token	新令牌
+Presses Discord's Toggle Deafen key: you stop hearing Discord, and it mutes you too	按下 Discord 的“Toggle Deafen”键：你听不到 Discord，同时也会被静音
+Presses Discord's Toggle Mute key: mutes or unmutes you in Discord only	按下 Discord 的“Toggle Mute”键：只在 Discord 中静音或取消静音
+Saved by an older version: save it again from the keyboard's star in VR to use this.	由旧版本保存：请在 VR 中通过键盘上的星标重新保存后再使用。
+Token	令牌
+Type the combination you gave "Toggle Deafen" in Discord to show the Deafen button.	输入你在 Discord 中为“Toggle Deafen”设置的组合键，即可显示“拒听”按钮。
+live	开启
+muted	已静音
+{0}: {1}. {2}. Mode and sounds: Settings > Microphone	{0}：{1}。{2}。模式和声音：设置 > 麦克风

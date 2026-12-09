@@ -152,6 +152,17 @@ Last reviewed 2026-11-26. Parity detail lives in
   runs, takes the laser when it is the nearest panel, and comes back in
   front of you if you turn away. Preview: `--vr-preview --scene tutorial-1`
   to `tutorial-6`.
+- **M86 (2026-12-09):** Grid (Desktop page): every open window gathered into
+  rows in front of you, in the order opened, sizes kept (1-3 in a row, then
+  2×2, 3 wide, 4 wide; a wide row moves out instead of wrapping past ~100°).
+  Discord buttons on the wrist (Discord mute and Deafen, pressing Discord's
+  own Toggle Mute / Toggle Deafen keys; off by default, each shown once its
+  key is set). Keyboard favourites can follow your view (applied where they
+  sat relative to your level gaze when saved) and go with a layout slot
+  (loading the slot applies the favourite). Network notifications (opt-in):
+  the server also listens on the network, other devices must send a token
+  (`?token=` or `Authorization: Bearer`), the UDP API stays local, and the
+  server is advertised over mDNS as `_rsoverlay._tcp` (XSO #188).
 
 ## XSOverlay parity: remaining gaps
 
@@ -159,9 +170,10 @@ Ranked by value ÷ cost; full table in [XSO_PARITY.md](XSO_PARITY.md).
 
 See [XSO_PARITY.md](XSO_PARITY.md) › Remaining gaps.
 
-## Linux (next up)
+## Linux
 
-Moved ahead of translating the UI by the owner on 2026-12-01. Desktop
+Shipped for all four apps (status below). Moved ahead of translating the UI
+by the owner on 2026-12-01. Desktop
 Linux (x86_64) with SteamVR first, for all four rsvr-apps; native Steam
 Frame builds come after. Done app by app, smallest first, so the shared
 SteamVR-on-Linux plumbing is proven on the easy one:
@@ -256,14 +268,12 @@ OVRAS's keyboard tools (RSOverlay's keyboard already covers them).
 - **Notifications polish.** History (also as a pop-out widget),
   clear-all, VR size / offset, per-app mute and per-app sounds (M83)
   shipped. *XSO #127/#128/#131.*
-- **Per-layout keyboard presets. Favourites shipped (M82).** Layout slots
-  already store the keyboard pose (M53); the keyboard now also has up to
-  five favourites with a quick-switch star. Not done: a favourite that
-  follows a layout slot, and favourites relative to the head instead of
-  the world. *XSO #185/#316/#337; OVR #6.*
-- **Service discovery via mDNS** so companion apps autoconnect to the
-  notification server (XSO #188).
-- **Discord button bar** (mute / deafen) next to the media controls
+- **Per-layout keyboard presets. Shipped (M82, M86).** Up to five
+  favourites with a quick-switch star; a favourite can go with a layout
+  slot and can follow your view. *XSO #185/#316/#337; OVR #6.*
+- **Service discovery via mDNS. Shipped (M86),** with opt-in network
+  access and a token (XSO #188).
+- **Discord buttons. Shipped (M86):** Discord mute and Deafen on the wrist
   (XSO #119/#120).
 - **Hand-tracking input** (OVR #5): fingertip typing via OpenXR
   skeletal tracking.

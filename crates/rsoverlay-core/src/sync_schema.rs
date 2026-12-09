@@ -72,6 +72,9 @@ pub static SCHEMA: Schema = Schema {
         "render",
         "notify",
         "preview",
+        // Network notifications: this PC's server and its secret token.
+        "notifications.network",
+        "notifications.network_token",
         // Where the overlay sits, the wrist pose, the dashboard pose.
         "placement",
         "vr_state",

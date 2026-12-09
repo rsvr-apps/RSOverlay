@@ -665,6 +665,13 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
             {
                 sources.wall_request = true;
             }
+            if sources.open_count > 1
+                && pill(ui, tr("Grid"), false, accent)
+                    .on_hover_text(tr("Gather every open window into a tidy grid in front of you"))
+                    .clicked()
+            {
+                sources.grid_request = true;
+            }
             if monitors > 0
                 && pill(ui, tr("Big screen"), false, accent)
                     .on_hover_text(tr("Your main monitor as one large curved screen in front of you, pinned"))

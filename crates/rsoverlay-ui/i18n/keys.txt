@@ -17,6 +17,7 @@ AMOLED
 Accent color
 Accent colour follows the album art while music plays
 Accent, cards, placement, night light, VR, macros — back to defaults
+Accept notifications from other devices
 Accessibility
 Accurate
 Add
@@ -31,6 +32,9 @@ Also get pre-release builds for testers (may be less stable). On by default when
 Also press Discord's mute key
 Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.
 Appearance
+Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.
+Applies the next time RSOverlay starts.
+Apps that don't look for RSOverlay by themselves: ws://<this PC's address>:42069/api/v1/send?token=<token>
 Apps that send notifications show up here.
 Apps you hid from this list: show them again to open or unhide one
 Asks GitHub at startup and every few hours (one anonymous request).
@@ -97,6 +101,7 @@ Controller bindings
 Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key
 Controller vibration on clicks and grabs (0% = off)
 Copy
+Copy the token to paste into the app
 Core
 Couldn't install it yet: {0}. Nothing was changed; it tries again at the next check.
 Couldn't open the DJ window (too many windows open?)
@@ -116,6 +121,7 @@ Darkens everything you see, games and the dashboard too, on top of your headset'
 Darkens the image so the clock stays easy to read
 Dashboard
 Date
+Deafen
 Default
 Default compact set
 Default follows the sounds above. Silent still shows the toast, just without sound; to hide an app's toasts too, use Mute in the history. An app that asks for no sound stays silent.
@@ -126,10 +132,14 @@ Desktop and window capture
 Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share.
 Devices
 Devices ({0} hidden)
+Devices using the old token are refused from the next start
 Dim filter
 Discord
+Discord and Deafen buttons on the wrist toolbar. They press the keys you set for "Toggle Mute" and "Toggle Deafen" in Discord (User Settings > Keybinds), so they only change Discord, not your Windows mic. Each button shows once its key is set. RSOverlay can't see Discord's state, so the buttons don't light up.
+Discord buttons on the wrist
 Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add "Toggle Mute" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.
-Discord's key
+Discord's deafen key
+Discord's mute key
 Distance
 Distance walked
 Dock
@@ -159,6 +169,7 @@ Focus
 Focus mode: hold back notifications and dim the windows you aren't looking at
 Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard
 Follow Windows / your desktop: AMOLED when it's dark, Light when it's light
+Follows your view
 For a button on your controller, bind "Microphone mute / push-to-talk" in SteamVR's controller bindings (nothing is bound by default).
 For noticeably shaky hands
 For shaky hands: the laser holds still while you aim and stays quick when you move on purpose. Stronger also lets a click wobble more before it becomes a drag.
@@ -190,10 +201,12 @@ Game frame rate / headset refresh rate (SteamVR)
 Game frames per second / your headset's refresh rate
 Gamepad
 Gamepad shortcuts
+Gather every open window into a tidy grid in front of you
 General
 Gentle
 Grab smoothing
 Grab this panel and drop it onto another widget to merge them into tabs
+Grid
 HMD
 HMD-locked
 Haptics only (silent)
@@ -258,12 +271,14 @@ Laser angle
 Laser beams
 Laser hand
 Layout
+Layout slot
 Layout slots
 Layouts
 Layouts are saved and loaded from inside VR. Slots saved there show up here.
 Left
 Left hand
 Less
+Lets apps on your phone or another PC on the same network send notifications to RSOverlay. They find it by themselves (mDNS, as _rsoverlay._tcp) and must send the token below. Apps on this PC never need it. Windows may ask once whether RSOverlay may use the network.
 Lets friends open the project page (Discord hides it on your own view)
 Light
 Light background, white cards, dark text
@@ -273,6 +288,7 @@ Load at VR startup
 Load this slot
 Load this slot at startup
 Loading audio devices
+Loading this layout slot also applies this favourite. A slot goes with one favourite.
 Local build: update checks are off (only release builds update).
 Long-press for right click
 Long-press time
@@ -320,6 +336,7 @@ Mutes your system microphone itself, so Discord, VRChat and every other app go s
 My theme
 Native Rust — no browser engine
 New
+New token
 New version
 Next
 Next slot
@@ -402,6 +419,8 @@ Press Add on your wrist, then pick a monitor or an open window. It appears in fr
 Press Next with the trigger to carry on.
 Press to mute, press again to unmute. RSOverlay leaves the mute as you set it, also when it closes.
 Pressed now: {0}
+Presses Discord's Toggle Deafen key: you stop hearing Discord, and it mutes you too
+Presses Discord's Toggle Mute key: mutes or unmutes you in Discord only
 Previous
 Previous settings saved as {0}
 Previous slot
@@ -459,6 +478,7 @@ Save here
 Save report
 Save the current arrangement here
 Save this keyboard as Favourite {0}
+Saved by an older version: save it again from the keyboard's star in VR to use this.
 Saved keyboard set-ups: where it floats, its size and layout, opacity, pin, repeat and VRChat mode. In VR, tap the star on the keyboard's bar to save the current one or switch.
 Saved panel layouts
 Saves ready-to-paste text for VRChat's report form to Documents and opens it
@@ -569,12 +589,14 @@ Tilt on: a held window rotates with your controller (twist or tilt your wrist). 
 Tilt panels with the controller
 Tilt the laser up/down to match how you hold your controller
 Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)
+Token
 Touch input
 Touch input for windows
 Tracker
 True black everywhere: unlit pixels on OLED headsets
 Try again
 Try the Keyboard button to carry on.
+Type the combination you gave "Toggle Deafen" in Discord to show the Deafen button.
 Type the combination you gave "Toggle Mute" in Discord. The key also reaches the game in front of you, so pick one it ignores.
 Typical (half the frames are faster) and the slowest 1%. Red when the typical frame takes longer than the headset allows
 Ultra
@@ -688,9 +710,11 @@ hold: real
 input injection unavailable in this mode
 is running
 kraft
+live
 looking for windows…
 menu button
 message VRChat chatbox…
+muted
 no audio output device
 no battery-reporting devices
 no macros — hit Edit to add one
@@ -718,6 +742,7 @@ white
 ws bind
 {0} battery low
 {0} widget
+{0}: {1}. {2}. Mode and sounds: Settings > Microphone
 ~{0} left
 ★ startup
 ⚡ Headset {0}% · charging

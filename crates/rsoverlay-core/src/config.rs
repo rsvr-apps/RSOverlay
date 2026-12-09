@@ -236,12 +236,16 @@ pub struct MicCfg {
     pub discord_mute: bool,
     /// The key combination set in Discord (User Settings > Keybinds >
     /// Toggle Mute), e.g. `ctrl+shift+f13`. Empty = nothing is sent.
+    /// Also what the wrist's Discord button presses.
     pub discord_keys: String,
+    /// Discord's Toggle Deafen combination, pressed by the wrist's
+    /// Deafen button. Empty = the button stays hidden.
+    pub discord_deafen_keys: String,
 }
 
 impl Default for MicCfg {
     fn default() -> Self {
-        Self { mode: MicMode::Toggle, sounds: true, voice_unmute: true, discord_mute: false, discord_keys: String::new() }
+        Self { mode: MicMode::Toggle, sounds: true, voice_unmute: true, discord_mute: false, discord_keys: String::new(), discord_deafen_keys: String::new() }
     }
 }
 
@@ -393,6 +397,13 @@ pub struct NotificationsCfg {
     /// Warn when someone in VRChat loads an avatar heavy enough to lag
     /// everyone (read from VRChat's own log; see `vrcwatch`).
     pub heavy_avatars: bool,
+    /// Accept notifications from other devices on the network (they
+    /// must send [`Self::network_token`]) and advertise the server over
+    /// mDNS. Read at start-up.
+    pub network: bool,
+    /// The token other devices send. Empty until network access is first
+    /// turned on.
+    pub network_token: String,
     /// Apps (their `sourceApp`) whose notifications skip the toast and
     /// sound; they still land in history.
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -403,6 +414,24 @@ pub struct NotificationsCfg {
     /// Kept after the plain fields: a TOML table must come last.
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub app_sounds: std::collections::BTreeMap<String, String>,
+}
+
+/// A fresh token for network notifications: 128 random bits as 32 hex
+/// digits (from the OS's random source).
+pub fn new_token() -> String {
+    let mut b = [0u8; 16];
+    if getrandom::getrandom(&mut b).is_err() {
+        // No OS randomness (shouldn't happen): fall back to std's
+        // per-process random keys mixed with the time.
+        use std::hash::{BuildHasher, Hasher};
+        for (i, chunk) in b.chunks_mut(8).enumerate() {
+            let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+            h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos()));
+            h.write_usize(i);
+            chunk.copy_from_slice(&h.finish().to_le_bytes());
+        }
+    }
+    b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
 impl Default for NotificationsCfg {
@@ -418,6 +447,8 @@ impl Default for NotificationsCfg {
             sound_low_battery: "builtin".into(),
             desktop_toasts: false,
             heavy_avatars: true,
+            network: false,
+            network_token: String::new(),
             muted_apps: Vec::new(),
             app_sounds: Default::default(),
         }

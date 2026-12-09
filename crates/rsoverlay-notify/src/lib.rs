@@ -5,6 +5,7 @@
 //! matrix live in `docs/NOTIFICATION_API.md`.
 
 pub mod desktop;
+pub mod mdns;
 pub mod server;
 
 pub use server::{spawn, NotifyChannel, NotifyConfig};

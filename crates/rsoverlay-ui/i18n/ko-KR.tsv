@@ -127,7 +127,6 @@ Devices ({0} hidden)	기기 ({0}개 숨김)
 Dim filter	디밍 필터
 Discord	Discord
 Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add "Toggle Mute" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.	Discord에는 자체 음소거 키가 없어요. Discord의 사용자 설정 > 단축키에서 "음소거 전환"을 추가하고 다른 곳에서 쓰지 않는 조합(F13~F24가 안전해요)을 기록한 다음, 같은 키를 여기에 입력하세요. 마이크 버튼이나 바인딩으로 음소거하거나 해제할 때마다 RSOverlay가 그 키를 눌러서 Discord에도 빨간 음소거 표시가 떠요(누르고 있는 동안 동작하는 모드에서는 누를 때와 뗄 때). Windows 마이크는 어느 쪽이든 음소거되고, Discord의 음소거는 아이콘과 서버에 보이는 상태만 바꿔요. RSOverlay는 Discord의 상태를 볼 수 없어서, Discord에서 직접 음소거를 누르면 둘이 어긋나요. 이때는 마이크를 한 번 더 누르면 맞춰져요.
-Discord's key	Discord 키
 Distance	거리
 Distance walked	이동 거리
 Dock	도킹
@@ -724,3 +723,29 @@ Imported. Settings: {0} · controller binding sets: {1}	가져왔어요. 설정:
 Attach rsoverlay.log when you report a problem	문제를 신고할 때 rsoverlay.log를 첨부하세요
 The log files help us find bugs: attach rsoverlay.log to your report	로그 파일은 버그를 찾는 데 도움이 됩니다. 신고에 rsoverlay.log를 첨부하세요
 Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.	나만의 색상 테마: 테마마다 .toml 파일 하나. 현재 색상으로 된 시작 파일이 만들어집니다.
+Accept notifications from other devices	다른 기기의 알림 받기
+Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.	저장할 때 시야에서 있던 위치에 적용되고, 지금 어디를 보고 있든 같아요. 끄면 방 안의 원래 자리로 돌아가요.
+Applies the next time RSOverlay starts.	RSOverlay를 다음에 시작할 때 적용돼요.
+Apps that don't look for RSOverlay by themselves: ws://<this PC's address>:42069/api/v1/send?token=<token>	RSOverlay를 스스로 찾지 못하는 앱: ws://<이 PC의 주소>:42069/api/v1/send?token=<토큰>
+Copy the token to paste into the app	토큰을 복사해서 앱에 붙여넣기
+Deafen	헤드셋 끄기
+Devices using the old token are refused from the next start	이전 토큰을 쓰는 기기는 다음 시작부터 거부돼요
+Discord and Deafen buttons on the wrist toolbar. They press the keys you set for "Toggle Mute" and "Toggle Deafen" in Discord (User Settings > Keybinds), so they only change Discord, not your Windows mic. Each button shows once its key is set. RSOverlay can't see Discord's state, so the buttons don't light up.	손목 도구 모음의 Discord 버튼과 헤드셋 끄기 버튼이에요. Discord에서 "Toggle Mute"와 "Toggle Deafen"에 설정한 키(사용자 설정 > 단축키)를 눌러서, Windows 마이크가 아니라 Discord만 바뀌어요. 각 버튼은 키를 설정하면 나타나요. RSOverlay는 Discord의 상태를 볼 수 없어서 버튼이 켜지지 않아요.
+Discord buttons on the wrist	손목의 Discord 버튼
+Discord's deafen key	Discord 헤드셋 끄기 키
+Discord's mute key	Discord 음소거 키
+Follows your view	시야를 따라감
+Gather every open window into a tidy grid in front of you	열려 있는 창을 모두 앞쪽에 깔끔한 격자로 모으기
+Grid	격자
+Layout slot	레이아웃 슬롯
+Lets apps on your phone or another PC on the same network send notifications to RSOverlay. They find it by themselves (mDNS, as _rsoverlay._tcp) and must send the token below. Apps on this PC never need it. Windows may ask once whether RSOverlay may use the network.	휴대폰이나 같은 네트워크의 다른 PC에 있는 앱이 RSOverlay로 알림을 보낼 수 있게 해요. 앱이 스스로 찾고(mDNS, _rsoverlay._tcp로) 아래 토큰을 함께 보내야 해요. 이 PC의 앱은 토큰이 필요 없어요. Windows가 RSOverlay의 네트워크 사용을 허용할지 한 번 물어볼 수 있어요.
+Loading this layout slot also applies this favourite. A slot goes with one favourite.	이 레이아웃 슬롯을 불러오면 이 즐겨찾기도 함께 적용돼요. 슬롯 하나에 즐겨찾기 하나가 연결돼요.
+New token	새 토큰
+Presses Discord's Toggle Deafen key: you stop hearing Discord, and it mutes you too	Discord의 "Toggle Deafen" 키를 눌러요. Discord 소리가 안 들리고, 내 마이크도 음소거돼요
+Presses Discord's Toggle Mute key: mutes or unmutes you in Discord only	Discord의 "Toggle Mute" 키를 눌러요. Discord에서만 음소거하거나 해제해요
+Saved by an older version: save it again from the keyboard's star in VR to use this.	이전 버전에서 저장됨: 사용하려면 VR 키보드의 별에서 다시 저장하세요.
+Token	토큰
+Type the combination you gave "Toggle Deafen" in Discord to show the Deafen button.	헤드셋 끄기 버튼을 표시하려면 Discord에서 "Toggle Deafen"에 지정한 조합을 입력하세요.
+live	켜짐
+muted	음소거됨
+{0}: {1}. {2}. Mode and sounds: Settings > Microphone	{0}: {1}. {2}. 모드와 소리: 설정 > 마이크

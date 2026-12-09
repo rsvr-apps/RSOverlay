@@ -1411,6 +1411,9 @@ mod imp {
         // Keyboard favourites: the list the keyboard shows, and an applied
         // favourite gliding into place.
         let mut kb_favs_seen = rsoverlay_core::kbfav::KbFavourites::default();
+        // A favourite to apply on the keyboard's next frame (a layout slot
+        // that goes with it was loaded).
+        let mut kb_fav_pending: Option<usize> = None;
         let mut kb_glide: Option<crate::vr_logic::Glide> = None;
         // VR keyboard → RSOverlay's own text fields: events typed this
         // frame go to the panel whose field has focus (1 = dashboard,
@@ -3249,7 +3252,8 @@ mod imp {
                     kb.set_base_tex(&gpu, shape);
                     kb.set_width(&overlay, kb.width_m * r);
                 }
-                match kf.fav {
+                // A layout slot that goes with a favourite applies it here.
+                match kf.fav.or_else(|| kb_fav_pending.take().map(rsoverlay_ui::vrkeyboard::FavAction::Apply)) {
                     Some(rsoverlay_ui::vrkeyboard::FavAction::Save) => {
                         if let Some(p) = kb_pose {
                             let fav = rsoverlay_core::kbfav::KbFavourite {
@@ -3261,6 +3265,11 @@ mod imp {
                                 pinned: keyboard.locked_pos,
                                 auto_repeat: keyboard.auto_repeat,
                                 vrchat: keyboard.vrchat,
+                                // Also where it sits from your view, for
+                                // "Follows your view" (Settings).
+                                head: hmd.as_ref().map(|h| from_affine(&(view_frame(&to_affine(h)).inverse() * p)).m),
+                                follow_head: false,
+                                slot: None,
                             };
                             keyboard.fav_current = dev_view.kb_favs.add(fav);
                         }
@@ -3284,7 +3293,10 @@ mod imp {
                             keyboard.auto_repeat = f.auto_repeat;
                             keyboard.vrchat = f.vrchat;
                             dev_view.kb_prefs.opacity = f.opacity.clamp(0.2, 1.0);
-                            let to = to_affine(&HmdMatrix34_t { m: f.pose });
+                            let to = match (f.follows_head().then_some(f.head).flatten(), &hmd) {
+                                (Some(rel), Some(h)) => view_frame(&to_affine(h)) * to_affine(&HmdMatrix34_t { m: rel }),
+                                _ => to_affine(&HmdMatrix34_t { m: f.pose }),
+                            };
                             match kb_pose.filter(|_| !dev_view.reduce_motion) {
                                 Some(from) => kb_glide = Some(crate::vr_logic::Glide { from, to, w0: kb.width_m, w1: f_width, t0: time }),
                                 None => {
@@ -3363,6 +3375,34 @@ mod imp {
                 }
             }
             prof.mark("wall");
+            // ── Grid: every open window gathered into rows in front of
+            // you, in the order they were opened; sizes kept.
+            if std::mem::take(&mut dev_view.sources.grid_request) {
+                if let Some(h) = &hmd {
+                    let mut order: Vec<usize> = (0..wins.len()).collect();
+                    order.sort_by_key(|&k| wins[k].seq);
+                    let sizes: Vec<(f32, f32)> = order
+                        .iter()
+                        .map(|&k| {
+                            let p = &wins[k].panel;
+                            (p.width_m, p.width_m * p.points.y / p.points.x.max(1.0))
+                        })
+                        .collect();
+                    let view = view_frame(&to_affine(h));
+                    for (pose, k) in grid_poses(&sizes, WALL_GAP_M, DASH_DROP_M, WALL_RADIUS_M).into_iter().zip(order) {
+                        let pose = view * pose;
+                        let w = &mut wins[k];
+                        w.rel = None;
+                        w.attach = Attach::World;
+                        w.group = None;
+                        w.world = pose;
+                        if let Err(e) = overlay.set_transform_absolute(w.panel.handle, &from_affine(&pose)) {
+                            warn!("grid: place: {e:#}");
+                        }
+                    }
+                    info!("grid: {} windows gathered", sizes.len());
+                }
+            }
             // ── Big screen: the main monitor, large and curved, ahead.
             if std::mem::take(&mut dev_view.sources.big_screen_request) {
                 if let Some(h) = &hmd {
@@ -3892,11 +3932,13 @@ mod imp {
                 }
             }
             dev_view.open_windows = wins.iter().filter_map(|w| w.mirror.as_ref().map(|m| m.source.clone())).collect();
+            dev_view.sources.open_count = wins.len();
 
             prof.mark("windows");
             // ── Layouts: save / load / favourite / clear. The favourite
             // loads once tracking is up.
             let mut load_now: Option<(String, rsoverlay_core::layouts::Layout)> = None;
+            let mut load_slot: Option<usize> = None;
             if hmd.is_some() {
                 if let Some(i) = favorite_pending.take() {
                     if dev_view.layouts.slot(i).is_some() {
@@ -3923,6 +3965,7 @@ mod imp {
                     }
                     LayoutAction::Load(i) => {
                         load_now = dev_view.layouts.slot(i).cloned().map(|l| (format!("slot {}", i + 1), l));
+                        load_slot = Some(i);
                     }
                 }
                 if let Err(e) = dev_view.layouts.save(&layouts_path) {
@@ -4018,6 +4061,13 @@ mod imp {
                     kb_pose = Some(p);
                     dev_view.show_keyboard = true;
                     kb.set_visible(&overlay, true);
+                }
+                if let Some(f) = load_slot.and_then(|s| dev_view.kb_favs.for_slot(s)) {
+                    dev_view.show_keyboard = true;
+                    kb.set_visible(&overlay, true);
+                    kb.last_render = f64::NEG_INFINITY;
+                    kb_fav_pending = Some(f);
+                    info!("layout {what}: keyboard favourite {:?}", dev_view.kb_favs.list[f].name);
                 }
                 // A docked partner whose window isn't open any more.
                 prune_groups(&mut wins);

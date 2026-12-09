@@ -26,7 +26,7 @@ Last reviewed: M77 (2026-11-26).
 | Attach overlay to world / head / left hand / right hand | ✅ | M44 windows, M46 widgets, M59 dashboard; grabbing a docked panel undocks it |
 | Layout mode (unpinned windows hide with the dashboard, pinned stay) | ✅ | M70: Pin on every window / widget toolbar, saved with layouts; toggle in Settings › VR panels |
 | Hide while the SteamVR dashboard is open | ✅ | M70 (IVROverlay IsDashboardVisible), on by default |
-| Gather overlays + recenter | 🟡 | Recenter arcs every world panel (and the keyboard) in front of you; All monitors arranges monitors on an arc (M75); no grid view |
+| Gather overlays + recenter | ✅ | Recenter arcs every world panel (and the keyboard) in front of you; All monitors arranges monitors on an arc (M75); Grid gathers every open window into rows in front of you (M86) |
 | Curved overlays | ✅ | M24, Big screen M75, saved with layouts |
 | Curve bias | ⛔ | OpenVR's overlay curvature has no bias parameter; faking it would mean warping textures ourselves |
 | Clip angle (hide when viewed edge-on) | ✅ | M44, default 60°, every panel |

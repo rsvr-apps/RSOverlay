@@ -127,7 +127,6 @@ Devices ({0} hidden)	デバイス（{0}件非表示）
 Dim filter	減光フィルター
 Discord	Discord
 Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add "Toggle Mute" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right.	Discord には専用のミュートキーがありません。Discord でユーザー設定 > キー設定を開き、「ミュート切り替え」を追加して、ほかで使っていないキーの組み合わせ（F13～F24 なら安全です）を登録し、同じものをここに入力してください。RSOverlay は、マイクボタンまたはバインディングでミュート／解除するたびにそのキーを押すので（ホールド系のモードでは押したときと離したとき）、Discord にも赤いミュート表示が出ます。Windows のマイクはどちらの場合もミュートされ、Discord のミュートはアイコンとサーバーでの表示が変わるだけです。RSOverlay は Discord の状態を確認できないため、Discord 側のミュートを手動で操作すると両者がずれます。その場合はマイクをもう一度押すと元に戻ります。
-Discord's key	Discord のキー
 Distance	距離
 Distance walked	歩いた距離
 Dock	ドック
@@ -724,3 +723,29 @@ Imported. Settings: {0} · controller binding sets: {1}	インポートしまし
 Attach rsoverlay.log when you report a problem	問題を報告するときは rsoverlay.log を添付してください
 The log files help us find bugs: attach rsoverlay.log to your report	ログファイルはバグの発見に役立ちます。報告に rsoverlay.log を添付してください
 Your own colour themes: one .toml file each. A starting file with the current colours is put there for you.	独自のカラーテーマ：1 つにつき .toml ファイル 1 つ。現在の色で作られた最初のファイルが用意されます。
+Accept notifications from other devices	ほかのデバイスからの通知を受け付ける
+Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.	保存したときに視界のどこにあったかの位置に適用され、今どこを見ていても同じです。オフ：部屋の中の元の位置に戻ります。
+Applies the next time RSOverlay starts.	次回 RSOverlay を起動したときに反映されます。
+Apps that don't look for RSOverlay by themselves: ws://<this PC's address>:42069/api/v1/send?token=<token>	RSOverlay を自分で見つけられないアプリ：ws://<この PC のアドレス>:42069/api/v1/send?token=<トークン>
+Copy the token to paste into the app	トークンをコピーしてアプリに貼り付ける
+Deafen	スピーカーミュート
+Devices using the old token are refused from the next start	古いトークンを使っているデバイスは、次回の起動から拒否されます
+Discord and Deafen buttons on the wrist toolbar. They press the keys you set for "Toggle Mute" and "Toggle Deafen" in Discord (User Settings > Keybinds), so they only change Discord, not your Windows mic. Each button shows once its key is set. RSOverlay can't see Discord's state, so the buttons don't light up.	手首ツールバーの Discord ボタンとスピーカーミュートボタンです。Discord で「Toggle Mute」と「Toggle Deafen」に設定したキー（ユーザー設定 > キー設定）を押すので、変わるのは Discord だけで、Windows のマイクは変わりません。各ボタンはキーを設定すると表示されます。RSOverlay は Discord の状態を確認できないため、ボタンは点灯しません。
+Discord buttons on the wrist	手首の Discord ボタン
+Discord's deafen key	Discord のスピーカーミュートキー
+Discord's mute key	Discord のミュートキー
+Follows your view	視界に追従
+Gather every open window into a tidy grid in front of you	開いているウィンドウをすべて目の前にきれいなグリッドで集める
+Grid	グリッド
+Layout slot	レイアウトスロット
+Lets apps on your phone or another PC on the same network send notifications to RSOverlay. They find it by themselves (mDNS, as _rsoverlay._tcp) and must send the token below. Apps on this PC never need it. Windows may ask once whether RSOverlay may use the network.	スマートフォンや同じネットワーク上の別の PC のアプリから、RSOverlay に通知を送れるようにします。アプリは自動で見つけ（mDNS、_rsoverlay._tcp として）、下のトークンを付けて送る必要があります。この PC 上のアプリにはトークンは不要です。Windows から、RSOverlay のネットワーク利用を許可するか一度確認されることがあります。
+Loading this layout slot also applies this favourite. A slot goes with one favourite.	このレイアウトスロットを読み込むと、このお気に入りも適用されます。1 つのスロットに対応するお気に入りは 1 つです。
+New token	新しいトークン
+Presses Discord's Toggle Deafen key: you stop hearing Discord, and it mutes you too	Discord の「Toggle Deafen」キーを押します。Discord の音が聞こえなくなり、自分もミュートされます
+Presses Discord's Toggle Mute key: mutes or unmutes you in Discord only	Discord の「Toggle Mute」キーを押します。Discord 上でのみミュート／解除します
+Saved by an older version: save it again from the keyboard's star in VR to use this.	古いバージョンで保存されています。使うには VR のキーボードの星からもう一度保存してください。
+Token	トークン
+Type the combination you gave "Toggle Deafen" in Discord to show the Deafen button.	スピーカーミュートボタンを表示するには、Discord で「Toggle Deafen」に設定したキーの組み合わせを入力してください。
+live	オン
+muted	ミュート中
+{0}: {1}. {2}. Mode and sounds: Settings > Microphone	{0}：{1}。{2}。モードと音：設定 > マイク

@@ -202,6 +202,10 @@ pub struct SourcePicker {
     pub wall_request: bool,
     /// "Big screen": the main monitor as one large curved screen.
     pub big_screen_request: bool,
+    /// "Grid": gather every open window into a grid in front of you.
+    pub grid_request: bool,
+    /// Windows open in VR now (set by the app; Grid shows from two).
+    pub open_count: usize,
     /// Linux: the desktop portal can share screens and windows (set by
     /// the app). Windows lists everything itself and leaves this false.
     pub share_available: bool,
@@ -476,6 +480,8 @@ pub struct DevView {
     volume: crate::volume::VolumeCard,
     /// Settings › Microphone (mute mode, cue sound, voice typing).
     pub mic_cfg: rsoverlay_core::config::MicCfg,
+    /// Wrist Discord buttons pressed, for the app to send (and drain).
+    pub discord_presses: Vec<crate::wrist::DiscordKey>,
     /// The system mic mute (None until the app starts it, so screenshots
     /// and tests never touch the real microphone).
     mic: Option<rsoverlay_audio::micmute::SystemMicController>,
@@ -686,6 +692,7 @@ impl Default for DevView {
             show_volume: true,
             volume: crate::volume::VolumeCard::default(),
             mic_cfg: Default::default(),
+            discord_presses: Vec::new(),
             mic: None,
             mic_events: Vec::new(),
             demo_mic: None,
@@ -1154,6 +1161,7 @@ impl DevView {
         let mic_status = self.mic_status();
         let data = crate::wrist::WristData {
             mic: mic_status.as_ref().filter(|m| m.present).map(|m| crate::wrist::MicShown { muted: m.muted, mode: self.mic_cfg.mode, device: &m.device }),
+            discord: [discord_key(&self.mic_cfg.discord_keys).is_some(), discord_key(&self.mic_cfg.discord_deafen_keys).is_some()],
             batteries: &shown_batteries,
             estimates: &est,
             title: media.map(|m| m.title.as_str()),
@@ -1209,6 +1217,9 @@ impl DevView {
             if let Some(m) = &mut self.mic {
                 m.click();
             }
+        }
+        if let Some(k) = act.discord {
+            self.discord_presses.push(k);
         }
         if act.toggle_focus {
             self.focus_mode = !self.focus_mode;
@@ -1347,7 +1358,7 @@ impl DevView {
             "Keyboard" => keyboard_card(ui, &mut self.kb_prefs, &mut self.kb_favs, accent),
             "Microphone" => {
                 let st = self.mic_status();
-                microphone_card(ui, &mut self.mic_cfg, st.as_ref(), &mut self.bindings_requested, accent);
+                microphone_card(ui, &mut self.mic_cfg, st.as_ref(), &mut self.bindings_requested, (&mut self.wrist_buttons, &mut self.wrist_compact), accent);
             }
             "Accessibility" => accessibility_card(ui, &mut self.cursor_smoothing, &mut self.vr_ui_scale, &mut self.vr_show_lasers, &mut self.vr_laser_angle, &mut self.vr_pointer_size, &mut self.reduce_motion, accent),
             "Wrist look" => wrist_look_card(ui, &mut self.clock_format, &mut self.date_format, &mut self.wrist_bg, &mut self.media_theme, accent),
@@ -2564,6 +2575,32 @@ fn keyboard_favourites(ui: &mut egui::Ui, favs: &mut rsoverlay_core::kbfav::KbFa
                 delete = Some(i);
             }
         });
+        ui.indent(("kb-fav-opts", i), |ui| {
+            ui.horizontal_wrapped(|ui| {
+                let f = &mut favs.list[i];
+                let can_follow = f.head.is_some();
+                let tip = if can_follow {
+                    tr("Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.")
+                } else {
+                    tr("Saved by an older version: save it again from the keyboard's star in VR to use this.")
+                };
+                ui.add_enabled(can_follow, egui::Checkbox::new(&mut f.follow_head, tr("Follows your view"))).on_hover_text(tip).on_disabled_hover_text(tip);
+                ui.label(theme::body_muted(tr("Layout slot")));
+                let current = f.slot;
+                let name = |s: Option<usize>| s.map_or_else(|| tr("None").to_string(), |s| tf("Slot {0}", &[&(s + 1)]));
+                let mut pick = current;
+                egui::ComboBox::from_id_source(("kb-fav-slot", i)).selected_text(name(current)).show_ui(ui, |ui| {
+                    for s in std::iter::once(None).chain((0..rsoverlay_core::layouts::SLOTS).map(Some)) {
+                        ui.selectable_value(&mut pick, s, name(s));
+                    }
+                })
+                .response
+                .on_hover_text(tr("Loading this layout slot also applies this favourite. A slot goes with one favourite."));
+                if pick != current {
+                    favs.set_slot(i, pick);
+                }
+            });
+        });
     }
     if let Some(i) = delete {
         favs.remove(i);
@@ -2636,9 +2673,39 @@ fn voice_typing(ui: &mut egui::Ui, kb: &mut KeyboardPrefs) {
     );
 }
 
+/// A Discord key combination as typed in Settings (`None`: empty or not
+/// a combination).
+pub fn discord_key(text: &str) -> Option<rsoverlay_input::Shortcut> {
+    text.trim().to_ascii_lowercase().parse().ok()
+}
+
+/// A labelled box for a Discord key combination, red while it doesn't parse.
+fn discord_key_field(ui: &mut egui::Ui, label: &str, keys: &mut String) {
+    ui.horizontal(|ui| {
+        ui.label(theme::body_muted(label));
+        let err = (!keys.trim().is_empty()).then(|| keys.trim().to_ascii_lowercase().parse::<rsoverlay_input::Shortcut>().err()).flatten();
+        let resp = ui.add(
+            egui::TextEdit::singleline(keys)
+                .desired_width(150.0)
+                .hint_text("ctrl+shift+f13")
+                .text_color(if err.is_some() { theme::DANGER } else { theme::fg_primary() }),
+        );
+        if let Some(e) = &err {
+            resp.on_hover_text(e.to_string());
+        }
+    });
+}
+
 /// Settings › Microphone: what the wrist Mic button and its SteamVR
 /// binding do.
-fn microphone_card(ui: &mut egui::Ui, cfg: &mut rsoverlay_core::config::MicCfg, status: Option<&rsoverlay_audio::micmute::MicStatus>, bindings: &mut bool, accent: egui::Color32) {
+fn microphone_card(
+    ui: &mut egui::Ui,
+    cfg: &mut rsoverlay_core::config::MicCfg,
+    status: Option<&rsoverlay_audio::micmute::MicStatus>,
+    bindings: &mut bool,
+    wrist: (&mut u16, &mut u32),
+    accent: egui::Color32,
+) {
     use rsoverlay_core::config::MicMode;
     theme::card().show(ui, |ui| {
         ui.set_width(ui.available_width());
@@ -2672,26 +2739,36 @@ fn microphone_card(ui: &mut egui::Ui, cfg: &mut rsoverlay_core::config::MicCfg, 
             .on_hover_text(tr("While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first."));
         ui.checkbox(&mut cfg.discord_mute, tr("Also press Discord's mute key"))
             .on_hover_text(tr("Discord has no mute key of its own: in Discord, open User Settings > Keybinds, add \"Toggle Mute\" and record a combination nothing else uses (F13 to F24 are safe), then type the same one here. RSOverlay presses it whenever you mute or unmute with the Mic button or the binding (in the hold modes, on press and on release), so Discord shows its red mute too. Your Windows mic is muted either way; Discord's mute only changes its icon and what the server shows. RSOverlay can't see Discord's state: if you click Discord's own mute by hand the two get out of step, and one more press of Mic puts them right."));
-        if cfg.discord_mute {
-            ui.horizontal(|ui| {
-                ui.label(theme::body_muted(tr("Discord's key")));
-                let err = (!cfg.discord_keys.trim().is_empty()).then(|| cfg.discord_keys.trim().to_ascii_lowercase().parse::<rsoverlay_input::Shortcut>().err()).flatten();
-                let resp = ui.add(
-                    egui::TextEdit::singleline(&mut cfg.discord_keys)
-                        .desired_width(150.0)
-                        .hint_text("ctrl+shift+f13")
-                        .text_color(if err.is_some() { theme::DANGER } else { theme::fg_primary() }),
-                );
-                if let Some(e) = &err {
-                    resp.on_hover_text(e.to_string());
-                }
-            });
+        let (buttons, compact) = wrist;
+        let mut on_wrist = *buttons & crate::wrist::compact::DISCORD_BUTTONS != 0 || *compact & crate::wrist::compact::DISCORD_COMPACT != 0;
+        if ui
+            .checkbox(&mut on_wrist, tr("Discord buttons on the wrist"))
+            .on_hover_text(tr("Discord and Deafen buttons on the wrist toolbar. They press the keys you set for \"Toggle Mute\" and \"Toggle Deafen\" in Discord (User Settings > Keybinds), so they only change Discord, not your Windows mic. Each button shows once its key is set. RSOverlay can't see Discord's state, so the buttons don't light up."))
+            .changed()
+        {
+            use crate::wrist::compact::{DISCORD_BUTTONS, DISCORD_COMPACT};
+            if on_wrist {
+                *buttons |= DISCORD_BUTTONS;
+                *compact |= DISCORD_COMPACT;
+            } else {
+                *buttons &= !DISCORD_BUTTONS;
+                *compact &= !DISCORD_COMPACT;
+            }
+        }
+        if cfg.discord_mute || on_wrist {
+            discord_key_field(ui, tr("Discord's mute key"), &mut cfg.discord_keys);
             if cfg.discord_keys.trim().is_empty() {
                 ui.label(theme::body_muted(tr("Type the combination you gave \"Toggle Mute\" in Discord. The key also reaches the game in front of you, so pick one it ignores.")));
             }
         }
+        if on_wrist {
+            discord_key_field(ui, tr("Discord's deafen key"), &mut cfg.discord_deafen_keys);
+            if cfg.discord_deafen_keys.trim().is_empty() {
+                ui.label(theme::body_muted(tr("Type the combination you gave \"Toggle Deafen\" in Discord to show the Deafen button.")));
+            }
+        }
         if let Some(s) = status {
-            let text = if !s.present { tr("No microphone found").to_string() } else { format!("{}: {}", s.device, if s.muted { "muted" } else { "live" }) };
+            let text = if !s.present { tr("No microphone found").to_string() } else { format!("{}: {}", s.device, if s.muted { tr("muted") } else { tr("live") }) };
             ui.label(theme::body_muted(&text));
         }
         ui.add_space(2.0);
@@ -2767,11 +2844,16 @@ pub struct NotificationPrefs {
     pub desktop: bool,
     /// Warn about VRChat avatars heavy enough to lag everyone.
     pub heavy_avatars: bool,
+    /// Accept notifications from other devices (with the token).
+    pub network: bool,
+    pub network_token: String,
+    /// What the server started with (changes apply at the next start).
+    pub network_at_start: (bool, String),
 }
 
 impl Default for NotificationPrefs {
     fn default() -> Self {
-        Self { size_m: 0.30, offset_y: -0.12, distance_m: 0.65, volume: 0.6, sounds: std::array::from_fn(|_| "builtin".into()), files: Vec::new(), muted: Vec::new(), app_sounds: Default::default(), desktop: false, heavy_avatars: true }
+        Self { size_m: 0.30, offset_y: -0.12, distance_m: 0.65, volume: 0.6, sounds: std::array::from_fn(|_| "builtin".into()), files: Vec::new(), muted: Vec::new(), app_sounds: Default::default(), desktop: false, heavy_avatars: true, network: false, network_token: String::new(), network_at_start: (false, String::new()) }
     }
 }
 
@@ -2808,6 +2890,38 @@ impl NotificationPrefs {
             Some(choice) => Some((kind, Some(choice.to_string()))),
             None => Some((kind, None)),
         }
+    }
+}
+
+/// Settings › Notifications: accept notifications from other devices on
+/// the network (a token, an mDNS advert). Applies at the next start.
+fn network_notifications(ui: &mut egui::Ui, n: &mut NotificationPrefs) {
+    if ui
+        .checkbox(&mut n.network, tr("Accept notifications from other devices"))
+        .on_hover_text(tr("Lets apps on your phone or another PC on the same network send notifications to RSOverlay. They find it by themselves (mDNS, as _rsoverlay._tcp) and must send the token below. Apps on this PC never need it. Windows may ask once whether RSOverlay may use the network."))
+        .changed()
+        && n.network
+        && n.network_token.trim().is_empty()
+    {
+        n.network_token = rsoverlay_core::config::new_token();
+    }
+    if n.network {
+        ui.horizontal_wrapped(|ui| {
+            ui.label(theme::body_muted(tr("Token")));
+            ui.label(egui::RichText::new(&n.network_token).monospace());
+            if ui.small_button(tr("Copy")).on_hover_text(tr("Copy the token to paste into the app")).clicked() {
+                ui.output_mut(|o| o.copied_text = n.network_token.clone());
+            }
+            if ui.small_button(tr("New token")).on_hover_text(tr("Devices using the old token are refused from the next start")).clicked() {
+                n.network_token = rsoverlay_core::config::new_token();
+            }
+        });
+        ui.label(theme::caption(tr("Apps that don't look for RSOverlay by themselves: ws://<this PC's address>:42069/api/v1/send?token=<token>")));
+    }
+    let now = (n.network, if n.network { n.network_token.clone() } else { String::new() });
+    let then = (n.network_at_start.0, if n.network_at_start.0 { n.network_at_start.1.clone() } else { String::new() });
+    if now != then {
+        ui.label(theme::body_muted(tr("Applies the next time RSOverlay starts.")));
     }
 }
 
@@ -2863,6 +2977,8 @@ fn notifications_card(
                 });
             }
         }
+        ui.add_space(6.0);
+        network_notifications(ui, n);
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.label(theme::body_muted(tr("Sound volume")));

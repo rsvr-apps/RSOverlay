@@ -33,11 +33,11 @@ use chrono::Local;
 /// Bits of the compact-wrist mask (`VrCfg::wrist_compact`).
 pub mod compact {
     /// Action names, bit i = action i (shared with the full-toolbar mask).
-    pub const ACTION_NAMES: [&str; 10] = ["Add", "Recenter", "Keyboard", "Dashboard", "Layouts", "Settings", "Close all", "Focus", "Windows", "Mic"]; // i18n: keys
+    pub const ACTION_NAMES: [&str; 12] = ["Add", "Recenter", "Keyboard", "Dashboard", "Layouts", "Settings", "Close all", "Focus", "Windows", "Mic", "Discord", "Deafen"]; // i18n: keys
     /// Number of action buttons (bit i of the full-toolbar mask).
     pub const ACTIONS: usize = ACTION_NAMES.len();
     /// Every action bit of the full-toolbar mask.
-    pub const ALL_ACTIONS: u16 = 0x3FF;
+    pub const ALL_ACTIONS: u16 = 0xFFF;
     /// Full toolbar default: Add … Settings + Windows + Mic; Close all
     /// and Focus opt-in.
     pub const DEFAULT_ACTIONS: u16 = 0x33F;
@@ -45,6 +45,15 @@ pub mod compact {
     pub const WINDOWS_ACTION: usize = 8;
     /// Index of the Mic (mute / push-to-talk) action.
     pub const MIC_ACTION: usize = 9;
+    /// Index of the Discord mute button (presses Discord's Toggle Mute
+    /// key; shown once that key is set).
+    pub const DISCORD_MUTE_ACTION: usize = 10;
+    /// Index of the Discord deafen button.
+    pub const DISCORD_DEAFEN_ACTION: usize = 11;
+    /// Both Discord buttons, full-toolbar mask.
+    pub const DISCORD_BUTTONS: u16 = (1 << DISCORD_MUTE_ACTION) | (1 << DISCORD_DEAFEN_ACTION);
+    /// Both Discord buttons, compact mask.
+    pub const DISCORD_COMPACT: u32 = action_bit(DISCORD_MUTE_ACTION) | action_bit(DISCORD_DEAFEN_ACTION);
     /// Compact-mask bit of action `i`: bits 0..7 for the first eight
     /// (older configs), later actions after the module bits.
     pub const fn action_bit(i: usize) -> u32 {
@@ -91,7 +100,7 @@ pub mod compact {
     /// The session-stat chips (held to reset).
     pub const SESSION: [u32; 3] = [TURNS, WALKED, FRAMES];
     /// Compact action order: reach order, everyday four first.
-    pub const ORDER: [usize; ACTIONS] = [3, 8, 2, 9, 0, 1, 7, 4, 5, 6];
+    pub const ORDER: [usize; ACTIONS] = [3, 8, 2, 9, 10, 11, 0, 1, 7, 4, 5, 6];
 }
 
 /// Everything the wrist shows, gathered by DevView.
@@ -136,6 +145,15 @@ pub struct WristData<'a> {
     pub unread: usize,
     /// The system mic (`None`: no recording device, the button is dimmed).
     pub mic: Option<MicShown<'a>>,
+    /// Discord's mute and deafen keys are set (their buttons show).
+    pub discord: [bool; 2],
+}
+
+/// Which Discord key a wrist button pressed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DiscordKey {
+    Mute,
+    Deafen,
 }
 
 /// The mic button's state.
@@ -174,6 +192,8 @@ pub struct WristAction {
     pub volume_delta: f32,
     /// Edit mode: flip this compact bit.
     pub toggle_compact: Option<u32>,
+    /// A Discord button: press that Discord key.
+    pub discord: Option<DiscordKey>,
 }
 
 const ROW_GAP: f32 = 8.0;
@@ -211,15 +231,24 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             (if d.focus { icons::STAR } else { icons::STAR_OUTLINE }, tr("Focus"), tr("Focus mode: hold back notifications and dim the windows you aren't looking at"), d.focus),
             (icons::MONITOR, tr("Windows"), tr("Show or hide your windows and the keyboard, without the dashboard"), d.windows_up),
             (icons::MIC, tr("Mic"), tr("Mute or unmute your microphone (Windows' own mute, so Discord and games go silent too)"), false),
+            (icons::MIC_OFF, tr("Discord"), tr("Presses Discord's Toggle Mute key: mutes or unmutes you in Discord only"), false),
+            (icons::HEADSET, tr("Deafen"), tr("Presses Discord's Toggle Deafen key: you stop hearing Discord, and it mutes you too"), false),
         ];
+        // A Discord button without its key would do nothing: hidden
+        // (Edit still lists it, so it can be picked ahead).
+        let usable = |i: usize| d.editing || match i {
+            compact::DISCORD_MUTE_ACTION => d.discord[0],
+            compact::DISCORD_DEAFEN_ACTION => d.discord[1],
+            _ => true,
+        };
         // Compact: the user's compact picks, in reach order. Expanded:
         // every enabled action in toolbar order. Editing: all of them.
         let shown: Vec<_> = if d.editing {
             (0..compact::ACTIONS).map(|i| (i, actions[i].clone())).collect()
         } else if d.expanded {
-            (0..compact::ACTIONS).filter(|&i| d.buttons & (1 << i) != 0).map(|i| (i, actions[i].clone())).collect()
+            (0..compact::ACTIONS).filter(|&i| d.buttons & (1 << i) != 0 && usable(i)).map(|i| (i, actions[i].clone())).collect()
         } else {
-            compact::ORDER.iter().filter(|&&i| d.compact & compact::action_bit(i) != 0).map(|&i| (i, actions[i].clone())).collect()
+            compact::ORDER.iter().filter(|&&i| d.compact & compact::action_bit(i) != 0 && usable(i)).map(|&i| (i, actions[i].clone())).collect()
         };
         // Section visibility: expanded / editing show everything; compact
         // follows the mask.
@@ -272,6 +301,8 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
                     5 => act.open_page = Some(Page::Settings),
                     6 => act.close_all = true,
                     7 => act.toggle_focus = true,
+                    compact::DISCORD_MUTE_ACTION => act.discord = Some(DiscordKey::Mute),
+                    compact::DISCORD_DEAFEN_ACTION => act.discord = Some(DiscordKey::Deafen),
                     _ => act.toggle_windows = true,
                 }
             }
@@ -717,7 +748,7 @@ fn mic_button(ui: &mut egui::Ui, r: egui::Rect, mic: Option<MicShown>, accent: e
         rsoverlay_core::config::MicMode::HoldToTalk => if m.muted { tr("Muted until you hold the Mic binding. Click to leave it open") } else { tr("Open. Click to mute again") },
         rsoverlay_core::config::MicMode::HoldToMute => if m.muted { tr("Muted. Click to unmute") } else { tr("Live. Hold the Mic binding to mute. Click to mute") },
     };
-    let tip = format!("{}: {}. {action}. Mode and sounds: Settings > Microphone", m.device, if m.muted { "muted" } else { "live" });
+    let tip = tf("{0}: {1}. {2}. Mode and sounds: Settings > Microphone", &[&m.device, &if m.muted { tr("muted") } else { tr("live") }, &action]);
     let (src, label) = if m.muted { (icons::MIC_OFF, tr("Muted")) } else { (icons::MIC, tr("Mic")) };
     let resp = ui.interact(r, ui.id().with("mic-button"), egui::Sense::click()).on_hover_text(tip);
     let hover = motion::toggle(ui.ctx(), resp.id, resp.hovered(), motion::FAST);
@@ -798,6 +829,7 @@ mod tests {
             system,
             vr_perf: None,
             session: None,
+            discord: [false; 2],
             unread,
             mic: None,
         }

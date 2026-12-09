@@ -19,6 +19,7 @@ pub fn reset_config_bindings(cfg: &mut Config) {
     cfg.mic.mode = m.mode;
     cfg.mic.discord_mute = m.discord_mute;
     cfg.mic.discord_keys = m.discord_keys;
+    cfg.mic.discord_deafen_keys = m.discord_deafen_keys;
 }
 
 /// Forget what SteamVR remembers about this app's bindings (its chosen /
