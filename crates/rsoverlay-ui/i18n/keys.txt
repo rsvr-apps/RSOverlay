@@ -1,6 +1,7 @@
  fps
  ms
  · keyboard
+ · pressed: {0}
 "Get RSOverlay" button
 "In VR · 3 windows open" — a count only, never window titles
 + add
@@ -54,8 +55,8 @@ Best
 Big screen
 Bindings reset. Restart RSOverlay to finish.
 Black background with dark grey cards and controls
+Block game input turned off
 Block game input while pointing
-Block game input while pointing (experimental)
 Brightness
 Bring a window in
 Bring your settings and controller bindings over: Settings > Import from XSOverlay.
@@ -171,6 +172,7 @@ Focused window runs as administrator — Windows (UAC) blocks VR typing; use you
 Follow Windows / your desktop: AMOLED when it's dark, Light when it's light
 Follows your view
 For a button on your controller, bind "Microphone mute / push-to-talk" in SteamVR's controller bindings (nothing is bound by default).
+For flight and racing sims: a button on your stick, throttle, pedals or button box opens the dashboard, recenters, shows the keyboard or the windows, or works the Mic binding. RSOverlay only reads the buttons; your game still sees them too, so pick ones it doesn't use. Off by default.
 For noticeably shaky hands
 For shaky hands: the laser holds still while you aim and stays quick when you move on purpose. Stronger also lets a click wobble more before it becomes a drag.
 For sims and seated play with a controller: button combinations that open the dashboard, recenter or show the keyboard. Off by default so your game's controls are never touched.
@@ -257,6 +259,9 @@ Install update
 Install updates automatically
 It starts next time RSOverlay starts (Restart now in Settings > Updates).
 It's waiting in VR now.
+Joystick
+Joystick and HOTAS shortcuts
+Joystick shortcuts
 KEYBOARD
 Keep smooth when not looking
 Keep that panel as it is; picks open new panels again
@@ -305,6 +310,7 @@ Media theme
 Media · shows while something plays
 Medium
 Mic
+Mic: holding the button counts as holding the Mic binding, so push-to-talk works (Settings › Microphone sets the mode).
 Microphone
 Microphone mute
 Microphone mute and push-to-talk
@@ -344,6 +350,7 @@ Next track
 Night light
 No alerts
 No devices found
+No joystick found. Plug it in; it shows here within a few seconds.
 No microphone found
 No wrist overlay at all. Open the dashboard with a double-press of A / X (or the menu button) on the wrist hand.
 None
@@ -579,6 +586,7 @@ The new window fits inside the panel's current frame
 The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse.
 The volume mixer
 Theme
+Then press the button (or buttons together) on your joystick
 Then press the buttons together on your gamepad
 This release can only be downloaded from its page.
 This session
@@ -652,11 +660,12 @@ When a window panel changes shape (you showed another window in it, or the windo
 Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes.
 While grabbing, the panel rotates with your hand. Off: it stays upright and faces you.
 While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.
+While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).
 While the Frame streams your PC, both copies of RSOverlay find each other on your home network and keep your preferences the same (theme, wrist buttons, keyboard, notifications, laser and more). Windows, capture, audio devices and performance settings stay per device. Nothing leaves your network.
 While the game was running; core = the busiest CPU core
 While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.
 While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.
-While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.
 Whisper base, 60 MB download on first use. Quick and fine for short messages.
 Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.
 Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.
@@ -721,6 +730,7 @@ no macros — hit Edit to add one
 no monitor captured
 no notifications yet
 not elevated — admin windows are view-only
+not set
 nothing playing
 olive
 or enable Settings → Administrator → Run as administrator.

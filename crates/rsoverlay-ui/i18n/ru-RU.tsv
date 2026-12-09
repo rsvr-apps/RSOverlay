@@ -49,7 +49,6 @@ Big screen	Большой экран
 Bindings reset. Restart RSOverlay to finish.	Привязки сброшены. Перезапустите RSOverlay для завершения.
 Black background with dark grey cards and controls	Чёрный фон с тёмно-серыми карточками и элементами
 Block game input while pointing	Блокировать ввод в игру при наведении
-Block game input while pointing (experimental)	Блокировать ввод в игру при наведении (экспериментально)
 Brightness	Яркость
 Bring a window in	Принести окно
 Bring your settings and controller bindings over: Settings > Import from XSOverlay.	Перенесите свои настройки и привязки контроллеров: Настройки > Импорт из XSOverlay.
@@ -624,7 +623,6 @@ While the Frame streams your PC, both copies of RSOverlay find each other on you
 While the game was running; core = the busiest CPU core	Пока шла игра; ядро = самое загруженное ядро CPU
 While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.	Пока клавиатура открыта — тонкая линия вокруг окна, куда идёт ввод. Полоса клавиатуры в любом случае называет эту программу.
 While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.	Пока вы диктуете на VR-клавиатуре, микрофон включается, затем снова выключается. Учтите, что за это время Discord и игра слышат открытый микрофон. Выкл.: голосовой ввод попросит сначала включить микрофон.
-While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.	Пока лазер на панели, игра не получает нажатия курка / кнопок (никаких случайных выстрелов и кликов по меню). Использует режим лазер-мышь SteamVR, который может показывать и собственный указатель SteamVR. Пожалуйста, сообщите, как это работает.
 Whisper base, 60 MB download on first use. Quick and fine for short messages.	Whisper base, загрузка 60 МБ при первом использовании. Быстро и хорошо для коротких сообщений.
 Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.	Whisper large-v3-turbo, загрузка 574 МБ при первом использовании. Намного лучше всех с акцентами и в шумных комнатах. Нужен GPU и около 1,6 ГБ свободной видеопамяти: несколько секунд на сообщение, медленнее, пока тяжёлая игра занимает видеопамять. На CPU вместо него используется «Точная».
 Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.	Whisper small, загрузка 190 МБ при первом использовании. Лучше с акцентами и другими языками; чуть медленнее.
@@ -749,3 +747,15 @@ Type the combination you gave "Toggle Deafen" in Discord to show the Deafen butt
 live	вкл.
 muted	выкл.
 {0}: {1}. {2}. Mode and sounds: Settings > Microphone	{0}: {1}. {2}. Режим и звуки: Настройки > Микрофон
+ · pressed: {0}	 · нажато: {0}
+Block game input turned off	Блокировка ввода в игру отключена
+For flight and racing sims: a button on your stick, throttle, pedals or button box opens the dashboard, recenters, shows the keyboard or the windows, or works the Mic binding. RSOverlay only reads the buttons; your game still sees them too, so pick ones it doesn't use. Off by default.	Для авиа- и гоночных симуляторов: кнопка на ручке, рычаге газа, педалях или кнопочном блоке открывает дашборд, центрирует, показывает клавиатуру или окна либо работает как привязка Mic. RSOverlay только считывает кнопки; игра их тоже видит, поэтому выбирайте кнопки, которые она не использует. По умолчанию выключено.
+Joystick	Джойстик
+Joystick and HOTAS shortcuts	Горячие клавиши джойстика и HOTAS
+Joystick shortcuts	Горячие клавиши джойстика
+Mic: holding the button counts as holding the Mic binding, so push-to-talk works (Settings › Microphone sets the mode).	Mic: удержание кнопки считается удержанием привязки Mic, так что push-to-talk работает (режим задаётся в Настройки › Микрофон).
+No joystick found. Plug it in; it shows here within a few seconds.	Джойстик не найден. Подключите его: он появится здесь через несколько секунд.
+Then press the button (or buttons together) on your joystick	Затем нажмите кнопку (или кнопки вместе) на джойстике
+While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).	Пока она была включена, SteamVR перестал передавать RSOverlay кнопки ваших контроллеров. Игра снова их получает. Сообщите, пожалуйста, модель шлема и версию SteamVR (Настройки > Обновления > Сообщить о проблеме).
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.	Пока лазер наведён на панель, игра не получает нажатия курка и кнопок (никаких случайных выстрелов и кликов по меню). Используется режим оверлейного ввода SteamVR, поэтому может отображаться и собственный указатель SteamVR. Если это когда-нибудь заблокирует управление самим RSOverlay, функция сама отключится и сообщит вам.
+not set	не задано

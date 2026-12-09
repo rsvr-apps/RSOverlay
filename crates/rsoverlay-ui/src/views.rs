@@ -50,7 +50,7 @@ impl SettingsTab {
             Self::General => &["Appearance", "Updates", "Discord", "Help", "Steam Frame and PC", "Import from XSOverlay"], // i18n: ids
             Self::Vr => &["VR", "VR panels", "Night light", "Placement"], // i18n: ids
             Self::Wrist => &["Wrist look", "Wrist toolbar"], // i18n: ids
-            Self::Input => &["Pointer", "Window input", "Keyboard", "Gamepad", "Microphone"], // i18n: ids
+            Self::Input => &["Pointer", "Window input", "Keyboard", "Gamepad", "Joystick", "Microphone"], // i18n: ids
             Self::Notifications => &["Notifications"], // i18n: ids
             Self::Accessibility => &["Accessibility"], // i18n: ids
             Self::System => &["RSOverlay performance", "Performance log", "Administrator", "Reset"], // i18n: ids
@@ -434,6 +434,12 @@ pub struct DevView {
     pub gamepad_held: u16,
     /// "Set" pressed for shortcut i: buttons collected so far.
     gamepad_capture: Option<(usize, u16)>,
+    /// Joystick / HOTAS shortcuts (Settings › Joystick).
+    pub joystick: rsoverlay_core::config::JoystickCfg,
+    /// Joysticks connected now and what is held on them (set by the VR app).
+    pub joy_states: Vec<rsoverlay_input::joystick::JoyState>,
+    /// "Set" pressed for an action: the buttons collected so far.
+    joy_capture: Option<JoyCapture>,
     /// Focus mode (wrist): notifications go to history without a toast
     /// or sound, and windows you aren't looking at dim. Session only.
     pub focus_mode: bool,
@@ -682,6 +688,9 @@ impl Default for DevView {
             wrist_bg: Default::default(),
             gamepad_held: 0,
             gamepad_capture: None,
+            joystick: Default::default(),
+            joy_states: Vec::new(),
+            joy_capture: None,
             steamvr_icons: true,
             discord: Default::default(),
             vr_hide_wrist: false,
@@ -1369,6 +1378,7 @@ impl DevView {
             }
             "Night light" => self.night_light.card(ui, minute_of_day(), accent),
             "Gamepad" => gamepad_card(ui, &mut self.gamepad, self.gamepad_held, &mut self.gamepad_capture, accent),
+            "Joystick" => joystick_card(ui, &mut self.joystick, &self.joy_states, &mut self.joy_capture, accent),
             "Updates" => self.updates.card(ui, accent),
             "Import from XSOverlay" => self.xso.card(ui, accent),
             "Help" => help_card(ui, &mut self.tutorial, accent),
@@ -2127,6 +2137,106 @@ fn vr_card(ui: &mut egui::Ui, left_handed: &mut bool, clip: &mut f32, wrist_opac
         if ui.button(tr("Controller bindings")).on_hover_text(tr("SteamVR's bindings screen for RSOverlay: change which buttons click, grab, scroll and open the wrist. Opens in VR.")).clicked() {
             *bindings = true;
         }
+    });
+}
+
+/// A joystick shortcut being set: the action, and the device and buttons
+/// pressed so far.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct JoyCapture {
+    pub action: rsoverlay_core::config::JoyAction,
+    pub chord: Option<rsoverlay_core::config::JoyChord>,
+}
+
+/// One step of "Set": the first device a button is pressed on is the
+/// one; everything pressed on it together is collected, and letting go
+/// of all of them saves the chord. Returns the finished chord.
+pub fn joy_capture_step(capture: &mut Option<JoyCapture>, held: &[(u16, u16, u64)]) -> Option<(rsoverlay_core::config::JoyAction, rsoverlay_core::config::JoyChord)> {
+    use rsoverlay_core::config::JoyChord;
+    let c = capture.as_mut()?;
+    match c.chord {
+        None => {
+            if let Some(&(vid, pid, b)) = held.iter().find(|d| d.2 != 0) {
+                c.chord = Some(JoyChord { vid, pid, buttons: b });
+            }
+            None
+        }
+        Some(ref mut ch) => {
+            let now = held.iter().find(|d| d.0 == ch.vid && d.1 == ch.pid).map_or(0, |d| d.2);
+            if now != 0 {
+                ch.buttons |= now;
+                return None;
+            }
+            let done = (c.action, *ch);
+            *capture = None;
+            Some(done)
+        }
+    }
+}
+
+/// Joystick / HOTAS shortcuts: any button (or buttons held together) on
+/// a stick, throttle, pedals or button box, with "Set" capture.
+fn joystick_card(
+    ui: &mut egui::Ui,
+    joy: &mut rsoverlay_core::config::JoystickCfg,
+    states: &[rsoverlay_input::joystick::JoyState],
+    capture: &mut Option<JoyCapture>,
+    accent: egui::Color32,
+) {
+    use rsoverlay_core::config::JoyAction;
+    use rsoverlay_input::joystick::buttons_name;
+    theme::card().show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        card_header(ui, icons::CONTROLLER, "Joystick", accent);
+        ui.add_space(6.0);
+        ui.checkbox(&mut joy.enabled, tr("Joystick and HOTAS shortcuts")).on_hover_text(tr(
+            "For flight and racing sims: a button on your stick, throttle, pedals or button box opens the dashboard, recenters, shows the keyboard or the windows, or works the Mic binding. RSOverlay only reads the buttons; your game still sees them too, so pick ones it doesn't use. Off by default.",
+        ));
+        if !joy.enabled {
+            *capture = None;
+            return;
+        }
+        let held: Vec<(u16, u16, u64)> = states.iter().map(|s| (s.vid, s.pid, s.buttons)).collect();
+        if let Some((a, chord)) = joy_capture_step(capture, &held) {
+            joy.set(a, Some(chord));
+        }
+        let device_name = |vid: u16, pid: u16| {
+            states.iter().find(|s| s.vid == vid && s.pid == pid).map_or_else(|| format!("{vid:04x}:{pid:04x}"), |s| if s.name.is_empty() { format!("{vid:04x}:{pid:04x}") } else { s.name.clone() })
+        };
+        for a in JoyAction::ALL {
+            ui.horizontal(|ui| {
+                ui.label(theme::body_muted(tr(a.label())));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if capture.is_some_and(|c| c.action == a) {
+                        if ui.button(tr("Cancel")).clicked() {
+                            *capture = None;
+                        }
+                        ui.label(egui::RichText::new(tr("press the buttons together…")).color(accent));
+                    } else {
+                        if ui.button(tr("Set")).on_hover_text(tr("Then press the button (or buttons together) on your joystick")).clicked() {
+                            *capture = Some(JoyCapture { action: a, chord: None });
+                        }
+                        if let Some(c) = joy.get(a) {
+                            if ui.button(tr("Clear")).clicked() {
+                                joy.set(a, None);
+                            }
+                            ui.label(egui::RichText::new(format!("{} · {}", device_name(c.vid, c.pid), buttons_name(c.buttons))).monospace());
+                        } else {
+                            ui.label(theme::body_muted(tr("not set")));
+                        }
+                    }
+                });
+            });
+        }
+        if states.is_empty() {
+            ui.label(theme::caption(tr("No joystick found. Plug it in; it shows here within a few seconds.")));
+        } else {
+            for s in states {
+                let pressed = if s.buttons == 0 { String::new() } else { tf(" · pressed: {0}", &[&buttons_name(s.buttons)]) };
+                ui.label(theme::caption(&format!("{}{pressed}", device_name(s.vid, s.pid))));
+            }
+        }
+        ui.label(theme::caption(tr("Mic: holding the button counts as holding the Mic binding, so push-to-talk works (Settings › Microphone sets the mode).")));
     });
 }
 
@@ -3094,8 +3204,8 @@ fn window_input_card(ui: &mut egui::Ui, ptr: &mut PointerPrefs, accent: egui::Co
             .on_hover_text(tr("On: pointing at a window moves your real mouse (hover menus, tooltips). Off: the mouse only moves when you click or drag, so it stays put while you look around."));
         ui.checkbox(&mut ptr.touch_input, tr("Touch input"))
             .on_hover_text(tr("The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse."));
-        ui.checkbox(&mut ptr.block_game_input, tr("Block game input while pointing (experimental)"))
-            .on_hover_text(tr("While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves."));
+        ui.checkbox(&mut ptr.block_game_input, tr("Block game input while pointing"))
+            .on_hover_text(tr("While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you."));
         ui.checkbox(&mut ptr.steamvr_laser, tr("Use SteamVR's laser (experimental)"))
             .on_hover_text(tr("SteamVR draws the laser and decides clicks on RSOverlay's panels. The game doesn't get controller input while you point at a panel. Known to miss clicks on some setups; off uses RSOverlay's own laser."));
     });
@@ -4027,6 +4137,28 @@ mod mute_tests {
         dev.notif.muted = vec!["Chatty".into(), "VRCX".into()];
         dev.notif.app_sounds.insert("Old".into(), "none".into());
         assert_eq!(dev.notification_apps(), vec!["VRCX", "Chatty", "Old"]);
+    }
+}
+
+#[cfg(test)]
+mod joystick_capture_tests {
+    use super::*;
+    use rsoverlay_core::config::{JoyAction, JoyChord};
+
+    #[test]
+    fn set_takes_the_first_device_and_everything_held_on_it() {
+        let mut cap = Some(JoyCapture { action: JoyAction::Mic, chord: None });
+        let (stick, throttle) = ((0x044f, 0x0402), (0x044f, 0x0404));
+        let step = |cap: &mut Option<JoyCapture>, s: u64, t: u64| joy_capture_step(cap, &[(stick.0, stick.1, s), (throttle.0, throttle.1, t)]);
+        assert_eq!(step(&mut cap, 0, 0), None, "nothing yet");
+        assert_eq!(step(&mut cap, 0, 0b100), None, "throttle button 3");
+        assert_eq!(step(&mut cap, 0b1, 0b1100), None, "the stick doesn't join in; button 4 does");
+        let done = step(&mut cap, 0b1, 0);
+        assert_eq!(done, Some((JoyAction::Mic, JoyChord { vid: 0x044f, pid: 0x0404, buttons: 0b1100 })));
+        assert_eq!(cap, None);
+        // Unplugged mid-capture counts as let go.
+        let mut cap = Some(JoyCapture { action: JoyAction::Recenter, chord: Some(JoyChord { vid: 1, pid: 1, buttons: 2 }) });
+        assert_eq!(joy_capture_step(&mut cap, &[]), Some((JoyAction::Recenter, JoyChord { vid: 1, pid: 1, buttons: 2 })));
     }
 }
 

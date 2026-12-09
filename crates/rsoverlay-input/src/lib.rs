@@ -33,6 +33,7 @@ pub struct MonitorGeom {
 pub mod elevation;
 pub mod evdev;
 pub mod gamepad;
+pub mod joystick;
 pub mod physical;
 pub mod shortcut;
 pub mod touch;

@@ -53,9 +53,9 @@ Last reviewed: M77 (2026-11-26).
 | Haptics strength | ✅ | M76: Vibration 0–150% (0 = off), Settings › Pointer |
 | Automatic mouse control | ✅ | M77: Mouse follows the laser (on by default); off = the cursor only moves on click / drag |
 | Touch-injection input method (alt. to mouse) | ✅ | M77: Touch input for windows (`InjectTouchInput`); right / middle click and the wheel stay on the mouse. Not yet tried on a touch-first app in a headset |
-| Block input to background app (on hover) | 🟡 | M77, experimental opt-in: SteamVR's MakeOverlaysInteractiveIfVisible on the panel being pointed at. Needs headset testing (SteamVR may also show its own pointer) |
+| Block input to background app (on hover) | ✅ | M77 opt-in: SteamVR's MakeOverlaysInteractiveIfVisible on the panel being pointed at. M87: self-check: if RSOverlay's own controller actions go inactive while it blocks, it turns itself off and says so. Confirmation on more headsets comes from testers |
 | Gamepad (XInput) bindings | ✅ | M77: Settings › Gamepad, chords for dashboard / recenter / keyboard (off by default) |
-| Sim-control (HOTAS / DirectInput) bindings | ❌ | XInput pads only so far |
+| Sim-control (HOTAS / DirectInput) bindings | ✅ | XInput pad chords (M77); M87: any joystick, HOTAS, pedals or button box (Windows game controllers via WinMM, first 32 buttons + hat; Linux /dev/input/js*): a button or buttons together for Dashboard, Recenter, Keyboard, Windows and the Mic binding (push-to-talk), learnt with Set, kept per device by USB id |
 | Elevated-window input | ✅ | M45: optional run-as-administrator relaunch; elevated windows show a "use your PC" notice |
 
 ## Keyboard
@@ -126,6 +126,6 @@ Last reviewed: M77 (2026-11-26).
 
 ## Remaining gaps (value ÷ cost)
 
-1. Headset-test the experimental input blocking; promote or replace it.
-2. HOTAS / DirectInput sim bindings.
-3. Native-speaker review of the translations; more languages.
+1. Native-speaker review of the translations; more languages.
+2. Tester confirmation of input blocking and joystick shortcuts on more
+   headsets and devices (both ship; the self-check covers the risky case).

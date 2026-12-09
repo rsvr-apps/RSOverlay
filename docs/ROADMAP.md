@@ -163,6 +163,14 @@ Last reviewed 2026-11-26. Parity detail lives in
   the server also listens on the network, other devices must send a token
   (`?token=` or `Authorization: Bearer`), the UDP API stays local, and the
   server is advertised over mDNS as `_rsoverlay._tcp` (XSO #188).
+- **M87 (2026-12-09):** joystick / HOTAS shortcuts (Settings › Joystick):
+  any button, or buttons held together, on a stick, throttle, pedals or
+  button box opens the dashboard, recenters, toggles the keyboard or the
+  windows, or holds the Mic binding (push-to-talk). Windows reads game
+  controllers through WinMM (first 32 buttons and the hat, devices kept by
+  USB vendor / product id), Linux through /dev/input/js*. Block game input
+  is no longer experimental: a self-check turns it off with a notice if
+  RSOverlay's own controller actions go inactive while it blocks.
 
 ## XSOverlay parity: remaining gaps
 

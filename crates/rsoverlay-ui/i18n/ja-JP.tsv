@@ -49,7 +49,6 @@ Big screen	大画面
 Bindings reset. Restart RSOverlay to finish.	バインディングをリセットしました。RSOverlay を再起動すると完了します。
 Black background with dark grey cards and controls	黒い背景に、ダークグレーのカードとコントロール
 Block game input while pointing	ポイント中はゲームへの入力をブロック
-Block game input while pointing (experimental)	ポイント中はゲームへの入力をブロック（試験的）
 Brightness	明るさ
 Bring a window in	ウィンドウを呼び出す
 Bring your settings and controller bindings over: Settings > Import from XSOverlay.	設定とコントローラーバインディングを引き継げます：設定 > XSOverlay からインポート。
@@ -624,7 +623,6 @@ While the Frame streams your PC, both copies of RSOverlay find each other on you
 While the game was running; core = the busiest CPU core	ゲームの実行中の値です。コア = 最も忙しいCPUコア
 While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.	キーボードが開いている間、入力先のウィンドウの周りに細い線を表示します。この設定にかかわらず、キーボードのバーに入力先のプログラム名が表示されます。
 While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.	VRキーボードで音声入力している間はマイクをオンにし、終わるとミュートに戻します。その間は Discord やゲームにもマイクがオンなことが聞こえます。オフの場合は、先にミュートを解除するよう求められます。
-While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.	レーザーがパネルに当たっている間、ゲームにトリガーやボタンの入力が渡されません（誤射やメニューの誤クリックを防げます）。SteamVR のレーザーマウスモードを使うため、SteamVR 本来のポインターも表示されることがあります。動作の様子をぜひ報告してください。
 Whisper base, 60 MB download on first use. Quick and fine for short messages.	Whisper base、初回使用時に60 MBをダウンロードします。高速で、短いメッセージなら十分です。
 Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.	Whisper large-v3-turbo、初回使用時に574 MBをダウンロードします。なまりや騒がしい部屋でも群を抜いて高精度です。GPUと約1.6 GBの空きビデオメモリが必要で、メッセージ1件につき数秒かかり、重いゲームでビデオメモリが埋まっているとさらに遅くなります。CPUでは代わりに「高精度」が使われます。
 Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.	Whisper small、初回使用時に190 MBをダウンロードします。なまりや他の言語に強く、少し遅くなります。
@@ -749,3 +747,15 @@ Type the combination you gave "Toggle Deafen" in Discord to show the Deafen butt
 live	オン
 muted	ミュート中
 {0}: {1}. {2}. Mode and sounds: Settings > Microphone	{0}：{1}。{2}。モードと音：設定 > マイク
+ · pressed: {0}	 · 押下: {0}
+Block game input turned off	ゲーム入力のブロックをオフにしました
+For flight and racing sims: a button on your stick, throttle, pedals or button box opens the dashboard, recenters, shows the keyboard or the windows, or works the Mic binding. RSOverlay only reads the buttons; your game still sees them too, so pick ones it doesn't use. Off by default.	フライトシムやレースシム向けです。スティック、スロットル、ペダル、ボタンボックスのボタンで、ダッシュボードを開く、リセンター、キーボードやウィンドウの表示、マイクバインディングの操作ができます。RSOverlay はボタンを読み取るだけで、ゲーム側にも同じ入力が届くため、ゲームで使っていないボタンを選んでください。初期設定ではオフです。
+Joystick	ジョイスティック
+Joystick and HOTAS shortcuts	ジョイスティックと HOTAS のショートカット
+Joystick shortcuts	ジョイスティックのショートカット
+Mic: holding the button counts as holding the Mic binding, so push-to-talk works (Settings › Microphone sets the mode).	マイク：ボタンを押し続けるとマイクバインディングを押し続けたことになり、プッシュトゥトークが使えます（モードは 設定 › マイク で変更）。
+No joystick found. Plug it in; it shows here within a few seconds.	ジョイスティックが見つかりません。接続すると、数秒以内にここに表示されます。
+Then press the button (or buttons together) on your joystick	そのあと、ジョイスティックのボタン（複数なら同時に）を押してください
+While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).	オンの間、SteamVR が RSOverlay にコントローラーのボタンを送らなくなりました。ゲームには再び届きます。ヘッドセットと SteamVR のバージョンを報告してください（設定 > 更新 > 問題を報告）。
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.	レーザーがパネルに当たっている間は、ゲームにトリガーやボタンの入力が届きません（誤射やメニューの誤クリックを防ぎます）。SteamVR のオーバーレイ入力モードを使うため、SteamVR 自身のポインターも表示されることがあります。RSOverlay 自体の操作ができなくなった場合は、自動でオフになり通知します。
+not set	未設定

@@ -86,6 +86,8 @@ pub static SCHEMA: Schema = Schema {
         "headset",
         // The sync switch itself is per device.
         "sync",
+        // Joysticks / HOTAS plugged into this machine.
+        "joystick",
     ],
     atomic: &[
         "kb_favourites.list",

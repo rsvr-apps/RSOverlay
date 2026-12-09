@@ -1467,9 +1467,13 @@ mod imp {
         // Block game input: the panel whose overlay currently carries the
         // input-capture flag.
         let mut capture_on: Option<rsoverlay_openvr::VROverlayHandle_t> = None;
+        let mut capture_watch = crate::vr_logic::CaptureWatch::default();
         // Gamepad shortcuts (only polled while enabled).
         let mut gamepads = rsoverlay_input::gamepad::Gamepads::default();
         let mut pad_prev: u16 = 0;
+        // Joystick / HOTAS shortcuts: last frame's held actions (edges).
+        let mut joysticks = rsoverlay_input::joystick::Joysticks::default();
+        let mut joy_prev = [false; 5];
         // SteamVR frame timing (game fps, GPU time, reprojection). Only the
         // layout-verified compositor table is used; None = no VR stats.
         let compositor = vr.compositor().map_err(|e| info!("frame stats unavailable: {e}")).ok();
@@ -1731,6 +1735,18 @@ mod imp {
             // Mic binding: its level drives toggle / push-to-talk; the hand
             // whose button just changed gets the haptic tick below.
             let mut mic_changed: Option<Hand> = None;
+            // Joystick / HOTAS buttons ([`JoyAction::ALL`] order): Mic is a
+            // level like the binding; the rest fire on press.
+            dev_view.joy_states = if dev_view.joystick.enabled { joysticks.poll() } else { Vec::new() };
+            let joy_now = dev_view.joystick.held(&dev_view.joy_states.iter().map(|s| (s.vid, s.pid, s.buttons)).collect::<Vec<_>>());
+            let joy_edge: [bool; 5] = std::array::from_fn(|i| joy_now[i] && !joy_prev[i]);
+            joy_prev = joy_now;
+            if joy_edge[3] {
+                dev_view.toggle_windows();
+            }
+            if actions.is_none() {
+                dev_view.mic_set_held(joy_now[4]);
+            }
             if let Some(a) = &actions {
                 for hand in [Hand::Left, Hand::Right] {
                     let down = a[hand_slot(hand)].mic;
@@ -1739,7 +1755,7 @@ mod imp {
                         mic_changed = Some(hand);
                     }
                 }
-                dev_view.mic_set_held(mic_down.iter().any(|d| *d));
+                dev_view.mic_set_held(mic_down.iter().any(|d| *d) || joy_now[4]);
                 for c in controllers.iter_mut() {
                     let h = &a[hand_slot(c.hand)];
                     // Clicks at the Click point of the pull (or the
@@ -2652,6 +2668,21 @@ mod imp {
             // the flag sits only on the panel being pointed at.
             // SteamVR's laser engaged always needs the flag (on the panel
             // it started on).
+            // Self-check: if blocking left RSOverlay's own controls dead,
+            // turn it off and say so (needs no headset test to be safe).
+            let blocking = sf.flag_panel.is_none() && capture_on.is_some();
+            let alive = actions.as_ref().is_some_and(|a| a.iter().any(|h| h.active));
+            if capture_watch.update(time, blocking, alive) {
+                warn!("block game input: RSOverlay's own controller input stopped while blocking; turned off");
+                dev_view.pointer.block_game_input = false;
+                dev_view.push_notification(rsoverlay_notify::Notification {
+                    title: rsoverlay_ui::i18n::tr("Block game input turned off").into(),
+                    content: rsoverlay_ui::i18n::tr("While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).").into(),
+                    source_app: "RSOverlay".into(),
+                    timeout: 10.0,
+                    ..Default::default()
+                });
+            }
             let want_capture = sf
                 .flag_panel
                 .or_else(|| dev_view.pointer.block_game_input.then(|| hand_hit.iter().flatten().next().map(|(i, _)| *i)).flatten())
@@ -2898,6 +2929,9 @@ mod imp {
                 act.recenter |= chord_pressed(pad_prev, pad_now, g.recenter);
                 act.toggle_keyboard ^= chord_pressed(pad_prev, pad_now, g.keyboard);
             }
+            act.toggle_dashboard |= joy_edge[0];
+            act.recenter |= joy_edge[1];
+            act.toggle_keyboard ^= joy_edge[2];
             pad_prev = pad_now;
             toggle_dash |= act.toggle_dashboard;
             if act.toggle_keyboard {

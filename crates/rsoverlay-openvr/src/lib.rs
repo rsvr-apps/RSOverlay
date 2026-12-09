@@ -881,6 +881,9 @@ pub struct HandInput {
     /// SteamVR's per-controller pointing pose (/pose/tip) — where the
     /// laser should come from. None if the binding/pose is inactive.
     pub aim: Option<HmdMatrix34_t>,
+    /// SteamVR reports RSOverlay's trigger / click actions active for
+    /// this hand (they go inactive when another app has the input focus).
+    pub active: bool,
 }
 
 /// SteamVR Input: action manifest + per-controller default bindings,
@@ -1029,8 +1032,10 @@ impl Input<'_> {
                 }
                 Err(_) => None,
             };
+            let trigger = self.analog(self.trigger, dev);
             HandInput {
-                trigger: self.analog(self.trigger, dev).x,
+                active: trigger.bActive || self.digital(self.click, dev).bActive,
+                trigger: trigger.x,
                 click: on(self.click),
                 grab: on(self.grab),
                 stick: [stick.x, stick.y],

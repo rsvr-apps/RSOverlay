@@ -49,7 +49,6 @@ Big screen	Großer Bildschirm
 Bindings reset. Restart RSOverlay to finish.	Belegung zurückgesetzt. Starte RSOverlay neu, um es abzuschließen.
 Black background with dark grey cards and controls	Schwarzer Hintergrund mit dunkelgrauen Karten und Reglern
 Block game input while pointing	Spieleingaben blockieren, während du zeigst
-Block game input while pointing (experimental)	Spieleingaben blockieren, während du zeigst (experimentell)
 Brightness	Helligkeit
 Bring a window in	Fenster holen
 Bring your settings and controller bindings over: Settings > Import from XSOverlay.	Übernimm deine Einstellungen und Controller-Belegung: Einstellungen > Von XSOverlay importieren.
@@ -624,7 +623,6 @@ While the Frame streams your PC, both copies of RSOverlay find each other on you
 While the game was running; core = the busiest CPU core	Während das Spiel lief; Kern = der am stärksten ausgelastete CPU-Kern
 While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.	Solange die Tastatur offen ist, eine dünne Linie um das Fenster, an das deine Tasten gehen. Die Leiste der Tastatur nennt das Programm in jedem Fall.
 While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.	Während du auf der VR-Tastatur diktierst, ist das Mikro eingeschaltet, danach wieder stumm. Beachte: Discord und das Spiel hören es währenddessen offen. Aus: Spracheingabe bittet dich, zuerst die Stummschaltung aufzuheben.
-While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.	Solange dein Laser auf einem Panel ist, bekommt das Spiel deine Trigger- / Tastendrücke nicht (keine versehentlichen Schüsse oder Menüklicks). Nutzt den Laser-Maus-Modus von SteamVR, der evtl. auch den eigenen Zeiger von SteamVR zeigt. Bitte melde, wie es sich verhält.
 Whisper base, 60 MB download on first use. Quick and fine for short messages.	Whisper base, 60 MB Download bei der ersten Nutzung. Schnell und gut für kurze Nachrichten.
 Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.	Whisper large-v3-turbo, 574 MB Download bei der ersten Nutzung. Mit Abstand am besten bei Akzenten und lauten Räumen. Braucht die GPU und etwa 1,6 GB freien Videospeicher: ein paar Sekunden pro Nachricht, langsamer, wenn ein aufwendiges Spiel den Videospeicher füllt. Auf der CPU wird stattdessen Genau genutzt.
 Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.	Whisper small, 190 MB Download bei der ersten Nutzung. Besser bei Akzenten und anderen Sprachen; etwas langsamer.
@@ -749,3 +747,15 @@ Type the combination you gave "Toggle Deafen" in Discord to show the Deafen butt
 live	aktiv
 muted	stumm
 {0}: {1}. {2}. Mode and sounds: Settings > Microphone	{0}: {1}. {2}. Modus und Töne: Einstellungen > Mikrofon
+ · pressed: {0}	 · gedrückt: {0}
+Block game input turned off	Spieleingaben blockieren ausgeschaltet
+For flight and racing sims: a button on your stick, throttle, pedals or button box opens the dashboard, recenters, shows the keyboard or the windows, or works the Mic binding. RSOverlay only reads the buttons; your game still sees them too, so pick ones it doesn't use. Off by default.	Für Flug- und Rennsimulationen: Eine Taste an deinem Stick, Schubhebel, den Pedalen oder der Button-Box öffnet das Dashboard, zentriert neu, zeigt die Tastatur oder die Fenster oder bedient die Mikro-Belegung. RSOverlay liest die Tasten nur aus; dein Spiel sieht sie weiterhin auch, wähle also Tasten, die es nicht benutzt. Standardmäßig aus.
+Joystick	Joystick
+Joystick and HOTAS shortcuts	Joystick- und HOTAS-Kurzbefehle
+Joystick shortcuts	Joystick-Kurzbefehle
+Mic: holding the button counts as holding the Mic binding, so push-to-talk works (Settings › Microphone sets the mode).	Mikro: Die Taste gedrückt zu halten zählt als Halten der Mikro-Belegung, also funktioniert Push-to-Talk (Einstellungen › Mikrofon legt den Modus fest).
+No joystick found. Plug it in; it shows here within a few seconds.	Kein Joystick gefunden. Steck ihn ein; er erscheint hier innerhalb weniger Sekunden.
+Then press the button (or buttons together) on your joystick	Drücke dann die Taste (oder mehrere Tasten gemeinsam) auf deinem Joystick
+While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).	Solange sie an war, hat SteamVR RSOverlay deine Controller-Tasten nicht mehr geschickt. Dein Spiel bekommt sie wieder. Bitte melde dein Headset und deine SteamVR-Version (Einstellungen > Updates > Problem melden).
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.	Solange dein Laser auf einem Panel ist, bekommt das Spiel deine Trigger- und Tastendrücke nicht (keine versehentlichen Schüsse oder Menüklicks). Nutzt den Overlay-Eingabemodus von SteamVR, der auch den Zeiger von SteamVR selbst zeigen kann. Falls dadurch die Steuerung von RSOverlay selbst nicht mehr geht, schaltet sie sich von selbst aus und sagt dir Bescheid.
+not set	nicht gesetzt

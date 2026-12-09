@@ -104,6 +104,44 @@ pub(crate) fn grid_poses(sizes: &[(f32, f32)], gap: f32, drop: f32, min_radius: 
     out
 }
 
+/// How long RSOverlay's own controls may stay dead while "Block game
+/// input" holds the input before it gives up (seconds).
+pub(crate) const CAPTURE_DEAD_S: f64 = 1.5;
+
+/// Self-check for "Block game input while pointing": the way it can go
+/// wrong is SteamVR handing the input focus to the overlay system and
+/// RSOverlay's own controller actions going inactive with it (then the
+/// laser could never leave the panel to undo it). Fires once when, while
+/// blocking, the actions have been inactive for [`CAPTURE_DEAD_S`] after
+/// being active just before.
+#[derive(Default)]
+pub(crate) struct CaptureWatch {
+    /// Since when blocking has gone without a sign of life.
+    quiet_since: Option<f64>,
+    /// Our actions were active on the last frame without blocking.
+    active_before: bool,
+}
+
+impl CaptureWatch {
+    pub fn update(&mut self, time: f64, blocking: bool, active: bool) -> bool {
+        if !blocking {
+            self.quiet_since = None;
+            self.active_before = active;
+            return false;
+        }
+        if active {
+            self.quiet_since = None;
+            return false;
+        }
+        let since = *self.quiet_since.get_or_insert(time);
+        if self.active_before && time - since >= CAPTURE_DEAD_S {
+            self.active_before = false;
+            return true;
+        }
+        false
+    }
+}
+
 /// Degrees between the head's gaze and the direction to `p`.
 pub(crate) fn gaze_angle(hmd: &Affine3A, p: Vec3A) -> f32 {
     let gaze = -hmd.matrix3.z_axis;
@@ -2526,5 +2564,40 @@ mod grid_tests {
         let ang = wide[0].translation.x.atan2(-wide[0].translation.z).abs();
         assert!(ang < GRID_MAX_ARC / 2.0, "{ang}");
         assert!(grid_poses(&[], 0.05, 0.0, 1.0).is_empty());
+    }
+}
+
+#[cfg(test)]
+mod capture_watch_tests {
+    use super::*;
+
+    #[test]
+    fn fires_once_when_blocking_kills_our_input() {
+        let mut w = CaptureWatch::default();
+        assert!(!w.update(0.0, false, true));
+        // Blocking, input still alive: fine however long.
+        for i in 1..100 {
+            assert!(!w.update(i as f64 * 0.1, true, true));
+        }
+        // Dead from 10.0 s: fires after the grace, once.
+        assert!(!w.update(10.0, true, false));
+        assert!(!w.update(11.0, true, false));
+        assert!(w.update(11.6, true, false));
+        assert!(!w.update(13.0, true, false));
+    }
+
+    #[test]
+    fn controllers_that_were_already_off_or_blips_never_fire() {
+        let mut w = CaptureWatch::default();
+        w.update(0.0, false, false); // controllers asleep before blocking
+        assert!(!w.update(1.0, true, false));
+        assert!(!w.update(5.0, true, false));
+        let mut w = CaptureWatch::default();
+        w.update(0.0, false, true);
+        assert!(!w.update(1.0, true, false));
+        assert!(!w.update(2.0, true, true), "came back: a blip");
+        assert!(!w.update(3.0, true, false));
+        assert!(!w.update(4.0, true, false));
+        assert!(w.update(4.6, true, false));
     }
 }

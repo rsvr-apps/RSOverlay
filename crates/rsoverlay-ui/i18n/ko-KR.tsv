@@ -49,7 +49,6 @@ Big screen	큰 화면
 Bindings reset. Restart RSOverlay to finish.	바인딩을 초기화했어요. RSOverlay를 다시 시작하면 끝나요.
 Black background with dark grey cards and controls	검은 배경에 어두운 회색 카드와 컨트롤
 Block game input while pointing	가리키는 동안 게임 입력 차단
-Block game input while pointing (experimental)	가리키는 동안 게임 입력 차단 (실험적)
 Brightness	밝기
 Bring a window in	창 가져오기
 Bring your settings and controller bindings over: Settings > Import from XSOverlay.	설정과 컨트롤러 바인딩을 가져와요: 설정 > XSOverlay에서 가져오기.
@@ -624,7 +623,6 @@ While the Frame streams your PC, both copies of RSOverlay find each other on you
 While the game was running; core = the busiest CPU core	게임이 실행되는 동안; 코어 = 가장 바쁜 CPU 코어
 While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.	키보드가 열려 있는 동안 키 입력이 가는 창 둘레에 가는 선을 표시해요. 키보드 막대는 어느 쪽이든 그 프로그램 이름을 보여줘요.
 While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.	VR 키보드로 받아쓰는 동안 마이크가 켜졌다가 다시 음소거돼요. 그동안 Discord와 게임에는 마이크가 켜진 것이 들려요. 끄면 음성 입력이 먼저 음소거를 해제하라고 안내해요.
-While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.	레이저가 패널 위에 있는 동안 게임이 트리거 / 버튼 입력을 받지 않아요(실수로 쏘거나 메뉴를 클릭하지 않아요). SteamVR의 레이저 마우스 모드를 쓰므로 SteamVR 자체 포인터도 보일 수 있어요. 동작이 어떤지 알려 주세요.
 Whisper base, 60 MB download on first use. Quick and fine for short messages.	Whisper base, 처음 사용할 때 60 MB 다운로드. 짧은 메시지에는 빠르고 충분해요.
 Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.	Whisper large-v3-turbo, 처음 사용할 때 574 MB 다운로드. 억양이 있거나 시끄러운 환경에서 단연 가장 좋아요. GPU와 여유 비디오 메모리 약 1.6 GB가 필요해요: 메시지당 몇 초 걸리고, 무거운 게임이 비디오 메모리를 채우면 더 느려져요. CPU에서는 대신 정확이 사용돼요.
 Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.	Whisper small, 처음 사용할 때 190 MB 다운로드. 억양과 다른 언어에 더 좋고 조금 느려요.
@@ -749,3 +747,15 @@ Type the combination you gave "Toggle Deafen" in Discord to show the Deafen butt
 live	켜짐
 muted	음소거됨
 {0}: {1}. {2}. Mode and sounds: Settings > Microphone	{0}: {1}. {2}. 모드와 소리: 설정 > 마이크
+ · pressed: {0}	 · 누름: {0}
+Block game input turned off	게임 입력 차단을 껐어요
+For flight and racing sims: a button on your stick, throttle, pedals or button box opens the dashboard, recenters, shows the keyboard or the windows, or works the Mic binding. RSOverlay only reads the buttons; your game still sees them too, so pick ones it doesn't use. Off by default.	비행·레이싱 시뮬레이터용이에요. 스틱, 스로틀, 페달, 버튼 박스의 버튼으로 대시보드를 열거나, 위치를 재설정하거나, 키보드나 창을 보여주거나, 마이크 바인딩을 쓸 수 있어요. RSOverlay는 버튼을 읽기만 하고 게임에도 그대로 전달되니, 게임에서 쓰지 않는 버튼을 고르세요. 기본값은 꺼짐이에요.
+Joystick	조이스틱
+Joystick and HOTAS shortcuts	조이스틱·HOTAS 단축키
+Joystick shortcuts	조이스틱 단축키
+Mic: holding the button counts as holding the Mic binding, so push-to-talk works (Settings › Microphone sets the mode).	마이크: 버튼을 누르고 있으면 마이크 바인딩을 누른 것으로 처리돼서 푸시투토크가 동작해요(모드는 설정 › 마이크에서 정해요).
+No joystick found. Plug it in; it shows here within a few seconds.	조이스틱을 찾지 못했어요. 연결하면 몇 초 안에 여기에 나타나요.
+Then press the button (or buttons together) on your joystick	그런 다음 조이스틱에서 버튼(여러 개면 함께)을 누르세요
+While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).	켜져 있는 동안 SteamVR가 컨트롤러 버튼을 RSOverlay에 보내지 않았어요. 이제 게임은 다시 받아요. 헤드셋과 SteamVR 버전을 알려 주세요(설정 > 업데이트 > 문제 신고).
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.	레이저가 패널 위에 있는 동안 게임이 트리거/버튼 입력을 받지 않아요(실수로 쏘거나 메뉴를 누르지 않아요). SteamVR의 오버레이 입력 모드를 쓰므로 SteamVR 자체 포인터도 보일 수 있어요. RSOverlay 자체 조작이 막히면 스스로 꺼지고 알려 줘요.
+not set	지정 안 됨

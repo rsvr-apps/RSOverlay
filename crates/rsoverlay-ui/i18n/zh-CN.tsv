@@ -49,7 +49,6 @@ Big screen	大屏幕
 Bindings reset. Restart RSOverlay to finish.	绑定已重置。重启 RSOverlay 后生效。
 Black background with dark grey cards and controls	黑色背景，深灰色卡片和控件
 Block game input while pointing	指向时屏蔽游戏输入
-Block game input while pointing (experimental)	指向时屏蔽游戏输入（实验性）
 Brightness	亮度
 Bring a window in	调入一个窗口
 Bring your settings and controller bindings over: Settings > Import from XSOverlay.	把你的设置和手柄绑定迁移过来：设置 > 从 XSOverlay 导入。
@@ -624,7 +623,6 @@ While the Frame streams your PC, both copies of RSOverlay find each other on you
 While the game was running; core = the busiest CPU core	游戏运行期间；核心 = 最繁忙的 CPU 核心
 While the keyboard is open, a thin line around the window your keys go to. The keyboard's bar names that program either way.	键盘打开时，在接收按键的窗口周围显示一圈细线。无论是否开启，键盘栏上都会标出该程序的名称。
 While you dictate on the VR keyboard the mic is unmuted, then muted again. Note that Discord and the game hear it open meanwhile. Off: voice typing asks you to unmute first.	在 VR 键盘上语音输入时麦克风会被取消静音，结束后再静音。请注意，这期间 Discord 和游戏都能听到。关闭：语音输入会先要求你取消静音。
-While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's laser-mouse mode, which may show SteamVR's own pointer too. Please report how it behaves.	激光指向面板时，游戏不会收到你的扳机 / 按键操作（避免误射或误点菜单）。使用 SteamVR 的激光鼠标模式，可能会同时显示 SteamVR 自己的指针。请反馈它的实际表现。
 Whisper base, 60 MB download on first use. Quick and fine for short messages.	Whisper base，首次使用时需下载 60 MB。速度快，适合短消息。
 Whisper large-v3-turbo, 574 MB download on first use. By far the best with accents and noisy rooms. Needs the GPU and about 1.6 GB of free video memory: a few seconds per message, slower while a heavy game fills video memory. On the CPU, Accurate is used instead.	Whisper large-v3-turbo，首次使用时需下载 574 MB。对口音和嘈杂环境的识别效果远超其他模型。需要 GPU 和约 1.6 GB 空闲显存：每条消息需几秒，大型游戏占满显存时会更慢。在 CPU 上则改用“精确”。
 Whisper small, 190 MB download on first use. Better with accents and other languages; a bit slower.	Whisper small，首次使用时需下载 190 MB。对口音和其他语言效果更好，速度稍慢。
@@ -749,3 +747,15 @@ Type the combination you gave "Toggle Deafen" in Discord to show the Deafen butt
 live	开启
 muted	已静音
 {0}: {1}. {2}. Mode and sounds: Settings > Microphone	{0}：{1}。{2}。模式和声音：设置 > 麦克风
+ · pressed: {0}	 · 已按下：{0}
+Block game input turned off	已关闭屏蔽游戏输入
+For flight and racing sims: a button on your stick, throttle, pedals or button box opens the dashboard, recenters, shows the keyboard or the windows, or works the Mic binding. RSOverlay only reads the buttons; your game still sees them too, so pick ones it doesn't use. Off by default.	适用于飞行和赛车模拟游戏：摇杆、油门、踏板或按键盒上的某个按键可以打开仪表板、重新居中、显示键盘或窗口，或充当麦克风绑定键。RSOverlay 只读取按键；游戏同样能收到这些按键，所以请选择游戏没用到的按键。默认关闭。
+Joystick	摇杆
+Joystick and HOTAS shortcuts	摇杆和 HOTAS 快捷键
+Joystick shortcuts	摇杆快捷键
+Mic: holding the button counts as holding the Mic binding, so push-to-talk works (Settings › Microphone sets the mode).	麦克风：按住该按键相当于按住麦克风绑定键，因此按键说话可用（模式在 设置 › 麦克风 中设置）。
+No joystick found. Plug it in; it shows here within a few seconds.	未找到摇杆。请插入摇杆，几秒内就会显示在这里。
+Then press the button (or buttons together) on your joystick	然后在摇杆上按下按键（多个按键请同时按下）
+While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).	开启期间，SteamVR 不再把你的手柄按键发给 RSOverlay。现在游戏已能重新收到这些按键。请反馈你的头显和 SteamVR 版本（设置 > 更新 > 报告问题）。
+While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.	当激光指向面板时，游戏收不到你的扳机和按键操作（不会误开枪或误点菜单）。使用 SteamVR 的覆盖层输入模式，可能会同时显示 SteamVR 自己的指针。如果它导致 RSOverlay 自身的操作失效，会自动关闭并通知你。
+not set	未设置

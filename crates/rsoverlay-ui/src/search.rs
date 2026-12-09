@@ -88,7 +88,8 @@ fn static_entries() -> Vec<Entry> {
         card("Vibration", "Settings › VR panels", "haptics vibration rumble strength off", Settings, "VR panels"),
         card("Grab smoothing", "Settings › VR panels", "grab dampening smoothing shaky tremor sensitivity", Settings, "VR panels"),
         card("Pointer size", "Settings › Accessibility", "cursor laser dot beam size big", Settings, "Accessibility"),
-        card("Gamepad shortcuts", "Settings › Gamepad", "gamepad xbox controller xinput sim flight racing joystick shortcut", Settings, "Gamepad"),
+        card("Gamepad shortcuts", "Settings › Gamepad", "gamepad xbox controller xinput sim flight racing shortcut", Settings, "Gamepad"),
+        card("Joystick shortcuts", "Settings › Joystick", "joystick hotas throttle stick pedals button box flight sim racing directinput shortcut push to talk", Settings, "Joystick"),
         card("Updates", "Settings > Updates", "update new version release download upgrade install automatic auto restart beta test build", Settings, "Updates"),
         card("Import from XSOverlay", "Settings › Import from XSOverlay", "xsoverlay xso import migrate switch bindings binds controller buttons rebind bring over settings", Settings, "Import from XSOverlay"),
         card("Help", "Settings › Help", "help tutorial walkthrough guide how to use first time intro learn show again", Settings, "Help"),
@@ -200,7 +201,7 @@ mod tests {
         for e in static_entries() {
             if let Target::Card(_, cap) = e.target {
                 assert!(
-                    ["Appearance", "Night light", "VR", "VR panels", "Keyboard", "Gamepad", "Updates", "Import from XSOverlay", "Help", "Pointer", "Window input", "Wrist look", "Wrist toolbar", "Accessibility", "Administrator", "Reset", "Placement", "RSOverlay performance", "Performance log",
+                    ["Appearance", "Night light", "VR", "VR panels", "Keyboard", "Gamepad", "Joystick", "Updates", "Import from XSOverlay", "Help", "Pointer", "Window input", "Wrist look", "Wrist toolbar", "Accessibility", "Administrator", "Reset", "Placement", "RSOverlay performance", "Performance log",
                         "Volume", "Microphone", "Now playing", "VRChat chatbox", "Macros", "Notifications", "Battery", "PC performance", "DJ layout"]
                         .contains(&cap),
                     "{cap}"

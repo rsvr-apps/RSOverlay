@@ -27,6 +27,8 @@ pub struct Config {
     pub updates: UpdatesCfg,
     /// Gamepad (XInput) shortcuts.
     pub gamepad: GamepadCfg,
+    /// Joystick / HOTAS button shortcuts.
+    pub joystick: JoystickCfg,
     /// Imports from other overlay apps (Settings › Import).
     pub imports: ImportsCfg,
     /// System-wide microphone mute / push-to-talk (wrist button + binding).
@@ -489,6 +491,93 @@ impl Default for GamepadCfg {
     fn default() -> Self {
         // Back + LB / Back + RB / Back + Y.
         Self { enabled: false, dashboard: 0x0120, recenter: 0x0220, keyboard: 0x8020 }
+    }
+}
+
+/// A button (or buttons held together) on one joystick, HOTAS or button
+/// box, known by its USB vendor / product id.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct JoyChord {
+    pub vid: u16,
+    pub pid: u16,
+    /// Bit n = button n+1; hat directions from bit 32
+    /// (`rsoverlay_input::joystick`).
+    pub buttons: u64,
+}
+
+impl JoyChord {
+    /// Held now, on a device with this id (`held`: vid, pid, buttons of
+    /// each connected device; extra buttons don't matter).
+    pub fn held(&self, held: &[(u16, u16, u64)]) -> bool {
+        self.buttons != 0 && held.iter().any(|&(v, p, b)| v == self.vid && p == self.pid && b & self.buttons == self.buttons)
+    }
+}
+
+/// What a joystick button can do.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum JoyAction {
+    Dashboard,
+    Recenter,
+    Keyboard,
+    Windows,
+    /// The Mic binding: held = held (push-to-talk / -mute), else toggles.
+    Mic,
+}
+
+impl JoyAction {
+    pub const ALL: [JoyAction; 5] = [JoyAction::Dashboard, JoyAction::Recenter, JoyAction::Keyboard, JoyAction::Windows, JoyAction::Mic];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            JoyAction::Dashboard => "Dashboard",
+            JoyAction::Recenter => "Recenter",
+            JoyAction::Keyboard => "Keyboard",
+            JoyAction::Windows => "Windows",
+            JoyAction::Mic => "Mic",
+        }
+    }
+}
+
+/// Joystick / HOTAS shortcuts: for sims played with a stick, throttle or
+/// button box instead of VR controllers. Off by default.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct JoystickCfg {
+    pub enabled: bool,
+    pub dashboard: Option<JoyChord>,
+    pub recenter: Option<JoyChord>,
+    pub keyboard: Option<JoyChord>,
+    pub windows: Option<JoyChord>,
+    pub mic: Option<JoyChord>,
+}
+
+impl JoystickCfg {
+    pub fn get(&self, a: JoyAction) -> Option<JoyChord> {
+        match a {
+            JoyAction::Dashboard => self.dashboard,
+            JoyAction::Recenter => self.recenter,
+            JoyAction::Keyboard => self.keyboard,
+            JoyAction::Windows => self.windows,
+            JoyAction::Mic => self.mic,
+        }
+    }
+
+    pub fn set(&mut self, a: JoyAction, c: Option<JoyChord>) {
+        let slot = match a {
+            JoyAction::Dashboard => &mut self.dashboard,
+            JoyAction::Recenter => &mut self.recenter,
+            JoyAction::Keyboard => &mut self.keyboard,
+            JoyAction::Windows => &mut self.windows,
+            JoyAction::Mic => &mut self.mic,
+        };
+        *slot = c.filter(|c| c.buttons != 0);
+    }
+
+    /// Which actions are held now ([`JoyAction::ALL`] order). Nothing
+    /// while off.
+    pub fn held(&self, devices: &[(u16, u16, u64)]) -> [bool; 5] {
+        JoyAction::ALL.map(|a| self.enabled && self.get(a).is_some_and(|c| c.held(devices)))
     }
 }
 
@@ -1042,3 +1131,33 @@ mod updates_rev_tests {
         assert_eq!(UpdatesCfg::default().prereleases, crate::update::CURRENT.contains('-'));
     }
 }
+
+#[cfg(test)]
+mod joystick_tests {
+    use super::*;
+
+    #[test]
+    fn a_chord_holds_on_its_own_device_only() {
+        let c = JoyChord { vid: 0x044f, pid: 0x0404, buttons: 0b11 };
+        assert!(c.held(&[(0x044f, 0x0404, 0b111)]));
+        assert!(!c.held(&[(0x044f, 0x0404, 0b01)]), "both buttons");
+        assert!(!c.held(&[(0x044f, 0x0402, 0b11)]), "another device");
+        assert!(c.held(&[(0x1234, 0x0001, 0), (0x044f, 0x0404, 0b11)]));
+        assert!(!JoyChord::default().held(&[(0, 0, u64::MAX)]), "unset never holds");
+    }
+
+    #[test]
+    fn off_holds_nothing_and_empty_chords_are_dropped() {
+        let mut j = JoystickCfg::default();
+        j.set(JoyAction::Mic, Some(JoyChord { vid: 1, pid: 2, buttons: 1 << 32 }));
+        j.set(JoyAction::Recenter, Some(JoyChord { vid: 1, pid: 2, buttons: 0 }));
+        assert_eq!(j.recenter, None);
+        let dev = [(1, 2, 1u64 << 32)];
+        assert_eq!(j.held(&dev), [false; 5]);
+        j.enabled = true;
+        assert_eq!(j.held(&dev), [false, false, false, false, true]);
+        let t = toml::to_string(&j).unwrap();
+        assert_eq!(toml::from_str::<JoystickCfg>(&t).unwrap(), j);
+    }
+}
+
