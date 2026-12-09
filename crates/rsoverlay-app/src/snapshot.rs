@@ -59,6 +59,17 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
         dev.notif.app_sounds.insert("Discord".into(), "builtin".into());
         dev.mic_cfg.discord_mute = true;
         dev.mic_cfg.discord_keys = "ctrl+shift+f13".into();
+        dev.mic_cfg.discord_deafen_keys = "ctrl+shift+f14".into();
+        dev.wrist_buttons |= rsoverlay_ui::wrist::compact::DISCORD_BUTTONS;
+        // A HOTAS: a throttle with two shortcuts set.
+        use rsoverlay_core::config::{JoyAction, JoyChord};
+        dev.joystick.enabled = true;
+        let throttle = |buttons| Some(JoyChord { vid: 0x044f, pid: 0x0404, buttons });
+        dev.joystick.set(JoyAction::Mic, throttle(1 << 4));
+        dev.joystick.set(JoyAction::Dashboard, throttle((1 << 2) | rsoverlay_input::joystick::HAT_UP));
+        dev.joy_states = vec![rsoverlay_input::joystick::JoyState { vid: 0x044f, pid: 0x0404, name: "Throttle".into(), buttons: 0 }];
+        dev.notif.network = true;
+        dev.notif.network_token = "3f9c2a7be41d08c65a1e9b7d2c4f8e10".into();
         let _ = dev.take_sounds();
     }
     let points = egui::vec2(SIZE.0 as f32, SIZE.1 as f32) / PPP;
