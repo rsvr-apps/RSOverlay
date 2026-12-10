@@ -171,6 +171,17 @@ Last reviewed 2026-11-26. Parity detail lives in
   USB vendor / product id), Linux through /dev/input/js*. Block game input
   is no longer experimental: a self-check turns it off with a notice if
   RSOverlay's own controller actions go inactive while it blocks.
+- **M88 (2026-12-10):** boundary helpers (Settings › VR › Boundary): a
+  warning when the head or a hand comes within a set distance of SteamVR's
+  boundary (shows the boundary, buzzes the hand that is close, both for
+  the head; hysteresis so it doesn't flicker), "always show the boundary",
+  and the live distance to the nearest wall. Read only: walls come from
+  the live collision bounds, nothing is ever written to the room setup
+  (RSPlayspace and SpaceSync already write it; saved boundary profiles
+  were dropped for that reason). Look options (Settings › Appearance):
+  Spacing (Compact / Comfortable / Roomy: card padding, gaps, control
+  height) and Saved looks (theme + accent + spacing under a name, up to
+  12, switched with one click).
 
 ## XSOverlay parity: remaining gaps
 
@@ -263,9 +274,10 @@ RSOverlay, in this order:
    you've physically turned; the counter comes from RSPlayspace and
    survives recenters and tracking gaps), distance walked, dropped and
    reprojected frames.
-4. **Chaperone helpers** (least certain; SteamVR covers some of this):
-   saved chaperone profiles, show the bounds when you get close, a
-   proximity warning.
+4. **Chaperone helpers. Shipped (M88)** as read-only helpers: show the
+   bounds when you get close, a proximity buzz, always-show. Saved
+   boundary profiles left out on purpose: RSOverlay doesn't write the
+   room setup (RSPlayspace owns that, and the Steam Frame rejects saves).
 
 Left out on purpose: video and colour tweaks, motion smoothing toggles
 and SteamVR settings mirrors (SteamVR's own settings do these), and
@@ -283,8 +295,8 @@ OVRAS's keyboard tools (RSOverlay's keyboard already covers them).
   access and a token (XSO #188).
 - **Discord buttons. Shipped (M86):** Discord mute and Deafen on the wrist
   (XSO #119/#120).
-- **Hand-tracking input** (OVR #5): fingertip typing via OpenXR
-  skeletal tracking.
+- **Hand-tracking input** (OVR #5, last in line by the owner's choice):
+  fingertip typing via OpenXR skeletal tracking.
 
 ## Long-term
 
@@ -297,10 +309,10 @@ OVRAS's keyboard tools (RSOverlay's keyboard already covers them).
   dashboard; apps running on the headset don't (Babble's Frame runtime has
   its icon), so native builds fix that too. The Frame is also our only
   real Linux SteamVR to test on (SSH; see the Linux section).
-- **End-user customization beyond accent.** Density presets, layout
-  grid override, per-panel opacity, saved "profiles" users can swap at
-  runtime. VR text size already ships (Accessibility); groundwork is in
-  `theme.rs` tokens + the Appearance card.
+- **End-user customization beyond accent. Shipped (M88):** density
+  presets (Spacing) and saved looks swapped at runtime. Per-panel opacity
+  was already there (wrist, keyboard, windows); VR text size ships in
+  Accessibility. Not done: a layout grid override (no one asked).
 - **`wry` WebView2 opt-in browser overlay.** Explicitly opt-in — not the
   always-on Chromium dependency XSO/OVRT ship.
 

@@ -88,12 +88,15 @@ pub static SCHEMA: Schema = Schema {
         "sync",
         // Joysticks / HOTAS plugged into this machine.
         "joystick",
+        // Each headset has its own room and boundary.
+        "boundary",
     ],
     atomic: &[
         "kb_favourites.list",
         "notifications.muted_apps",
         "notifications.app_sounds",
         "macros",
+        "appearance.looks",
     ],
     // Left out of config.toml when empty.
     empty_lists: &["notifications.muted_apps"],

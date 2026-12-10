@@ -29,6 +29,8 @@ pub struct Config {
     pub gamepad: GamepadCfg,
     /// Joystick / HOTAS button shortcuts.
     pub joystick: JoystickCfg,
+    /// Room boundary helpers (warning near the walls).
+    pub boundary: BoundaryCfg,
     /// Imports from other overlay apps (Settings › Import).
     pub imports: ImportsCfg,
     /// System-wide microphone mute / push-to-talk (wrist button + binding).
@@ -539,6 +541,39 @@ impl JoyAction {
     }
 }
 
+/// Room boundary helpers. Read-only: RSOverlay never changes the room
+/// setup, it only reads the walls and asks SteamVR to show them.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct BoundaryCfg {
+    /// Warn when your head or a hand gets close to a wall.
+    pub warn: bool,
+    /// How close counts, metres.
+    pub distance: f32,
+    /// Show SteamVR's boundary while you're close.
+    pub show: bool,
+    /// Buzz the controller(s) while you're close.
+    pub buzz: bool,
+    /// Keep SteamVR's boundary shown all the time.
+    pub always_show: bool,
+}
+
+impl Default for BoundaryCfg {
+    fn default() -> Self {
+        Self { warn: false, distance: 0.4, show: true, buzz: true, always_show: false }
+    }
+}
+
+impl BoundaryCfg {
+    pub const MIN_DISTANCE: f32 = 0.1;
+    pub const MAX_DISTANCE: f32 = 1.5;
+
+    /// Distance kept in range (a hand-edited or old config can't break it).
+    pub fn distance(&self) -> f32 {
+        if self.distance.is_finite() { self.distance.clamp(Self::MIN_DISTANCE, Self::MAX_DISTANCE) } else { 0.4 }
+    }
+}
+
 /// Joystick / HOTAS shortcuts: for sims played with a stick, throttle or
 /// button box instead of VR controllers. Off by default.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -753,6 +788,24 @@ impl Default for Macros {
     }
 }
 
+/// A saved look: theme, accent and density together, under a name.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Look {
+    pub name: String,
+    /// As `Appearance::theme`.
+    pub theme: String,
+    pub accent_hex: String,
+    pub density: String,
+}
+
+impl Look {
+    /// Most saved looks kept.
+    pub const MAX: usize = 12;
+    /// Longest name kept, in characters.
+    pub const MAX_NAME: usize = 32;
+}
+
 /// User-tweakable dashboard appearance. Persisted so your accent choice
 /// and card visibility toggles survive a restart.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -786,6 +839,10 @@ pub struct Appearance {
     pub show_macros: bool,
     pub show_volume: bool,
     pub show_system: bool,
+    /// Spacing: "compact", "comfortable" (default) or "roomy".
+    pub density: String,
+    /// Saved looks (theme + accent + density) to switch between.
+    pub looks: Vec<Look>,
     /// Accessibility: disable UI transitions.
     pub reduce_motion: bool,
     /// Low-battery toast threshold, percent. Clamped to 5..=50 in UI.
@@ -829,6 +886,8 @@ impl Default for Appearance {
             show_macros: true,
             show_volume: true,
             show_system: true,
+            density: "comfortable".into(),
+            looks: Vec::new(),
             reduce_motion: false,
             battery_warn_pct: 20,
             battery_hidden: Vec::new(),

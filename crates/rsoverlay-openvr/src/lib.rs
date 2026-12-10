@@ -153,6 +153,23 @@ impl OpenVr {
     fn settings(&self) -> Option<rsvr_openvr::Settings<'_>> {
         self.get("IVRSettings_003").ok()
     }
+
+    /// The room boundary's walls (SteamVR's live collision bounds), each
+    /// one wall's four corners in the standing frame. Read only: nothing
+    /// here changes the room setup. `None`: no boundary set up, or the
+    /// runtime doesn't say.
+    pub fn boundary_walls(&self) -> Option<Vec<[[f32; 3]; 4]>> {
+        let setup: rsvr_openvr::ChaperoneSetup<'_> = self.get("IVRChaperoneSetup_006").ok()?;
+        let quads = setup.get_live_collision_bounds_info().ok()??;
+        Some(quads.iter().map(|q| std::array::from_fn(|i| q.vCorners[i].v)).collect())
+    }
+
+    /// Ask SteamVR to keep its boundary shown (`false`: back to normal).
+    pub fn force_boundary_visible(&self, on: bool) {
+        if let Ok(c) = self.get::<rsvr_openvr::Chaperone<'_>>("IVRChaperone_004") {
+            let _ = c.force_bounds_visible(on);
+        }
+    }
 }
 
 /// SteamVR laser-mouse event on one of our overlays.

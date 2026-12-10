@@ -31,6 +31,7 @@ All monitors
 All releases
 Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.
 Also press Discord's mute key
+Always show the boundary
 Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.
 Appearance
 Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.
@@ -57,12 +58,15 @@ Bindings reset. Restart RSOverlay to finish.
 Black background with dark grey cards and controls
 Block game input turned off
 Block game input while pointing
+Boundary
+Boundary warning
 Brightness
 Bring a window in
 Bring your settings and controller bindings over: Settings > Import from XSOverlay.
 Budget
 Built-in
 Built-in colour theme
+Buzz the controller
 CPU
 CPU / GPU
 CPU frame
@@ -93,6 +97,7 @@ Close
 Close all
 Close all floating panels
 Closes and reopens RSOverlay on the new version. Your settings and layouts are kept.
+Comfortable
 Compact
 Compact wrist
 Compact wrist shows
@@ -128,6 +133,8 @@ Default compact set
 Default follows the sounds above. Silent still shows the toast, just without sound; to hide an app's toasts too, use Mute in the history. An app that asks for no sound stays silent.
 Default sharpness
 Delete
+Delete a look first (12 at most)
+Delete this look
 Desktop
 Desktop and window capture
 Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share.
@@ -265,6 +272,8 @@ Joystick shortcuts
 KEYBOARD
 Keep smooth when not looking
 Keep that panel as it is; picks open new panels again
+Keep the current theme, accent colour and spacing under this name. Saving with a name in use replaces that look.
+Keeps SteamVR's boundary visible the whole time, like its own "always show" setting but only while RSOverlay runs.
 Key presses
 Keyboard
 Keyboard and voice
@@ -340,7 +349,10 @@ Mutes your VRChat mic while you dictate and unmutes it after, so the world doesn
 Mutes your Windows microphone itself, so Discord, VRChat and every other app go silent at once.
 Mutes your system microphone itself, so Discord, VRChat and every other app go silent at once.
 My theme
+Name
 Native Rust — no browser engine
+Nearest wall: not tracked
+Nearest wall: {0} m
 New
 New token
 New version
@@ -349,6 +361,7 @@ Next slot
 Next track
 Night light
 No alerts
+No boundary found. Set one up in SteamVR's Room Setup.
 No devices found
 No joystick found. Plug it in; it shows here within a few seconds.
 No microphone found
@@ -477,16 +490,19 @@ Restart now
 Restore last session
 Right
 Right hand
+Roomy
 Run as administrator
 Run on
 Save
 Save every floating window, widget and the keyboard — position, size and dock — into a slot. Tap a slot to load it; ★ loads it when VR starts.
 Save here
+Save look
 Save report
 Save the current arrangement here
 Save this keyboard as Favourite {0}
 Saved by an older version: save it again from the keyboard's star in VR to use this.
 Saved keyboard set-ups: where it floats, its size and layout, opacity, pin, repeat and VRChat mode. In VR, tap the star on the keyboard's bar to save the current one or switch.
+Saved looks
 Saved panel layouts
 Saves ready-to-paste text for VRChat's report form to Documents and opens it
 Scheduled
@@ -517,6 +533,7 @@ Show my desktop's notifications in VR
 Show only the outlined part
 Show or hide the keyboard
 Show or hide your windows and the keyboard, without the dashboard
+Show the boundary
 Show the keyboard
 Show the tutorial again
 Show the whole window again
@@ -543,6 +560,7 @@ Sound pack
 Sound per app
 Sound volume
 Sounds + haptics
+Spacing
 Split
 Standard
 Start the cable turns, distance walked and dropped / reprojected frame counts from zero (on the wrist, hold one of those chips)
@@ -562,6 +580,7 @@ SteamVR's counts for the game since the start: {0}% dropped, {1}% reprojected of
 Strong
 Swipe
 Swipe typing
+Switch to this look
 Sync settings between your Steam Frame and PC
 System
 TRK
@@ -604,6 +623,7 @@ Tracker
 True black everywhere: unlit pixels on OLED headsets
 Try again
 Try the Keyboard button to carry on.
+Type a name first
 Type the combination you gave "Toggle Deafen" in Discord to show the Deafen button.
 Type the combination you gave "Toggle Mute" in Discord. The key also reaches the game in front of you, so pick one it ignores.
 Typical (half the frames are faster) and the slowest 1%. Red when the typical frame takes longer than the headset allows
@@ -652,11 +672,13 @@ Walked {0}
 Warm the whole headset, games too
 Warmth
 Warn about lag-heavy VRChat avatars
+Warn me near the boundary
 What I'm listening to
 What the wrist shows before you press More. In VR: More, then Edit, and tap items to show / hide them.
 What's new in this version
 What's new in {0}
 When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size
+When your head or a hand gets close to the edge of your play area, RSOverlay shows SteamVR's boundary and buzzes the controller. Handy for games that hide the boundary or make it faint. RSOverlay only reads your room setup, it never changes it.
 Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes.
 While grabbing, the panel rotates with your hand. Off: it stays upright and faces you.
 While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.
@@ -729,6 +751,7 @@ no battery-reporting devices
 no macros — hit Edit to add one
 no monitor captured
 no notifications yet
+none yet
 not elevated — admin windows are view-only
 not set
 nothing playing

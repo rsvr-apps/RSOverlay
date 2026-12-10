@@ -759,3 +759,26 @@ Then press the button (or buttons together) on your joystick	그런 다음 조�
 While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).	켜져 있는 동안 SteamVR가 컨트롤러 버튼을 RSOverlay에 보내지 않았어요. 이제 게임은 다시 받아요. 헤드셋과 SteamVR 버전을 알려 주세요(설정 > 업데이트 > 문제 신고).
 While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.	레이저가 패널 위에 있는 동안 게임이 트리거/버튼 입력을 받지 않아요(실수로 쏘거나 메뉴를 누르지 않아요). SteamVR의 오버레이 입력 모드를 쓰므로 SteamVR 자체 포인터도 보일 수 있어요. RSOverlay 자체 조작이 막히면 스스로 꺼지고 알려 줘요.
 not set	지정 안 됨
+Always show the boundary	경계 항상 표시
+Boundary	경계
+Boundary warning	경계 경고
+Buzz the controller	컨트롤러 진동시키기
+Keeps SteamVR's boundary visible the whole time, like its own "always show" setting but only while RSOverlay runs.	SteamVR의 경계를 항상 보이게 해요. SteamVR 자체의 "항상 표시" 설정과 같지만 RSOverlay가 실행 중일 때만 적용돼요.
+Nearest wall: not tracked	가장 가까운 벽: 추적 안 됨
+Nearest wall: {0} m	가장 가까운 벽: {0} m
+No boundary found. Set one up in SteamVR's Room Setup.	경계를 찾을 수 없어요. SteamVR의 룸 설정에서 만들어 주세요.
+Show the boundary	경계 표시
+Warn me near the boundary	경계 근처에서 알려 주기
+When your head or a hand gets close to the edge of your play area, RSOverlay shows SteamVR's boundary and buzzes the controller. Handy for games that hide the boundary or make it faint. RSOverlay only reads your room setup, it never changes it.	머리나 손이 플레이 영역 가장자리에 가까워지면 RSOverlay가 SteamVR의 경계를 보여 주고 컨트롤러를 진동시켜요. 경계를 숨기거나 흐리게 만드는 게임에 유용해요. RSOverlay는 룸 설정을 읽기만 하고 절대 바꾸지 않아요.
+Comfortable	보통
+Delete a look first (12 at most)	먼저 룩을 삭제하세요(최대 12개)
+Delete this look	이 룩 삭제
+Keep the current theme, accent colour and spacing under this name. Saving with a name in use replaces that look.	현재 테마, 강조 색상, 간격을 이 이름으로 저장해요. 이미 쓰는 이름으로 저장하면 그 룩이 교체돼요.
+Name	이름
+Roomy	여유롭게
+Save look	룩 저장
+Saved looks	저장된 룩
+Spacing	간격
+Switch to this look	이 룩으로 전환
+Type a name first	먼저 이름을 입력하세요
+none yet	아직 없어요

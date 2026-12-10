@@ -26,7 +26,7 @@ pub const DJ_CAPTION: &str = "DJ layout";
 fn builtin_dj(ui: &mut egui::Ui, vr: bool, note: Option<&str>, accent: egui::Color32) -> Option<LayoutAction> {
     let mut out = None;
     theme::card().show(ui, |ui| {
-        ui.set_width(ui.available_width() - 2.0 * theme::PAD_CARD_H - 2.0);
+        ui.set_width(ui.available_width() - 2.0 * theme::pad_card_h() - 2.0);
         ui.horizontal(|ui| {
             ui.label(theme::card_title(DJ_CAPTION));
             crate::widgets::popout_button(ui, DJ_CAPTION, accent);
@@ -45,7 +45,7 @@ fn builtin_dj(ui: &mut egui::Ui, vr: bool, note: Option<&str>, accent: egui::Col
             }
         });
     });
-    ui.add_space(theme::GUTTER);
+    ui.add_space(theme::gutter());
     out
 }
 
@@ -56,9 +56,9 @@ pub fn page(ui: &mut egui::Ui, layouts: &Layouts, vr: bool, dj_note: Option<&str
     } else {
         tr("Layouts are saved and loaded from inside VR. Slots saved there show up here.")
     }));
-    ui.add_space(theme::GUTTER);
+    ui.add_space(theme::gutter());
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let gap = theme::GUTTER;
+    let gap = theme::gutter();
     let w = (ui.available_width() - gap) / 2.0;
     ui.label(theme::card_title("Your layouts"));
     ui.add_space(6.0);
@@ -72,7 +72,7 @@ pub fn page(ui: &mut egui::Ui, layouts: &Layouts, vr: bool, dj_note: Option<&str
                 // Top-down inside each tile (the row itself is horizontal).
                 ui.allocate_ui_with_layout(egui::vec2(w, 118.0), egui::Layout::top_down(egui::Align::Min), |ui| {
                     theme::card().show(ui, |ui| {
-                        ui.set_width(w - 2.0 * theme::PAD_CARD_H - 2.0);
+                        ui.set_width(w - 2.0 * theme::pad_card_h() - 2.0);
                         ui.horizontal(|ui| {
                             let title = slot.map_or_else(|| tf("Slot {0}", &[&(i + 1)]), |l| {
                                 if l.name.is_empty() { tf("Slot {0}", &[&(i + 1)]) } else { l.name.clone() }

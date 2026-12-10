@@ -627,7 +627,7 @@ pub fn page_title(ui: &mut egui::Ui, title: &str, accent: egui::Color32) {
     let r = ui.label(egui::RichText::new(title).font(theme::display(26.0)).color(theme::fg_primary())).rect;
     let rule = egui::Rect::from_min_size(r.left_bottom() + egui::vec2(1.0, 6.0), egui::vec2(28.0, 3.0));
     ui.painter().rect_filled(rule, 1.5, accent);
-    ui.add_space(theme::GUTTER + 6.0);
+    ui.add_space(theme::gutter() + 6.0);
 }
 
 #[cfg(test)]

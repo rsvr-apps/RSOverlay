@@ -112,6 +112,8 @@ pub fn seed_dev_view(
     }
     dev.theme_errors = rsoverlay_ui::theme::reload_themes(&rsoverlay_core::config::themes_dir());
     rsoverlay_ui::theme::apply_saved(&cfg.appearance.theme);
+    rsoverlay_ui::theme::set_density(rsoverlay_ui::theme::Density::from_key(&cfg.appearance.density));
+    dev.looks = cfg.appearance.looks.iter().filter(|l| !l.name.trim().is_empty()).take(rsoverlay_core::config::Look::MAX).cloned().collect();
     dev.show_mirror = cfg.appearance.show_mirror;
     dev.show_media = cfg.appearance.show_media;
     dev.show_chat = cfg.appearance.show_chat;
@@ -252,6 +254,7 @@ pub fn seed_dev_view(
     dev.updates.prefs = cfg.updates.migrated(rsoverlay_core::update::CURRENT);
     dev.gamepad = cfg.gamepad.clone();
     dev.joystick = cfg.joystick.clone();
+    dev.boundary = cfg.boundary.clone();
     dev.xso.offered = cfg.imports.xso_offered;
     // The first-run tutorial: only changes when the config disagrees with
     // what's showing (a hot reload mid-walkthrough keeps its step).
@@ -410,6 +413,8 @@ pub fn config_from_dev_view(
         dev.accent.b()
     );
     out.appearance.theme = rsoverlay_ui::theme::saved_key();
+    out.appearance.density = rsoverlay_ui::theme::density().key().into();
+    out.appearance.looks = dev.looks.clone();
     out.appearance.show_mirror = dev.show_mirror;
     out.appearance.show_media = dev.show_media;
     out.appearance.show_chat = dev.show_chat;
@@ -489,6 +494,7 @@ pub fn config_from_dev_view(
     out.updates = dev.updates.prefs.clone();
     out.gamepad = dev.gamepad.clone();
     out.joystick = dev.joystick.clone();
+    out.boundary = dev.boundary.clone();
     out.imports.xso_offered = dev.xso.offered;
     out.tutorial.pending = dev.tutorial.is_active();
     let [n, w, e, b] = dev.notif.sounds.clone();

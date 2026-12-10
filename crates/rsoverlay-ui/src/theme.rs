@@ -29,6 +29,60 @@ pub enum Mode {
     Light,
 }
 
+/// How much room the UI takes (Settings › Appearance): spacing inside
+/// and between cards, and control height. Text size is separate
+/// (Accessibility › UI text size).
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum Density {
+    Compact,
+    #[default]
+    Comfortable,
+    Roomy,
+}
+
+impl Density {
+    pub const ALL: [Density; 3] = [Density::Compact, Density::Comfortable, Density::Roomy];
+
+    /// As saved in the config.
+    pub fn key(self) -> &'static str {
+        match self {
+            Density::Compact => "compact",
+            Density::Comfortable => "comfortable",
+            Density::Roomy => "roomy",
+        }
+    }
+
+    pub fn from_key(s: &str) -> Self {
+        Self::ALL.into_iter().find(|d| d.key() == s).unwrap_or_default()
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Density::Compact => tr("Compact"),
+            Density::Comfortable => tr("Comfortable"),
+            Density::Roomy => tr("Roomy"),
+        }
+    }
+
+    /// Spacing factor.
+    fn scale(self) -> f32 {
+        match self {
+            Density::Compact => 0.65,
+            Density::Comfortable => 1.0,
+            Density::Roomy => 1.35,
+        }
+    }
+
+    /// Control height. Compact stays tall enough for a jittery laser.
+    fn control_height(self) -> f32 {
+        match self {
+            Density::Compact => 26.0,
+            Density::Comfortable => 30.0,
+            Density::Roomy => 34.0,
+        }
+    }
+}
+
 impl Mode {
     pub const ALL: [Mode; 4] = [Mode::System, Mode::Amoled, Mode::Dark, Mode::Light];
 
@@ -229,6 +283,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, Ordering};
 use std::sync::RwLock;
 
 static MODE: AtomicU8 = AtomicU8::new(0);
+/// [`Density`] as its index in [`Density::ALL`].
+static DENSITY: AtomicU8 = AtomicU8::new(1);
 /// The picked named theme, if any (wins over [`MODE`]).
 static CUSTOM: RwLock<Option<Theme>> = RwLock::new(None);
 /// Built-in + loaded file themes ([`reload_themes`]).
@@ -245,6 +301,33 @@ pub fn set_mode(m: Mode) {
         *c = None;
     }
     GEN.fetch_add(1, Ordering::Relaxed);
+}
+
+/// Switch every panel to `d` (each picks it up on its next frame).
+pub fn set_density(d: Density) {
+    let i = Density::ALL.iter().position(|x| *x == d).unwrap_or(1) as u8;
+    if DENSITY.swap(i, Ordering::Relaxed) != i {
+        GEN.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+pub fn density() -> Density {
+    Density::ALL.get(DENSITY.load(Ordering::Relaxed) as usize).copied().unwrap_or_default()
+}
+
+/// Gap between cards and page sections.
+pub fn gutter() -> f32 {
+    (GUTTER * density().scale()).round()
+}
+
+/// A card's inner margin, left and right.
+pub fn pad_card_h() -> f32 {
+    (PAD_CARD_H * density().scale()).round()
+}
+
+/// A card's inner margin, top and bottom.
+pub fn pad_card_v() -> f32 {
+    (PAD_CARD_V * density().scale()).round()
 }
 
 /// Switch every panel to a named theme.
@@ -526,7 +609,8 @@ fn apply_style(ctx: &egui::Context) {
     style.visuals.extreme_bg_color = bg_raised();
     style.visuals.widgets.noninteractive.bg_fill = bg_card();
     style.visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, stroke_card());
-    style.spacing.item_spacing = egui::vec2(GUTTER, 8.0);
+    let k = density().scale();
+    style.spacing.item_spacing = egui::vec2(gutter(), (8.0 * k).round());
     // Scrollbar: wide enough and bright enough to actually read against
     // AMOLED-true-black. Default egui scrollbars disappear on #000.
     style.spacing.scroll.bar_width = 10.0;
@@ -551,8 +635,8 @@ fn apply_style(ctx: &egui::Context) {
     style.interaction.show_tooltips_only_when_still = false;
     style.interaction.tooltip_delay = 0.25;
     // VR hit targets: lasers jitter, so every control gets real height.
-    style.spacing.interact_size.y = 30.0;
-    style.spacing.button_padding = egui::vec2(12.0, 6.0);
+    style.spacing.interact_size.y = density().control_height();
+    style.spacing.button_padding = egui::vec2((12.0 * k).round(), (6.0 * k).round().max(4.0));
     ctx.set_style(style);
 }
 
@@ -562,7 +646,7 @@ pub fn card() -> egui::Frame {
         .fill(bg_card())
         .stroke(egui::Stroke::new(1.0_f32, stroke_card()))
         .rounding(RADIUS_CARD)
-        .inner_margin(egui::Margin::symmetric(PAD_CARD_H, PAD_CARD_V))
+        .inner_margin(egui::Margin::symmetric(pad_card_h(), pad_card_v()))
 }
 
 /// A faint veil (white on the dark modes, black on Light), as a

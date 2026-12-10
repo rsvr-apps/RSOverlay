@@ -48,7 +48,7 @@ impl SettingsTab {
     pub fn cards(self) -> &'static [&'static str] {
         match self {
             Self::General => &["Appearance", "Updates", "Discord", "Help", "Steam Frame and PC", "Import from XSOverlay"], // i18n: ids
-            Self::Vr => &["VR", "VR panels", "Night light", "Placement"], // i18n: ids
+            Self::Vr => &["VR", "VR panels", "Boundary", "Night light", "Placement"], // i18n: ids
             Self::Wrist => &["Wrist look", "Wrist toolbar"], // i18n: ids
             Self::Input => &["Pointer", "Window input", "Keyboard", "Gamepad", "Joystick", "Microphone"], // i18n: ids
             Self::Notifications => &["Notifications"], // i18n: ids
@@ -438,6 +438,12 @@ pub struct DevView {
     pub joystick: rsoverlay_core::config::JoystickCfg,
     /// Joysticks connected now and what is held on them (set by the VR app).
     pub joy_states: Vec<rsoverlay_input::joystick::JoyState>,
+    /// Room boundary helpers (Settings › VR › Boundary).
+    pub boundary: rsoverlay_core::config::BoundaryCfg,
+    /// Nearest wall from your head or hands, metres (VR, warning on).
+    pub boundary_distance: Option<f32>,
+    /// SteamVR has a boundary set up (VR, a helper on).
+    pub boundary_walls_found: bool,
     /// "Set" pressed for an action: the buttons collected so far.
     joy_capture: Option<JoyCapture>,
     /// Focus mode (wrist): notifications go to history without a toast
@@ -480,6 +486,9 @@ pub struct DevView {
     pub vr_startup_card: bool,
     /// Theme files that didn't load (Settings › Appearance shows why).
     pub theme_errors: Vec<String>,
+    /// Saved looks (Settings › Appearance) and the name being typed.
+    pub looks: Vec<rsoverlay_core::config::Look>,
+    pub look_name: String,
     pub show_macros: bool,
     pub macros: crate::macros::MacroDeck,
     pub show_volume: bool,
@@ -689,6 +698,9 @@ impl Default for DevView {
             gamepad_held: 0,
             gamepad_capture: None,
             joystick: Default::default(),
+            boundary: Default::default(),
+            boundary_distance: None,
+            boundary_walls_found: false,
             joy_states: Vec::new(),
             joy_capture: None,
             steamvr_icons: true,
@@ -696,6 +708,8 @@ impl Default for DevView {
             vr_hide_wrist: false,
             vr_startup_card: true,
             theme_errors: Vec::new(),
+            looks: Vec::new(),
+            look_name: String::new(),
             show_macros: true,
             macros: crate::macros::MacroDeck::default(),
             show_volume: true,
@@ -1356,6 +1370,7 @@ impl DevView {
                     &mut self.language,
                     &mut self.keyboard.layout,
                     &mut self.theme_errors,
+                    (&mut self.looks, &mut self.look_name),
                 ) {
                     self.reset_requested = true;
                 }
@@ -1377,6 +1392,7 @@ impl DevView {
                 notifications_card(ui, &mut self.notif, &mut self.pending_sounds, &apps, &self.avatar_alerts, accent);
             }
             "Night light" => self.night_light.card(ui, minute_of_day(), accent),
+            "Boundary" => boundary_card(ui, &mut self.boundary, self.boundary_distance, self.boundary_walls_found, accent),
             "Gamepad" => gamepad_card(ui, &mut self.gamepad, self.gamepad_held, &mut self.gamepad_capture, accent),
             "Joystick" => joystick_card(ui, &mut self.joystick, &self.joy_states, &mut self.joy_capture, accent),
             "Updates" => self.updates.card(ui, accent),
@@ -1436,7 +1452,7 @@ impl DevView {
         // Plain top-down layouts: ui.columns() letter-justifies wrapped text.
         const TWO_COLUMNS_MIN: f32 = 960.0;
         let plain = egui::Layout::top_down(egui::Align::Min);
-        let gap = theme::GUTTER;
+        let gap = theme::gutter();
         let width = ui.available_width();
         let cards = self.settings_tab.cards();
         let two = width >= TWO_COLUMNS_MIN && cards.len() > 1;
@@ -1720,7 +1736,7 @@ impl DevView {
 
 
         if !self.toasts_external {
-            self.paint_toasts(ctx, accent, 84.0, egui::Align2::RIGHT_TOP, -theme::GUTTER, TOAST_CARD_W);
+            self.paint_toasts(ctx, accent, 84.0, egui::Align2::RIGHT_TOP, -theme::gutter(), TOAST_CARD_W);
         }
 
         ctx.request_repaint_after(Duration::from_millis(250));
@@ -1788,23 +1804,23 @@ impl DevView {
                     let (l, r) = (&mut l, &mut r);
                     if self.show_media {
                         media_card(l, self.media.as_ref(), accent);
-                        l.add_space(theme::GUTTER);
+                        l.add_space(theme::gutter());
                     }
                     if self.show_system {
                         self.system.show(l, self.vr_perf.as_ref(), self.session.as_ref(), accent);
-                        l.add_space(theme::GUTTER);
+                        l.add_space(theme::gutter());
                     }
                     if self.show_volume {
                         self.volume.show(l, accent);
-                        l.add_space(theme::GUTTER);
+                        l.add_space(theme::gutter());
                     }
                     if self.show_battery {
                         crate::battery::card(r, &self.batteries, &mut self.battery_hidden, &self.battery_est, &mut self.battery_warn_pct, &mut self.battery_sound, &mut self.steamvr_icons, &mut self.battery_osc, accent);
-                        r.add_space(theme::GUTTER);
+                        r.add_space(theme::gutter());
                     }
                     if self.show_macros {
                         self.macros.card(r, injector, accent);
-                        r.add_space(theme::GUTTER);
+                        r.add_space(theme::gutter());
                     }
                     if self.show_chat {
                         if let Some(msg) = chatbox_card(r, &mut self.chat_draft, &mut self.now_playing.enabled, accent) {
@@ -1833,14 +1849,14 @@ impl DevView {
             }
             Page::Desktop => {
                 forward_toggle(ui, &mut self.forward_input, accent);
-                ui.add_space(theme::GUTTER);
+                ui.add_space(theme::gutter());
                 if let Some(hit) = mirror_card(ui, self.mirror, &mut self.sources, self.forward_input, accent) {
                     self.pending_hit = Some(hit);
                 }
             }
             Page::Audio => {
                 media_card(ui, self.media.as_ref(), accent);
-                ui.add_space(theme::GUTTER);
+                ui.add_space(theme::gutter());
                 self.volume.show(ui, accent);
             }
             Page::Chat => {
@@ -2176,6 +2192,50 @@ pub fn joy_capture_step(capture: &mut Option<JoyCapture>, held: &[(u16, u16, u64
 
 /// Joystick / HOTAS shortcuts: any button (or buttons held together) on
 /// a stick, throttle, pedals or button box, with "Set" capture.
+fn boundary_card(
+    ui: &mut egui::Ui,
+    b: &mut rsoverlay_core::config::BoundaryCfg,
+    distance: Option<f32>,
+    walls_found: bool,
+    accent: egui::Color32,
+) {
+    use rsoverlay_core::config::BoundaryCfg;
+    theme::card().show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        card_header(ui, icons::WALK, "Boundary", accent);
+        ui.add_space(6.0);
+        ui.checkbox(&mut b.warn, tr("Warn me near the boundary")).on_hover_text(tr(
+            "When your head or a hand gets close to the edge of your play area, RSOverlay shows SteamVR's boundary and buzzes the controller. Handy for games that hide the boundary or make it faint. RSOverlay only reads your room setup, it never changes it.",
+        ));
+        ui.add_enabled_ui(b.warn, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(theme::body_muted(tr("Distance")));
+                b.distance = b.distance();
+                ui.add(
+                    egui::Slider::new(&mut b.distance, BoundaryCfg::MIN_DISTANCE..=BoundaryCfg::MAX_DISTANCE)
+                        .step_by(0.05)
+                        .fixed_decimals(2)
+                        .suffix(" m"),
+                );
+            });
+            ui.checkbox(&mut b.show, tr("Show the boundary"));
+            ui.checkbox(&mut b.buzz, tr("Buzz the controller"));
+        });
+        ui.checkbox(&mut b.always_show, tr("Always show the boundary")).on_hover_text(tr(
+            "Keeps SteamVR's boundary visible the whole time, like its own \"always show\" setting but only while RSOverlay runs.",
+        ));
+        if b.warn || b.always_show {
+            ui.add_space(4.0);
+            let line = match distance {
+                _ if !walls_found => tr("No boundary found. Set one up in SteamVR's Room Setup.").to_owned(),
+                Some(d) => tf("Nearest wall: {0} m", &[&format!("{d:.2}")]),
+                None => tr("Nearest wall: not tracked").to_owned(),
+            };
+            ui.label(theme::caption(&line));
+        }
+    });
+}
+
 fn joystick_card(
     ui: &mut egui::Ui,
     joy: &mut rsoverlay_core::config::JoystickCfg,
@@ -3572,6 +3632,60 @@ fn relative_time(d: Duration) -> String {
     }
 }
 
+/// Saved looks: one pill each (applies it, × deletes it), then a name
+/// field and Save for the current theme + accent + spacing.
+fn looks_row(ui: &mut egui::Ui, looks: &mut Vec<rsoverlay_core::config::Look>, name: &mut String, accent: &mut egui::Color32) {
+    use rsoverlay_core::config::Look;
+    let current = |accent: egui::Color32| Look {
+        name: String::new(),
+        theme: theme::saved_key(),
+        accent_hex: format!("#{:02X}{:02X}{:02X}", accent.r(), accent.g(), accent.b()),
+        density: theme::density().key().into(),
+    };
+    let now = current(*accent);
+    let mut remove = None;
+    ui.horizontal_wrapped(|ui| {
+        ui.label(theme::body_muted(tr("Saved looks")));
+        if looks.is_empty() {
+            ui.label(theme::caption(tr("none yet")));
+        }
+        for (i, l) in looks.iter().enumerate() {
+            let on = l.theme == now.theme && l.accent_hex.eq_ignore_ascii_case(&now.accent_hex) && l.density == now.density;
+            if ui.selectable_label(on, l.name.as_str()).on_hover_text(tr("Switch to this look")).clicked() {
+                theme::apply_saved(&l.theme);
+                theme::set_density(theme::Density::from_key(&l.density));
+                if let Some(c) = theme::parse_hex(&l.accent_hex) {
+                    *accent = c;
+                }
+            }
+            if ui.small_button("×").on_hover_text(tr("Delete this look")).clicked() {
+                remove = Some(i);
+            }
+        }
+    });
+    if let Some(i) = remove {
+        looks.remove(i);
+    }
+    ui.horizontal(|ui| {
+        let field = ui.add(egui::TextEdit::singleline(name).desired_width(160.0).char_limit(Look::MAX_NAME).hint_text(tr("Name")));
+        let full = looks.len() >= Look::MAX;
+        let typed = name.trim().to_owned();
+        let save = ui
+            .add_enabled(!typed.is_empty() && !full, egui::Button::new(tr("Save look")))
+            .on_hover_text(tr("Keep the current theme, accent colour and spacing under this name. Saving with a name in use replaces that look."))
+            .on_disabled_hover_text(if full { tr("Delete a look first (12 at most)") } else { tr("Type a name first") });
+        let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+        if (save.clicked() || enter) && !typed.is_empty() && !full {
+            let look = Look { name: typed, ..current(*accent) };
+            match looks.iter_mut().find(|l| l.name == look.name) {
+                Some(l) => *l = look,
+                None => looks.push(look),
+            }
+            name.clear();
+        }
+    });
+}
+
 /// Returns `true` when the user clicked the "Reset defaults" button —
 /// the caller resets its DevView to defaults + re-saves config.
 #[allow(clippy::too_many_arguments)]
@@ -3590,6 +3704,7 @@ fn appearance_card(
     language: &mut Option<crate::i18n::Lang>,
     keyboard_layout: &mut crate::keyboard_layout::LayoutId,
     theme_errors: &mut Vec<String>,
+    (looks, look_name): (&mut Vec<rsoverlay_core::config::Look>, &mut String),
 ) -> bool {
     let mut reset_clicked = false;
     theme::card().show(ui, |ui| {
@@ -3679,6 +3794,18 @@ fn appearance_card(
             }
             ui.color_edit_button_srgba(accent);
         });
+        ui.add_space(6.0);
+        // Density: spacing in and between cards, control height.
+        ui.horizontal_wrapped(|ui| {
+            ui.label(theme::body_muted(tr("Spacing")));
+            let now = theme::density();
+            for d in theme::Density::ALL {
+                if ui.selectable_label(now == d, d.label()).clicked() {
+                    theme::set_density(d);
+                }
+            }
+        });
+        looks_row(ui, looks, look_name, accent);
         ui.add_space(6.0);
         // One row: all card show/hide checkboxes side by side.
         ui.horizontal_wrapped(|ui| {

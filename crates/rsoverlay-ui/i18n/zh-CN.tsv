@@ -759,3 +759,26 @@ Then press the button (or buttons together) on your joystick	然后在摇杆上�
 While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).	开启期间，SteamVR 不再把你的手柄按键发给 RSOverlay。现在游戏已能重新收到这些按键。请反馈你的头显和 SteamVR 版本（设置 > 更新 > 报告问题）。
 While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.	当激光指向面板时，游戏收不到你的扳机和按键操作（不会误开枪或误点菜单）。使用 SteamVR 的覆盖层输入模式，可能会同时显示 SteamVR 自己的指针。如果它导致 RSOverlay 自身的操作失效，会自动关闭并通知你。
 not set	未设置
+Always show the boundary	始终显示边界
+Boundary	边界
+Boundary warning	边界警告
+Buzz the controller	让手柄振动
+Keeps SteamVR's boundary visible the whole time, like its own "always show" setting but only while RSOverlay runs.	让 SteamVR 的边界一直可见，类似它自带的“始终显示”设置，但只在 RSOverlay 运行时生效。
+Nearest wall: not tracked	最近的墙：未追踪
+Nearest wall: {0} m	最近的墙：{0} 米
+No boundary found. Set one up in SteamVR's Room Setup.	未找到边界。请在 SteamVR 的房间设置中创建一个。
+Show the boundary	显示边界
+Warn me near the boundary	靠近边界时提醒我
+When your head or a hand gets close to the edge of your play area, RSOverlay shows SteamVR's boundary and buzzes the controller. Handy for games that hide the boundary or make it faint. RSOverlay only reads your room setup, it never changes it.	当你的头部或手靠近游玩区域边缘时，RSOverlay 会显示 SteamVR 的边界并让手柄振动。适合会隐藏边界或把边界变得很淡的游戏。RSOverlay 只读取你的房间设置，绝不会修改。
+Comfortable	舒适
+Delete a look first (12 at most)	请先删除一个样式（最多 12 个）
+Delete this look	删除此样式
+Keep the current theme, accent colour and spacing under this name. Saving with a name in use replaces that look.	以此名称保存当前的主题、强调色和间距。使用已有名称保存会替换该样式。
+Name	名称
+Roomy	宽松
+Save look	保存样式
+Saved looks	已保存的样式
+Spacing	间距
+Switch to this look	切换到此样式
+Type a name first	请先输入名称
+none yet	暂无

@@ -629,10 +629,10 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
     } else {
         ui.label(theme::body_muted(tr("Pick a window or monitor — it opens floating in front of you. Grip to carry it, dock it from its toolbar.")));
     }
-    ui.add_space(theme::GUTTER);
+    ui.add_space(theme::gutter());
     if sources.share_portal {
         share_row(ui, sources, accent);
-        ui.add_space(theme::GUTTER);
+        ui.add_space(theme::gutter());
     }
     if sources.choices.is_empty() {
         let hint = if sources.share_portal { tr("Nothing is shared yet: press the button above and pick a screen or window.") } else { tr("looking for windows…") };
@@ -640,7 +640,7 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
         return;
     }
     let cols = 3usize;
-    let gap = theme::GUTTER;
+    let gap = theme::gutter();
     let w = (ui.available_width() - gap * (cols as f32 - 1.0)) / cols as f32;
     ui.horizontal(|ui| {
         ui.add(egui::TextEdit::singleline(&mut sources.filter).hint_text(tr("Filter windows…")).desired_width(320.0));
@@ -681,7 +681,7 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
             }
         });
     });
-    ui.add_space(theme::GUTTER);
+    ui.add_space(theme::gutter());
     let needle = sources.filter.trim().to_lowercase();
     // Snapshots: the grid below needs `sources` mutably.
     let (apps, hidden_apps, show_hidden) = (sources.apps.clone(), sources.hidden_apps.clone(), sources.show_hidden);
