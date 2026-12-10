@@ -759,17 +759,6 @@ Then press the button (or buttons together) on your joystick	そのあと、ジ�
 While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).	オンの間、SteamVR が RSOverlay にコントローラーのボタンを送らなくなりました。ゲームには再び届きます。ヘッドセットと SteamVR のバージョンを報告してください（設定 > 更新 > 問題を報告）。
 While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.	レーザーがパネルに当たっている間は、ゲームにトリガーやボタンの入力が届きません（誤射やメニューの誤クリックを防ぎます）。SteamVR のオーバーレイ入力モードを使うため、SteamVR 自身のポインターも表示されることがあります。RSOverlay 自体の操作ができなくなった場合は、自動でオフになり通知します。
 not set	未設定
-Always show the boundary	境界を常に表示
-Boundary	境界
-Boundary warning	境界の警告
-Buzz the controller	コントローラーを振動させる
-Keeps SteamVR's boundary visible the whole time, like its own "always show" setting but only while RSOverlay runs.	SteamVR の境界を常に表示します。SteamVR 自身の「常に表示」設定と同じですが、RSOverlay の実行中のみ有効です。
-Nearest wall: not tracked	最も近い壁：追跡なし
-Nearest wall: {0} m	最も近い壁：{0} m
-No boundary found. Set one up in SteamVR's Room Setup.	境界が見つかりません。SteamVR のルームセットアップで設定してください。
-Show the boundary	境界を表示
-Warn me near the boundary	境界の近くで警告する
-When your head or a hand gets close to the edge of your play area, RSOverlay shows SteamVR's boundary and buzzes the controller. Handy for games that hide the boundary or make it faint. RSOverlay only reads your room setup, it never changes it.	頭や手がプレイエリアの端に近づくと、RSOverlay が SteamVR の境界を表示してコントローラーを振動させます。境界を隠したり薄くしたりするゲームで便利です。RSOverlay はルームセットアップを読み取るだけで、変更することはありません。
 Comfortable	標準
 Delete a look first (12 at most)	先にルックを削除してください（最大12個）
 Delete this look	このルックを削除

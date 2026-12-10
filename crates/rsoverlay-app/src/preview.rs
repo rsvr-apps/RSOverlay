@@ -254,7 +254,6 @@ pub fn seed_dev_view(
     dev.updates.prefs = cfg.updates.migrated(rsoverlay_core::update::CURRENT);
     dev.gamepad = cfg.gamepad.clone();
     dev.joystick = cfg.joystick.clone();
-    dev.boundary = cfg.boundary.clone();
     dev.xso.offered = cfg.imports.xso_offered;
     // The first-run tutorial: only changes when the config disagrees with
     // what's showing (a hot reload mid-walkthrough keeps its step).
@@ -494,7 +493,6 @@ pub fn config_from_dev_view(
     out.updates = dev.updates.prefs.clone();
     out.gamepad = dev.gamepad.clone();
     out.joystick = dev.joystick.clone();
-    out.boundary = dev.boundary.clone();
     out.imports.xso_offered = dev.xso.offered;
     out.tutorial.pending = dev.tutorial.is_active();
     let [n, w, e, b] = dev.notif.sounds.clone();

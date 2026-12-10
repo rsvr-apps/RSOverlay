@@ -88,8 +88,6 @@ pub static SCHEMA: Schema = Schema {
         "sync",
         // Joysticks / HOTAS plugged into this machine.
         "joystick",
-        // Each headset has its own room and boundary.
-        "boundary",
     ],
     atomic: &[
         "kb_favourites.list",

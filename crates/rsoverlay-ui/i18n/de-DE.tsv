@@ -759,17 +759,6 @@ Then press the button (or buttons together) on your joystick	Drücke dann die Ta
 While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).	Solange sie an war, hat SteamVR RSOverlay deine Controller-Tasten nicht mehr geschickt. Dein Spiel bekommt sie wieder. Bitte melde dein Headset und deine SteamVR-Version (Einstellungen > Updates > Problem melden).
 While your laser is on a panel, the game doesn't get your trigger / button presses (no accidental shots or menu clicks). Uses SteamVR's overlay input mode, which may show SteamVR's own pointer too. If it ever stops RSOverlay's own controls, it turns itself off and tells you.	Solange dein Laser auf einem Panel ist, bekommt das Spiel deine Trigger- und Tastendrücke nicht (keine versehentlichen Schüsse oder Menüklicks). Nutzt den Overlay-Eingabemodus von SteamVR, der auch den Zeiger von SteamVR selbst zeigen kann. Falls dadurch die Steuerung von RSOverlay selbst nicht mehr geht, schaltet sie sich von selbst aus und sagt dir Bescheid.
 not set	nicht gesetzt
-Always show the boundary	Begrenzung immer anzeigen
-Boundary	Begrenzung
-Boundary warning	Begrenzungswarnung
-Buzz the controller	Controller vibrieren lassen
-Keeps SteamVR's boundary visible the whole time, like its own "always show" setting but only while RSOverlay runs.	Hält die Begrenzung von SteamVR dauerhaft sichtbar, wie die eigene Einstellung „Immer anzeigen“, aber nur solange RSOverlay läuft.
-Nearest wall: not tracked	Nächste Wand: nicht erfasst
-Nearest wall: {0} m	Nächste Wand: {0} m
-No boundary found. Set one up in SteamVR's Room Setup.	Keine Begrenzung gefunden. Richte in der Raumeinrichtung von SteamVR eine ein.
-Show the boundary	Begrenzung anzeigen
-Warn me near the boundary	Warnen, wenn ich der Begrenzung nahe komme
-When your head or a hand gets close to the edge of your play area, RSOverlay shows SteamVR's boundary and buzzes the controller. Handy for games that hide the boundary or make it faint. RSOverlay only reads your room setup, it never changes it.	Wenn dein Kopf oder eine Hand sich dem Rand deines Spielbereichs nähert, zeigt RSOverlay die Begrenzung von SteamVR an und lässt den Controller vibrieren. Praktisch für Spiele, die die Begrenzung ausblenden oder kaum sichtbar machen. RSOverlay liest nur deine Raumeinrichtung und ändert sie nie.
 Comfortable	Normal
 Delete a look first (12 at most)	Lösche zuerst einen Look (höchstens 12)
 Delete this look	Diesen Look löschen

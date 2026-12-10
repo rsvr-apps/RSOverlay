@@ -1474,11 +1474,6 @@ mod imp {
         // Joystick / HOTAS shortcuts: last frame's held actions (edges).
         let mut joysticks = rsoverlay_input::joystick::Joysticks::default();
         let mut joy_prev = [false; 5];
-        // Room boundary helpers (read only): walls re-read every 2 s.
-        let mut boundary_walls: Vec<[[f32; 2]; 2]> = Vec::new();
-        let mut boundary_read: Option<f64> = None;
-        let mut boundary_warn = BoundaryWarn::default();
-        let mut boundary_shown = false;
         // SteamVR frame timing (game fps, GPU time, reprojection). Only the
         // layout-verified compositor table is used; None = no VR stats.
         let compositor = vr.compositor().map_err(|e| info!("frame stats unavailable: {e}")).ok();
@@ -1740,48 +1735,6 @@ mod imp {
             // Mic binding: its level drives toggle / push-to-talk; the hand
             // whose button just changed gets the haptic tick below.
             let mut mic_changed: Option<Hand> = None;
-            // Room boundary: warn near the walls, keep them shown.
-            {
-                let cfg = dev_view.boundary.clone();
-                if cfg.warn || cfg.always_show {
-                    if boundary_read.is_none_or(|t| time - t >= 2.0 || t > time) {
-                        boundary_read = Some(time);
-                        boundary_walls = vr.boundary_walls().map(|q| wall_segments(&q)).unwrap_or_default();
-                    }
-                } else {
-                    boundary_read = None;
-                }
-                // The walls are in the live room; so are these points.
-                let floor = |m: &HmdMatrix34_t| {
-                    let l = rsoverlay_openvr::room_pause::pose_out(m);
-                    [l.m[0][3], l.m[2][3]]
-                };
-                let dist = |m: Option<&HmdMatrix34_t>| m.and_then(|m| wall_distance(&boundary_walls, floor(m)));
-                let hand_d = |h: Hand| dist(controllers.iter().find(|c| c.hand == h).map(|c| &c.pose));
-                let step = if cfg.warn {
-                    let (head_d, hands_d) = (dist(hmd.as_ref()), [hand_d(Hand::Left), hand_d(Hand::Right)]);
-                    dev_view.boundary_distance = [head_d, hands_d[0], hands_d[1]].into_iter().flatten().reduce(f32::min);
-                    boundary_warn.update(time, cfg.distance(), head_d, hands_d)
-                } else {
-                    dev_view.boundary_distance = None;
-                    BoundaryStep::default()
-                };
-                dev_view.boundary_walls_found = !boundary_walls.is_empty();
-                let want_shown = cfg.always_show || (step.near && cfg.show);
-                if want_shown != boundary_shown {
-                    vr.force_boundary_visible(want_shown);
-                    boundary_shown = want_shown;
-                }
-                if cfg.buzz {
-                    if let Some(i) = input.as_ref() {
-                        for (k, h) in [Hand::Left, Hand::Right].into_iter().enumerate() {
-                            if step.buzz[k] {
-                                i.haptic(h, 0.05, 0.7);
-                            }
-                        }
-                    }
-                }
-            }
             // Joystick / HOTAS buttons ([`JoyAction::ALL`] order): Mic is a
             // level like the binding; the rest fire on press.
             dev_view.joy_states = if dev_view.joystick.enabled { joysticks.poll() } else { Vec::new() };
@@ -4565,9 +4518,6 @@ mod imp {
         settings_sync.hub().flush();
         // Hold to talk / hold to mute: the mic goes back to how it was.
         dev_view.mic_shutdown();
-        if boundary_shown {
-            vr.force_boundary_visible(false);
-        }
         if session_pending.is_none() && favorite_pending.is_none() {
             let kbp = kb.visible.then_some(kb_pose).flatten().map(|p| (p, kb.width_m / kb_factor(kb.base_tex)));
             dev_view.layouts.last_session = Some(capture_layout(&wins, kbp));

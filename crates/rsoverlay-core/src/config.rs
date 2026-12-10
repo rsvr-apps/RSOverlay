@@ -29,8 +29,6 @@ pub struct Config {
     pub gamepad: GamepadCfg,
     /// Joystick / HOTAS button shortcuts.
     pub joystick: JoystickCfg,
-    /// Room boundary helpers (warning near the walls).
-    pub boundary: BoundaryCfg,
     /// Imports from other overlay apps (Settings › Import).
     pub imports: ImportsCfg,
     /// System-wide microphone mute / push-to-talk (wrist button + binding).
@@ -538,39 +536,6 @@ impl JoyAction {
             JoyAction::Windows => "Windows",
             JoyAction::Mic => "Mic",
         }
-    }
-}
-
-/// Room boundary helpers. Read-only: RSOverlay never changes the room
-/// setup, it only reads the walls and asks SteamVR to show them.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct BoundaryCfg {
-    /// Warn when your head or a hand gets close to a wall.
-    pub warn: bool,
-    /// How close counts, metres.
-    pub distance: f32,
-    /// Show SteamVR's boundary while you're close.
-    pub show: bool,
-    /// Buzz the controller(s) while you're close.
-    pub buzz: bool,
-    /// Keep SteamVR's boundary shown all the time.
-    pub always_show: bool,
-}
-
-impl Default for BoundaryCfg {
-    fn default() -> Self {
-        Self { warn: false, distance: 0.4, show: true, buzz: true, always_show: false }
-    }
-}
-
-impl BoundaryCfg {
-    pub const MIN_DISTANCE: f32 = 0.1;
-    pub const MAX_DISTANCE: f32 = 1.5;
-
-    /// Distance kept in range (a hand-edited or old config can't break it).
-    pub fn distance(&self) -> f32 {
-        if self.distance.is_finite() { self.distance.clamp(Self::MIN_DISTANCE, Self::MAX_DISTANCE) } else { 0.4 }
     }
 }
 

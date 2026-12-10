@@ -68,9 +68,6 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
         dev.joystick.set(JoyAction::Mic, throttle(1 << 4));
         dev.joystick.set(JoyAction::Dashboard, throttle((1 << 2) | rsoverlay_input::joystick::HAT_UP));
         dev.joy_states = vec![rsoverlay_input::joystick::JoyState { vid: 0x044f, pid: 0x0404, name: "Throttle".into(), buttons: 0 }];
-        dev.boundary.warn = true;
-        dev.boundary_distance = Some(0.62);
-        dev.boundary_walls_found = true;
         let look = |name: &str, theme: &str, accent: &str, density: &str| rsoverlay_core::config::Look { name: name.into(), theme: theme.into(), accent_hex: accent.into(), density: density.into() };
         dev.looks = vec![look("Night flying", "dark", "#6A9BCC", "compact"), look("Daytime", "light", "#D97757", "roomy")];
         dev.notif.network = true;

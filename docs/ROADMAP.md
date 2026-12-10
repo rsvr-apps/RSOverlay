@@ -171,17 +171,11 @@ Last reviewed 2026-11-26. Parity detail lives in
   USB vendor / product id), Linux through /dev/input/js*. Block game input
   is no longer experimental: a self-check turns it off with a notice if
   RSOverlay's own controller actions go inactive while it blocks.
-- **M88 (2026-12-10):** boundary helpers (Settings › VR › Boundary): a
-  warning when the head or a hand comes within a set distance of SteamVR's
-  boundary (shows the boundary, buzzes the hand that is close, both for
-  the head; hysteresis so it doesn't flicker), "always show the boundary",
-  and the live distance to the nearest wall. Read only: walls come from
-  the live collision bounds, nothing is ever written to the room setup
-  (RSPlayspace and SpaceSync already write it; saved boundary profiles
-  were dropped for that reason). Look options (Settings › Appearance):
-  Spacing (Compact / Comfortable / Roomy: card padding, gaps, control
-  height) and Saved looks (theme + accent + spacing under a name, up to
-  12, switched with one click).
+- **M88 (2026-12-10):** look options (Settings › Appearance): Spacing
+  (Compact / Comfortable / Roomy: card padding, gaps, control height) and
+  Saved looks (theme + accent + spacing under a name, up to 12, switched
+  with one click). A boundary warning shipped here in beta.32 and moved
+  to RSPlayspace right after (see below).
 
 ## XSOverlay parity: remaining gaps
 
@@ -274,10 +268,11 @@ RSOverlay, in this order:
    you've physically turned; the counter comes from RSPlayspace and
    survives recenters and tracking gaps), distance walked, dropped and
    reprojected frames.
-4. **Chaperone helpers. Shipped (M88)** as read-only helpers: show the
-   bounds when you get close, a proximity buzz, always-show. Saved
-   boundary profiles left out on purpose: RSOverlay doesn't write the
-   room setup (RSPlayspace owns that, and the Steam Frame rejects saves).
+4. **Chaperone helpers: in RSPlayspace,** not here. The boundary warning
+   (show the bounds and buzz near a wall, always-show) shipped in
+   RSOverlay beta.32 and moved to RSPlayspace, which knows its playspace
+   offset and so measures from the real room. Saved boundary profiles
+   left out on purpose (the Steam Frame rejects room saves).
 
 Left out on purpose: video and colour tweaks, motion smoothing toggles
 and SteamVR settings mirrors (SteamVR's own settings do these), and

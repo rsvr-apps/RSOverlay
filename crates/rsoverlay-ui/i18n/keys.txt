@@ -31,7 +31,6 @@ All monitors
 All releases
 Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.
 Also press Discord's mute key
-Always show the boundary
 Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.
 Appearance
 Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.
@@ -58,15 +57,12 @@ Bindings reset. Restart RSOverlay to finish.
 Black background with dark grey cards and controls
 Block game input turned off
 Block game input while pointing
-Boundary
-Boundary warning
 Brightness
 Bring a window in
 Bring your settings and controller bindings over: Settings > Import from XSOverlay.
 Budget
 Built-in
 Built-in colour theme
-Buzz the controller
 CPU
 CPU / GPU
 CPU frame
@@ -273,7 +269,6 @@ KEYBOARD
 Keep smooth when not looking
 Keep that panel as it is; picks open new panels again
 Keep the current theme, accent colour and spacing under this name. Saving with a name in use replaces that look.
-Keeps SteamVR's boundary visible the whole time, like its own "always show" setting but only while RSOverlay runs.
 Key presses
 Keyboard
 Keyboard and voice
@@ -351,8 +346,6 @@ Mutes your system microphone itself, so Discord, VRChat and every other app go s
 My theme
 Name
 Native Rust — no browser engine
-Nearest wall: not tracked
-Nearest wall: {0} m
 New
 New token
 New version
@@ -361,7 +354,6 @@ Next slot
 Next track
 Night light
 No alerts
-No boundary found. Set one up in SteamVR's Room Setup.
 No devices found
 No joystick found. Plug it in; it shows here within a few seconds.
 No microphone found
@@ -533,7 +525,6 @@ Show my desktop's notifications in VR
 Show only the outlined part
 Show or hide the keyboard
 Show or hide your windows and the keyboard, without the dashboard
-Show the boundary
 Show the keyboard
 Show the tutorial again
 Show the whole window again
@@ -672,13 +663,11 @@ Walked {0}
 Warm the whole headset, games too
 Warmth
 Warn about lag-heavy VRChat avatars
-Warn me near the boundary
 What I'm listening to
 What the wrist shows before you press More. In VR: More, then Edit, and tap items to show / hide them.
 What's new in this version
 What's new in {0}
 When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size
-When your head or a hand gets close to the edge of your play area, RSOverlay shows SteamVR's boundary and buzzes the controller. Handy for games that hide the boundary or make it faint. RSOverlay only reads your room setup, it never changes it.
 Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes.
 While grabbing, the panel rotates with your hand. Off: it stays upright and faces you.
 While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.

@@ -48,7 +48,7 @@ impl SettingsTab {
     pub fn cards(self) -> &'static [&'static str] {
         match self {
             Self::General => &["Appearance", "Updates", "Discord", "Help", "Steam Frame and PC", "Import from XSOverlay"], // i18n: ids
-            Self::Vr => &["VR", "VR panels", "Boundary", "Night light", "Placement"], // i18n: ids
+            Self::Vr => &["VR", "VR panels", "Night light", "Placement"], // i18n: ids
             Self::Wrist => &["Wrist look", "Wrist toolbar"], // i18n: ids
             Self::Input => &["Pointer", "Window input", "Keyboard", "Gamepad", "Joystick", "Microphone"], // i18n: ids
             Self::Notifications => &["Notifications"], // i18n: ids
@@ -438,12 +438,6 @@ pub struct DevView {
     pub joystick: rsoverlay_core::config::JoystickCfg,
     /// Joysticks connected now and what is held on them (set by the VR app).
     pub joy_states: Vec<rsoverlay_input::joystick::JoyState>,
-    /// Room boundary helpers (Settings › VR › Boundary).
-    pub boundary: rsoverlay_core::config::BoundaryCfg,
-    /// Nearest wall from your head or hands, metres (VR, warning on).
-    pub boundary_distance: Option<f32>,
-    /// SteamVR has a boundary set up (VR, a helper on).
-    pub boundary_walls_found: bool,
     /// "Set" pressed for an action: the buttons collected so far.
     joy_capture: Option<JoyCapture>,
     /// Focus mode (wrist): notifications go to history without a toast
@@ -698,9 +692,6 @@ impl Default for DevView {
             gamepad_held: 0,
             gamepad_capture: None,
             joystick: Default::default(),
-            boundary: Default::default(),
-            boundary_distance: None,
-            boundary_walls_found: false,
             joy_states: Vec::new(),
             joy_capture: None,
             steamvr_icons: true,
@@ -1392,7 +1383,6 @@ impl DevView {
                 notifications_card(ui, &mut self.notif, &mut self.pending_sounds, &apps, &self.avatar_alerts, accent);
             }
             "Night light" => self.night_light.card(ui, minute_of_day(), accent),
-            "Boundary" => boundary_card(ui, &mut self.boundary, self.boundary_distance, self.boundary_walls_found, accent),
             "Gamepad" => gamepad_card(ui, &mut self.gamepad, self.gamepad_held, &mut self.gamepad_capture, accent),
             "Joystick" => joystick_card(ui, &mut self.joystick, &self.joy_states, &mut self.joy_capture, accent),
             "Updates" => self.updates.card(ui, accent),
@@ -2192,50 +2182,6 @@ pub fn joy_capture_step(capture: &mut Option<JoyCapture>, held: &[(u16, u16, u64
 
 /// Joystick / HOTAS shortcuts: any button (or buttons held together) on
 /// a stick, throttle, pedals or button box, with "Set" capture.
-fn boundary_card(
-    ui: &mut egui::Ui,
-    b: &mut rsoverlay_core::config::BoundaryCfg,
-    distance: Option<f32>,
-    walls_found: bool,
-    accent: egui::Color32,
-) {
-    use rsoverlay_core::config::BoundaryCfg;
-    theme::card().show(ui, |ui| {
-        ui.set_width(ui.available_width());
-        card_header(ui, icons::WALK, "Boundary", accent);
-        ui.add_space(6.0);
-        ui.checkbox(&mut b.warn, tr("Warn me near the boundary")).on_hover_text(tr(
-            "When your head or a hand gets close to the edge of your play area, RSOverlay shows SteamVR's boundary and buzzes the controller. Handy for games that hide the boundary or make it faint. RSOverlay only reads your room setup, it never changes it.",
-        ));
-        ui.add_enabled_ui(b.warn, |ui| {
-            ui.horizontal(|ui| {
-                ui.label(theme::body_muted(tr("Distance")));
-                b.distance = b.distance();
-                ui.add(
-                    egui::Slider::new(&mut b.distance, BoundaryCfg::MIN_DISTANCE..=BoundaryCfg::MAX_DISTANCE)
-                        .step_by(0.05)
-                        .fixed_decimals(2)
-                        .suffix(" m"),
-                );
-            });
-            ui.checkbox(&mut b.show, tr("Show the boundary"));
-            ui.checkbox(&mut b.buzz, tr("Buzz the controller"));
-        });
-        ui.checkbox(&mut b.always_show, tr("Always show the boundary")).on_hover_text(tr(
-            "Keeps SteamVR's boundary visible the whole time, like its own \"always show\" setting but only while RSOverlay runs.",
-        ));
-        if b.warn || b.always_show {
-            ui.add_space(4.0);
-            let line = match distance {
-                _ if !walls_found => tr("No boundary found. Set one up in SteamVR's Room Setup.").to_owned(),
-                Some(d) => tf("Nearest wall: {0} m", &[&format!("{d:.2}")]),
-                None => tr("Nearest wall: not tracked").to_owned(),
-            };
-            ui.label(theme::caption(&line));
-        }
-    });
-}
-
 fn joystick_card(
     ui: &mut egui::Ui,
     joy: &mut rsoverlay_core::config::JoystickCfg,
