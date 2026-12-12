@@ -60,6 +60,13 @@ struct Args {
     #[arg(long, hide = true, value_name = "PID")]
     after_update: Option<u32>,
 
+    /// Internal: this is the copy restarted through UAC (Run as
+    /// administrator). It keeps writing the log the first copy started
+    /// instead of rotating it, so rsoverlay.prev.log stays the previous
+    /// session rather than the first copy's two lines.
+    #[arg(long, hide = true)]
+    relaunched_elevated: bool,
+
     /// VR only: fail instead of falling back to the desktop window.
     #[arg(long, conflicts_with_all = ["preview", "vr_preview"])]
     vr: bool,
@@ -356,8 +363,12 @@ fn init_logging(console: bool) {
     // rotate away a running VR session's log.
     let tool = std::env::args().any(|a| matches!(a.as_str(), "--settings-cards" | "--screenshot" | "--vr-preview"));
     let name = if tool { "rsoverlay-tools" } else { "rsoverlay" };
+    let relaunched = std::env::args().any(|a| a == "--relaunched-elevated");
     let file = std::fs::create_dir_all(&dir).ok().and_then(|()| {
         let log = dir.join(format!("{name}.log"));
+        if relaunched {
+            return std::fs::OpenOptions::new().create(true).append(true).open(log).ok();
+        }
         let _ = std::fs::rename(&log, dir.join(format!("{name}.prev.log")));
         std::fs::File::create(log).ok()
     });
@@ -465,7 +476,8 @@ fn run_main() -> Result<()> {
     // Opt-in elevation (Settings → Administrator). Relaunch through the
     // UAC prompt; if the user declines, carry on unelevated.
     if config.vr.run_as_admin && !rsoverlay_input::elevation::current_process_elevated() {
-        let argv: Vec<String> = std::env::args().skip(1).collect();
+        let mut argv: Vec<String> = std::env::args().skip(1).collect();
+        argv.push("--relaunched-elevated".into());
         if rsoverlay_input::elevation::relaunch_elevated(&argv) {
             info!("relaunched elevated; exiting this instance");
             return Ok(());

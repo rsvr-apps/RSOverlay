@@ -1198,6 +1198,9 @@ mod imp {
         // Headset brightness / warmth (SteamVR colour gain).
         let gain_store = vr.float_settings().map(super::GainStore);
         let mut headset_seen: Option<(u32, bool, Option<[u32; 3]>)> = None;
+        // Log the gains once they've settled, not every frame of a slider
+        // drag (a tester's log had 1,300 lines from one drag).
+        let mut headset_log_at: Option<f64> = Some(0.0);
         let system = vr
             .system()
             .map_err(|e| warn!("IVRSystem unavailable — no controllers / battery: {e}"))
@@ -4443,6 +4446,10 @@ mod imp {
                 if headset_seen != Some(want) {
                     headset_seen = Some(want);
                     rsoverlay_core::headset::apply(store, &mut dev_view.night_light.headset, warm);
+                    headset_log_at = Some(if headset_log_at == Some(0.0) { 0.0 } else { time + 1.0 });
+                }
+                if headset_log_at.is_some_and(|t| time >= t) {
+                    headset_log_at = None;
                     use rsoverlay_core::headset::{Store, KEYS};
                     info!(
                         "headset: brightness {:.2}, warm {:?} -> SteamVR colour gain {:?}",
