@@ -130,10 +130,15 @@ pub struct WristData<'a> {
     pub buttons: u16,
     /// Compact contents (see [`compact`]).
     pub compact: u32,
+    /// Sections / chips the full toolbar hides ([`compact`] bits).
+    pub full_hidden: u32,
+    /// Edit mode changes the full toolbar, not the compact wrist.
+    pub edit_full: bool,
     /// Full set (layouts, views, devices) vs the compact default.
     pub expanded: bool,
     /// Edit mode: everything is shown; tapping an item shows / hides it
-    /// on the compact wrist instead of running it.
+    /// on the compact wrist (or the full toolbar, `edit_full`) instead
+    /// of running it.
     pub editing: bool,
     /// Latest machine load (only sampled when a chip needs it).
     pub system: Option<&'a rsoverlay_sysinfo::Snapshot>,
@@ -190,8 +195,12 @@ pub struct WristAction {
     pub toggle_edit: bool,
     /// Music volume change this frame (+/- buttons, stick on the row).
     pub volume_delta: f32,
-    /// Edit mode: flip this compact bit.
+    /// Edit mode: flip this bit (compact layout) on the toolbar being
+    /// edited.
     pub toggle_compact: Option<u32>,
+    /// Edit mode: switch between editing the compact wrist and the full
+    /// toolbar.
+    pub switch_edit_target: bool,
     /// A Discord button: press that Discord key.
     pub discord: Option<DiscordKey>,
 }
@@ -250,16 +259,17 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         } else {
             compact::ORDER.iter().filter(|&&i| d.compact & compact::action_bit(i) != 0 && usable(i)).map(|&i| (i, actions[i].clone())).collect()
         };
-        // Section visibility: expanded / editing show everything; compact
-        // follows the mask.
-        let has = |bit: u32| d.editing || d.expanded || d.compact & bit != 0;
+        // Section visibility: editing shows everything; the full toolbar
+        // and the compact wrist follow their own masks.
+        let has = |bit: u32| d.editing || if d.expanded { d.full_hidden & bit == 0 } else { d.compact & bit != 0 };
         // Edit-mode hit areas: (rect, compact bit).
         let mut edits: Vec<(egui::Rect, u32)> = Vec::new();
-        let show_edit = d.expanded && !d.editing;
+        // Beside More / Done: Edit, or (editing) which toolbar is edited.
+        let show_edit = d.expanded || d.editing;
         let cell = r1.width() / (shown.len() + 1 + usize::from(show_edit)) as f32;
         let more = egui::Rect::from_min_size(egui::pos2(r1.right() - cell, r1.top()), egui::vec2(cell, r1.height()));
         let (more_src, more_label, more_tip) = if d.editing {
-            (icons::EDIT, tr("Done"), tr("Finish editing the compact wrist"))
+            (icons::EDIT, tr("Done"), tr("Finish editing"))
         } else if d.expanded {
             (icons::MORE, tr("Less"), tr("Show fewer options"))
         } else {
@@ -272,11 +282,13 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
                 act.toggle_more = true;
             }
         }
-        if show_edit {
-            let e = more.translate(egui::vec2(-cell, 0.0));
-            if labelled_button(ui, e.shrink(6.0), icons::EDIT, 24.0, false, tr("Edit"), tr("Choose what the compact wrist shows"), accent) {
-                act.toggle_edit = true;
-            }
+        let target = more.translate(egui::vec2(-cell, 0.0)).shrink(6.0);
+        if show_edit && d.editing {
+            // Handled by the edit layer; drawn here.
+            let label = if d.edit_full { tr("Full") } else { tr("Compact") };
+            paint_labelled(ui, target, icons::GRID, 24.0, label, accent, theme::fg_primary());
+        } else if show_edit && labelled_button(ui, target, icons::EDIT, 24.0, false, tr("Edit"), tr("Choose what this toolbar shows"), accent) {
+            act.toggle_edit = true;
         }
         for (slot, (i, (src, label, tip, on))) in shown.into_iter().enumerate() {
             let c = egui::Rect::from_min_size(egui::pos2(r1.left() + slot as f32 * cell, r1.top()), egui::vec2(cell, r1.height()));
@@ -547,25 +559,67 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         }
 
         if d.editing {
-            let (flip, done) = edit_overlays(ctx, &edits, d.compact, more.shrink(6.0), accent);
-            act.toggle_compact = flip;
-            if done {
-                act.toggle_edit = true;
-            }
+            // The mask being edited, in compact-bit layout: the full
+            // toolbar's buttons come from `buttons`, its sections from
+            // `full_hidden`.
+            let mask = if d.edit_full {
+                let acts = (0..compact::ACTIONS).filter(|&i| d.buttons & (1 << i) != 0).fold(0, |m, i| m | compact::action_bit(i));
+                acts | (!d.full_hidden & !ACTION_BITS)
+            } else {
+                d.compact
+            };
+            let e = edit_overlays(ctx, &edits, mask, d.edit_full, more.shrink(6.0), target, accent);
+            act.toggle_compact = e.flip;
+            act.toggle_edit = e.done;
+            act.switch_edit_target = e.switch;
         }
     });
     act
 }
 
+/// Every action bit of the compact layout.
+const ACTION_BITS: u32 = {
+    let mut m = 0;
+    let mut i = 0;
+    while i < compact::ACTIONS {
+        m |= compact::action_bit(i);
+        i += 1;
+    }
+    m
+};
+
+/// Edit mode on the full toolbar: tap `bit` (compact layout). An action
+/// flips its button (one always stays: Dashboard), a section or chip its
+/// hidden bit.
+pub fn flip_full(buttons: &mut u16, full_hidden: &mut u32, bit: u32) {
+    if let Some(i) = (0..compact::ACTIONS).find(|&i| compact::action_bit(i) == bit) {
+        *buttons ^= 1 << i;
+        if *buttons & compact::ALL_ACTIONS == 0 {
+            *buttons |= 1 << 3;
+        }
+    } else {
+        *full_hidden ^= bit;
+    }
+}
+
+/// What the edit layer saw this frame.
+struct EditTaps {
+    flip: Option<u32>,
+    done: bool,
+    switch: bool,
+}
+
 /// Edit mode: a foreground layer over every item (so the item's own
 /// buttons can't fire). Shown items get an accent ring, hidden ones are
-/// dimmed; a tap flips the item's compact bit. The layer covers the
-/// whole wrist, Done included, so Done is handled here too: under the
-/// layer it could never be clicked (tester: "can't hit done").
-/// Returns (bit to flip, Done tapped).
-fn edit_overlays(ctx: &egui::Context, items: &[(egui::Rect, u32)], compact: u32, done: egui::Rect, accent: egui::Color32) -> (Option<u32>, bool) {
+/// dimmed; a tap flips the item's bit in `mask`. The layer covers the
+/// whole wrist, Done and the Compact / Full switch included, so those
+/// are handled here too: under the layer they could never be clicked
+/// (tester: "can't hit done").
+fn edit_overlays(ctx: &egui::Context, items: &[(egui::Rect, u32)], mask: u32, full: bool, done: egui::Rect, switch: egui::Rect, accent: egui::Color32) -> EditTaps {
+    let compact = mask;
     let mut flip = None;
     let mut done_clicked = false;
+    let mut switch_clicked = false;
     egui::Area::new(egui::Id::new("wrist-edit")).order(egui::Order::Foreground).fixed_pos(egui::Pos2::ZERO).show(ctx, |ui| {
         // Grow the layer to the whole screen so it owns hits everywhere.
         ui.expand_to_include_rect(ctx.screen_rect());
@@ -573,7 +627,12 @@ fn edit_overlays(ctx: &egui::Context, items: &[(egui::Rect, u32)], compact: u32,
             let on = compact & bit != 0;
             let resp = ui
                 .interact(r, egui::Id::new(("wrist-edit", bit)), egui::Sense::click())
-                .on_hover_text(if on { tr("Shown on the compact wrist — tap to hide") } else { tr("Hidden on the compact wrist — tap to show") });
+                .on_hover_text(match (on, full) {
+                    (true, false) => tr("Shown on the compact wrist — tap to hide"),
+                    (false, false) => tr("Hidden on the compact wrist — tap to show"),
+                    (true, true) => tr("Shown on the full toolbar — tap to hide"),
+                    (false, true) => tr("Hidden on the full toolbar — tap to show"),
+                });
             let p = ui.painter();
             if !on {
                 p.rect_filled(r, theme::RADIUS_CONTROL, theme::scrim(190));
@@ -596,15 +655,21 @@ fn edit_overlays(ctx: &egui::Context, items: &[(egui::Rect, u32)], compact: u32,
                 flip = Some(bit);
             }
         }
-        let resp = ui.interact(done, egui::Id::new("wrist-edit-done"), egui::Sense::click()).on_hover_text(tr("Finish editing the compact wrist"));
+        let resp = ui.interact(done, egui::Id::new("wrist-edit-done"), egui::Sense::click()).on_hover_text(tr("Finish editing"));
         if resp.hovered() {
             ui.painter().rect_stroke(done, theme::RADIUS_CONTROL, egui::Stroke::new(2.5_f32, theme::fg_primary()));
         }
         if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
             done_clicked = true;
         }
+        let tip = if full { tr("Editing the full toolbar — tap to edit the compact wrist") } else { tr("Editing the compact wrist — tap to edit the full toolbar") };
+        let resp = ui.interact(switch, egui::Id::new("wrist-edit-switch"), egui::Sense::click()).on_hover_text(tip);
+        ui.painter().rect_stroke(switch, theme::RADIUS_CONTROL, egui::Stroke::new(if resp.hovered() { 2.5_f32 } else { 1.5 }, if resp.hovered() { theme::fg_primary() } else { accent }));
+        if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+            switch_clicked = true;
+        }
     });
-    (flip, done_clicked)
+    EditTaps { flip, done: done_clicked, switch: switch_clicked }
 }
 
 /// Seconds a session-stat chip is held to reset the stats.
@@ -826,6 +891,8 @@ mod tests {
             compact: rsoverlay_core::config::DEFAULT_WRIST_COMPACT,
             expanded: false,
             editing: false,
+            full_hidden: 0,
+            edit_full: false,
             system,
             vr_perf: None,
             session: None,
@@ -966,6 +1033,48 @@ mod tests {
         }
     }
 
+    /// Tester: hiding things on the full toolbar did nothing. The full
+    /// toolbar follows its own hidden mask, and its Edit flips buttons
+    /// and sections there.
+    #[test]
+    fn the_full_toolbar_hides_what_you_hide() {
+        let ctx = egui::Context::default();
+        theme::install(&ctx);
+        crate::icons::install_loaders(&ctx);
+        let texts = |d: &WristData| {
+            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 520.0))), ..Default::default() };
+            let out = ctx.run(raw, |ctx| {
+                let _ = show(ctx, d);
+            });
+            let mut all = Vec::new();
+            for cs in out.shapes {
+                if let egui::epaint::Shape::Text(t) = cs.shape {
+                    all.push(t.galley.job.text.clone());
+                }
+            }
+            all
+        };
+        let mut d = data(None, 0);
+        d.expanded = true;
+        assert!(texts(&d).iter().any(|t| t.starts_with("Slot")), "layouts row shows by default");
+        d.full_hidden = compact::LAYOUTS;
+        assert!(!texts(&d).iter().any(|t| t.starts_with("Slot")), "hidden on the full toolbar");
+        d.expanded = false;
+        d.compact |= compact::LAYOUTS;
+        assert!(texts(&d).iter().any(|t| t.starts_with("Slot")), "the compact wrist keeps its own choice");
+
+        let (mut buttons, mut hidden) = (compact::DEFAULT_ACTIONS, 0u32);
+        flip_full(&mut buttons, &mut hidden, compact::action_bit(1));
+        assert_eq!(buttons & (1 << 1), 0, "Recenter hidden");
+        flip_full(&mut buttons, &mut hidden, compact::action_bit(compact::MIC_ACTION));
+        assert_eq!(buttons & (1 << compact::MIC_ACTION), 0, "a late action maps to its button");
+        flip_full(&mut buttons, &mut hidden, compact::MEDIA);
+        assert_eq!(hidden, compact::MEDIA);
+        let (mut one, mut h) = (1u16 << 3, 0u32);
+        flip_full(&mut one, &mut h, compact::action_bit(3));
+        assert_eq!(one, 1 << 3, "the last button stays");
+    }
+
     /// Tester: "can't hit done" after pressing Edit. Click across the
     /// wrist in edit mode: some click must finish editing.
     #[test]
@@ -998,6 +1107,39 @@ mod tests {
             }
         }
         assert!(done, "no click on the wrist finished editing");
+    }
+
+    /// Edit mode has a Compact / Full switch beside Done that's clickable
+    /// through the edit layer.
+    #[test]
+    fn edit_mode_switches_between_compact_and_full() {
+        let ctx = egui::Context::default();
+        theme::install(&ctx);
+        crate::icons::install_loaders(&ctx);
+        let mut d = data(None, 0);
+        d.editing = true;
+        d.expanded = true;
+        d.edit_full = true;
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 520.0));
+        let frame = |events: Vec<egui::Event>| {
+            let raw = egui::RawInput { screen_rect: Some(screen), events, ..Default::default() };
+            let mut act = WristAction::default();
+            let _ = ctx.run(raw, |ctx| act = show(ctx, &d));
+            act
+        };
+        frame(vec![]);
+        let (mut switched, mut done) = (false, false);
+        for y in (0..120).step_by(6) {
+            for x in (300..600).rev().step_by(6) {
+                let p = egui::pos2(x as f32, y as f32);
+                frame(vec![egui::Event::PointerMoved(p)]);
+                let btn = |pressed| egui::Event::PointerButton { pos: p, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+                let (a, b) = (frame(vec![btn(true)]), frame(vec![btn(false)]));
+                switched |= a.switch_edit_target || b.switch_edit_target;
+                done |= a.toggle_edit || b.toggle_edit;
+            }
+        }
+        assert!(switched && done, "switch {switched}, done {done}");
     }
 
     /// Tester: the music volume - / + did nothing. Click across the wrist

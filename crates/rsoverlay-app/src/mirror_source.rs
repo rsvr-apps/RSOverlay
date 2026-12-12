@@ -53,6 +53,22 @@ pub struct GpuMirror {
     /// Monitor capture: false while the pointer is in the captured image
     /// already (see `SharedCapture::pointer_visible`).
     pointer_visible: Option<Arc<AtomicBool>>,
+    /// The captured monitor is a virtual display (Windows draws the
+    /// pointer into its picture).
+    virtual_display: bool,
+}
+
+/// Settings › VR panels › Mouse pointer (0 Auto, 1 Always, 2 Never), set
+/// by the app each frame.
+#[cfg(windows)]
+static DESKTOP_POINTER: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Apply Settings › VR panels › Mouse pointer.
+pub fn set_desktop_pointer(mode: rsoverlay_core::config::DesktopPointer) {
+    #[cfg(windows)]
+    DESKTOP_POINTER.store(mode as u8, Ordering::Relaxed);
+    #[cfg(not(windows))]
+    let _ = mode;
 }
 
 #[cfg(windows)]
@@ -62,6 +78,7 @@ impl GpuMirror {
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
         let mut pointer_visible = None;
+        let mut virtual_display = false;
         let (mirror, thread, content, monitor_geom) = match &source {
             CaptureSource::Monitor(idx) => {
                 let mut cap = SharedCapture::new(*idx, luid).context("SharedCapture::new")?;
@@ -77,12 +94,18 @@ impl GpuMirror {
                     }
                 })?;
                 let geom = enumerate_monitors().ok().and_then(|ms| {
-                    ms.into_iter().find(|m| m.index == *idx).map(|m| MonitorGeom {
+                    ms.into_iter().find(|m| m.index == *idx).map(|m| {
+                        virtual_display = m.virtual_display;
+                        if m.virtual_display {
+                            info!("{}: a virtual display; Windows draws the pointer into it, so we don't (Settings › VR panels › Mouse pointer)", m.name);
+                        }
+                        MonitorGeom {
                         origin_x: m.origin_x,
                         origin_y: m.origin_y,
                         width: m.width,
                         height: m.height,
                         stream: 0,
+                        }
                     })
                 });
                 (mirror, thread, None, geom)
@@ -112,7 +135,7 @@ impl GpuMirror {
             mirror.width,
             mirror.height
         );
-        Ok(Self { source, mirror, mips, tex_id, stop, thread: Some(thread), content, monitor_geom, pointer_visible })
+        Ok(Self { source, mirror, mips, tex_id, stop, thread: Some(thread), content, monitor_geom, pointer_visible, virtual_display })
     }
 
     pub fn handle(&self) -> MirrorHandle {
@@ -123,6 +146,11 @@ impl GpuMirror {
                 // unless Windows put it in the image itself (then drawing
                 // ours too showed two pointers).
                 let separate = self.pointer_visible.as_ref().is_none_or(|v| v.load(Ordering::Relaxed));
+                let separate = match DESKTOP_POINTER.load(Ordering::Relaxed) {
+                    1 => true,
+                    2 => false,
+                    _ => separate && !self.virtual_display,
+                };
                 h.cursor = self.monitor_geom.filter(|_| separate).and_then(|g| {
                     let (x, y) = rsoverlay_capture::window::cursor_pos()?;
                     let (u, v) = ((x - g.origin_x) as f32 / g.width as f32, (y - g.origin_y) as f32 / g.height as f32);

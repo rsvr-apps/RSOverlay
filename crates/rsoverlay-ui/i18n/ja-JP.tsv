@@ -71,7 +71,6 @@ Check for updates automatically	更新を自動で確認する
 Check now	今すぐ確認
 Checking and installing…	確認してインストール中…
 Checking…	確認中…
-Choose what the compact wrist shows	コンパクト手首に表示する項目を選びます
 Clear	クリア
 Clear accent, placement, card toggles back to defaults	アクセント、配置、カードの切り替えを初期設定に戻します
 Clear all	すべてクリア
@@ -150,7 +149,6 @@ Fast	高速
 Favourites	お気に入り
 Filter windows…	ウィンドウを絞り込み…
 Finds the running rekordbox or Serato DJ window and floats it in front of you	起動中の rekordbox または Serato DJ のウィンドウを見つけて、目の前に浮かべます
-Finish editing the compact wrist	コンパクト手首の編集を終了
 Focus	集中
 Focus mode: hold back notifications and dim the windows you aren't looking at	集中モード：通知を保留し、見ていないウィンドウを暗くします
 Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard	操作中のウィンドウは管理者として実行されています。Windows（UAC）によりVRからの入力はブロックされます。PCのキーボードを使ってください
@@ -771,3 +769,16 @@ Spacing	間隔
 Switch to this look	このルックに切り替え
 Type a name first	先に名前を入力してください
 none yet	まだありません
+Always	常に
+Always draw the pointer on desktop panels	デスクトップパネルに常にポインターを描く
+Choose what this toolbar shows	このツールバーに表示するものを選ぶ
+Drawn on desktops, except virtual displays: Windows draws it into those itself	デスクトップに描きます。ただし仮想ディスプレイでは Windows 自身が描くので描きません
+Editing the compact wrist — tap to edit the full toolbar	コンパクトな手首を編集中 — タップでフルツールバーを編集
+Editing the full toolbar — tap to edit the compact wrist	フルツールバーを編集中 — タップでコンパクトな手首を編集
+Finish editing	編集を終了
+Hidden on the full toolbar — tap to show	フルツールバーで非表示 — タップで表示
+Mouse pointer	マウスポインター
+Never	しない
+Never draw it: pick this if you see two pointers	描かない: ポインターが2つ見えるときに選びます
+Shown on the full toolbar — tap to hide	フルツールバーで表示中 — タップで非表示
+The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never	ミラーしたデスクトップ上のマウスポインター。2つ(片方が大きい)見えるときは「しない」を選んでください

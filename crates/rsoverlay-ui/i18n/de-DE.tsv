@@ -71,7 +71,6 @@ Check for updates automatically	Automatisch nach Updates suchen
 Check now	Jetzt prüfen
 Checking and installing…	Prüfe und installiere …
 Checking…	Prüfe …
-Choose what the compact wrist shows	Wähle, was die kompakte Handgelenk-Leiste zeigt
 Clear	Leeren
 Clear accent, placement, card toggles back to defaults	Akzentfarbe, Platzierung und Karten-Schalter zurück auf Standard
 Clear all	Alle leeren
@@ -150,7 +149,6 @@ Fast	Schnell
 Favourites	Favoriten
 Filter windows…	Fenster filtern …
 Finds the running rekordbox or Serato DJ window and floats it in front of you	Findet das laufende rekordbox- oder Serato-DJ-Fenster und lässt es vor dir schweben
-Finish editing the compact wrist	Bearbeiten der kompakten Handgelenk-Leiste beenden
 Focus	Fokus
 Focus mode: hold back notifications and dim the windows you aren't looking at	Fokus-Modus: Benachrichtigungen zurückhalten und Fenster abdunkeln, die du nicht ansiehst
 Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard	Fokussiertes Fenster läuft als Administrator – Windows (UAC) blockiert VR-Eingaben; nutze deine PC-Tastatur
@@ -771,3 +769,16 @@ Spacing	Abstände
 Switch to this look	Zu diesem Look wechseln
 Type a name first	Gib zuerst einen Namen ein
 none yet	noch keine
+Always	Immer
+Always draw the pointer on desktop panels	Den Mauszeiger auf Desktop-Panels immer zeichnen
+Choose what this toolbar shows	Wählen, was diese Leiste zeigt
+Drawn on desktops, except virtual displays: Windows draws it into those itself	Auf Desktops gezeichnet, außer auf virtuellen Bildschirmen: Dort zeichnet Windows ihn selbst ein
+Editing the compact wrist — tap to edit the full toolbar	Kompaktes Handgelenk wird bearbeitet – tippen, um die volle Leiste zu bearbeiten
+Editing the full toolbar — tap to edit the compact wrist	Volle Leiste wird bearbeitet – tippen, um das kompakte Handgelenk zu bearbeiten
+Finish editing	Bearbeiten beenden
+Hidden on the full toolbar — tap to show	In der vollen Leiste ausgeblendet – zum Einblenden tippen
+Mouse pointer	Mauszeiger
+Never	Nie
+Never draw it: pick this if you see two pointers	Nie zeichnen: Wähle das, wenn du zwei Zeiger siehst
+Shown on the full toolbar — tap to hide	In der vollen Leiste sichtbar – zum Ausblenden tippen
+The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never	Der Mauszeiger auf einem gespiegelten Desktop. Siehst du zwei, einen davon größer, wähle Nie

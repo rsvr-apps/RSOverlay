@@ -71,7 +71,6 @@ Check for updates automatically	Проверять обновления авто
 Check now	Проверить
 Checking and installing…	Проверка и установка…
 Checking…	Проверка…
-Choose what the compact wrist shows	Выберите, что показывает компактное запястье
 Clear	Очист.
 Clear accent, placement, card toggles back to defaults	Акцент, расположение и переключатели карточек вернутся к значениям по умолчанию
 Clear all	Очистить всё
@@ -150,7 +149,6 @@ Fast	Быстрая
 Favourites	Избранное
 Filter windows…	Фильтр окон…
 Finds the running rekordbox or Serato DJ window and floats it in front of you	Находит запущенное окно rekordbox или Serato DJ и ставит его перед вами
-Finish editing the compact wrist	Завершить правку компактного запястья
 Focus	Фокус
 Focus mode: hold back notifications and dim the windows you aren't looking at	Режим фокуса: откладывает уведомления и затемняет окна, на которые вы не смотрите
 Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard	Окно в фокусе запущено от администратора — Windows (UAC) блокирует набор в VR; используйте клавиатуру ПК
@@ -771,3 +769,16 @@ Spacing	Интервалы
 Switch to this look	Переключиться на этот стиль
 Type a name first	Сначала введите название
 none yet	пока нет
+Always	Всегда
+Always draw the pointer on desktop panels	Всегда рисовать указатель на панелях рабочего стола
+Choose what this toolbar shows	Выберите, что показывает эта панель
+Drawn on desktops, except virtual displays: Windows draws it into those itself	Рисуется на рабочих столах, кроме виртуальных дисплеев: там Windows рисует его сама
+Editing the compact wrist — tap to edit the full toolbar	Редактируется компактное запястье — нажмите, чтобы редактировать полную панель
+Editing the full toolbar — tap to edit the compact wrist	Редактируется полная панель — нажмите, чтобы редактировать компактное запястье
+Finish editing	Закончить
+Hidden on the full toolbar — tap to show	Скрыто на полной панели — нажмите, чтобы показать
+Mouse pointer	Указатель мыши
+Never	Никогда
+Never draw it: pick this if you see two pointers	Никогда не рисовать: выберите, если видите два указателя
+Shown on the full toolbar — tap to hide	Показано на полной панели — нажмите, чтобы скрыть
+The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never	Указатель мыши на зеркальном рабочем столе. Если видите два, один крупнее, выберите «Никогда»

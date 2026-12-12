@@ -63,6 +63,19 @@ pub struct MonitorInfo {
     /// back to real pixel positions.
     pub origin_x: i32,
     pub origin_y: i32,
+    /// A virtual display (an indirect display driver such as "VDD by
+    /// MTT", Parsec's or a headless dongle's). Windows usually draws the
+    /// mouse pointer into such a display's picture itself, so a viewer
+    /// drawing its own shows two (tester).
+    pub virtual_display: bool,
+}
+
+/// Whether a display looks virtual: Windows calls it an indirect display,
+/// or its name is a known virtual-display driver's (many report
+/// themselves as HDMI, like Microsoft's sample driver they're built on).
+pub fn looks_virtual(indirect: bool, name: &str) -> bool {
+    let n = name.to_ascii_lowercase();
+    indirect || ["vdd", "virtual", "idd", "parsec", "dummy", "headless", "spacedesk", "sunshine"].iter().any(|k| n.contains(k))
 }
 
 /// One captured frame — BGRA8 top-left origin.
@@ -101,7 +114,7 @@ pub fn enumerate_monitors() -> Result<Vec<MonitorInfo>> {
         .map(|(i, s)| {
             let (width, height) = s.size.unwrap_or((0, 0));
             let (origin_x, origin_y) = s.position.unwrap_or((0, 0));
-            MonitorInfo { index: i as u32, width, height, device_name: s.label.clone(), name: s.label, origin_x, origin_y }
+            MonitorInfo { index: i as u32, width, height, device_name: s.label.clone(), name: s.label, origin_x, origin_y, virtual_display: false }
         })
         .collect())
 }
@@ -165,11 +178,13 @@ mod dxgi {
                             .position(|&c| c == 0)
                             .unwrap_or(desc.DeviceName.len())],
                     );
+                    let (friendly, indirect) = names.get(&name).cloned().unwrap_or_default();
                     monitors.push(MonitorInfo {
                         index: monitors.len() as u32,
                         width: (coords.right - coords.left) as u32,
                         height: (coords.bottom - coords.top) as u32,
-                        name: names.get(&name).cloned().unwrap_or_default(),
+                        virtual_display: crate::looks_virtual(indirect, &friendly),
+                        name: friendly,
                         device_name: name,
                         origin_x: coords.left,
                         origin_y: coords.top,
@@ -184,8 +199,9 @@ mod dxgi {
     }
 
     /// GDI device name (`\\.\DISPLAY1`) -> the monitor's friendly name
-    /// (EDID model, what Display Settings shows), for active displays.
-    fn friendly_names() -> std::collections::HashMap<String, String> {
+    /// (EDID model, what Display Settings shows) and whether Windows calls
+    /// it an indirect (virtual) display, for active displays.
+    fn friendly_names() -> std::collections::HashMap<String, (String, bool)> {
         use windows::Win32::Devices::Display::{
             DisplayConfigGetDeviceInfo, GetDisplayConfigBufferSizes, QueryDisplayConfig, DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
             DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME, DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
@@ -223,9 +239,9 @@ mod dxgi {
                     continue;
                 }
                 let name = utf16(&tgt.monitorFriendlyDeviceName).trim().to_string();
-                if !name.is_empty() {
-                    out.insert(utf16(&src.viewGdiDeviceName), name);
-                }
+                // DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INDIRECT_WIRED / _VIRTUAL.
+                let indirect = matches!(p.targetInfo.outputTechnology.0, 16 | 17);
+                out.insert(utf16(&src.viewGdiDeviceName), (name, indirect));
             }
         }
         out
@@ -397,6 +413,22 @@ mod dxgi {
                     bgra,
                 }))
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod virtual_display_tests {
+    use super::looks_virtual;
+
+    #[test]
+    fn virtual_displays_are_recognised() {
+        assert!(looks_virtual(true, "Generic Monitor"), "Windows says indirect");
+        for name in ["VDD by MTT", "Virtual Display", "IddSampleDriver Device", "Parsec Virtual Display Adapter", "Dummy plug"] {
+            assert!(looks_virtual(false, name), "{name}");
+        }
+        for name in ["AW3423DWF", "MAG 275CQ X24", "DELL U2723QE", ""] {
+            assert!(!looks_virtual(false, name), "{name}");
         }
     }
 }

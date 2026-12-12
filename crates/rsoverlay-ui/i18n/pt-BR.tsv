@@ -71,7 +71,6 @@ Check for updates automatically	Verificar atualizações automaticamente
 Check now	Verificar agora
 Checking and installing…	Verificando e instalando…
 Checking…	Verificando…
-Choose what the compact wrist shows	Escolha o que o pulso compacto mostra
 Clear	Limpar
 Clear accent, placement, card toggles back to defaults	Destaque, posição e cartões de volta ao padrão
 Clear all	Limpar tudo
@@ -150,7 +149,6 @@ Fast	Rápido
 Favourites	Favoritos
 Filter windows…	Filtrar janelas…
 Finds the running rekordbox or Serato DJ window and floats it in front of you	Encontra a janela do rekordbox ou Serato DJ em execução e a coloca flutuando na sua frente
-Finish editing the compact wrist	Concluir a edição do pulso compacto
 Focus	Foco
 Focus mode: hold back notifications and dim the windows you aren't looking at	Modo foco: segura as notificações e escurece as janelas que você não está olhando
 Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard	A janela em foco roda como administrador — o Windows (UAC) bloqueia digitar pelo VR; use o teclado do PC
@@ -771,3 +769,16 @@ Spacing	Espaçamento
 Switch to this look	Mudar para este visual
 Type a name first	Digite um nome primeiro
 none yet	nenhum ainda
+Always	Sempre
+Always draw the pointer on desktop panels	Sempre desenhar o ponteiro nos painéis de área de trabalho
+Choose what this toolbar shows	Escolha o que esta barra mostra
+Drawn on desktops, except virtual displays: Windows draws it into those itself	Desenhado nas áreas de trabalho, exceto em telas virtuais: nelas o Windows já o desenha
+Editing the compact wrist — tap to edit the full toolbar	Editando o pulso compacto — toque para editar a barra completa
+Editing the full toolbar — tap to edit the compact wrist	Editando a barra completa — toque para editar o pulso compacto
+Finish editing	Concluir edição
+Hidden on the full toolbar — tap to show	Oculto na barra completa — toque para mostrar
+Mouse pointer	Ponteiro do mouse
+Never	Nunca
+Never draw it: pick this if you see two pointers	Nunca desenhar: escolha isto se vir dois ponteiros
+Shown on the full toolbar — tap to hide	Visível na barra completa — toque para ocultar
+The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never	O ponteiro do mouse numa área de trabalho espelhada. Se vir dois, um maior, escolha Nunca

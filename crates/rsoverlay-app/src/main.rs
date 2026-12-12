@@ -460,7 +460,7 @@ fn run_main() -> Result<()> {
         #[cfg(not(windows))]
         println!("{}", rsoverlay_capture::NOT_AVAILABLE);
         for m in rsoverlay_capture::enumerate_monitors()? {
-            println!("[{}] {} {}x{} {:?}", m.index, m.device_name, m.width, m.height, m.name);
+            println!("[{}] {} {}x{} {:?}{}", m.index, m.device_name, m.width, m.height, m.name, if m.virtual_display { " (virtual display)" } else { "" });
         }
         return Ok(());
     }

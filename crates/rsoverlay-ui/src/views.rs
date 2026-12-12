@@ -582,6 +582,8 @@ pub struct DevView {
     pub vr_background_fps: f32,
     /// Settings › VR panels › Size preservation.
     pub vr_size_keep: rsoverlay_core::config::SizeKeep,
+    /// Mouse pointer on desktop panels (Settings › VR panels).
+    pub vr_desktop_pointer: rsoverlay_core::config::DesktopPointer,
     pub run_as_admin: bool,
     /// Set by the app: is this process elevated right now?
     pub elevated: bool,
@@ -607,6 +609,10 @@ pub struct DevView {
     pub wrist_buttons: u16,
     /// Compact wrist contents (see `wrist::compact`).
     pub wrist_compact: u32,
+    /// Sections / chips the full toolbar hides (same bits).
+    pub wrist_full_hidden: u32,
+    /// Wrist Edit mode changes the full toolbar (else the compact wrist).
+    pub wrist_edit_full: bool,
     /// VR keyboard look + typing sounds (Settings › Keyboard).
     pub kb_prefs: KeyboardPrefs,
     /// Saved keyboard set-ups (the star on the VR keyboard's bar).
@@ -757,6 +763,7 @@ impl Default for DevView {
             vr_render_scale: 1.0,
             vr_background_fps: 5.0,
             vr_size_keep: rsoverlay_core::config::SizeKeep::Auto,
+            vr_desktop_pointer: rsoverlay_core::config::DesktopPointer::Auto,
             run_as_admin: false,
             elevated: false,
             restart_elevated_requested: false,
@@ -772,6 +779,8 @@ impl Default for DevView {
             media_worker: None,
             wrist_buttons: crate::wrist::compact::DEFAULT_ACTIONS,
             wrist_compact: rsoverlay_core::config::DEFAULT_WRIST_COMPACT,
+            wrist_full_hidden: 0,
+            wrist_edit_full: false,
             kb_prefs: KeyboardPrefs::default(),
             kb_favs: Default::default(),
             cursor_smoothing: 0.0,
@@ -1200,6 +1209,8 @@ impl DevView {
             accent: self.effective_accent(),
             buttons: self.wrist_buttons,
             compact: self.wrist_compact,
+            full_hidden: self.wrist_full_hidden,
+            edit_full: self.wrist_edit_full,
             expanded: self.wrist_expanded,
             editing: self.wrist_editing,
             system: sys.as_ref(),
@@ -1243,13 +1254,24 @@ impl DevView {
         }
         if act.toggle_edit {
             self.wrist_editing = !self.wrist_editing;
-            // Done → land on the compact wrist to see the result.
-            if !self.wrist_editing {
-                self.wrist_expanded = false;
+            if self.wrist_editing {
+                // Edit changes what you're looking at: the full toolbar
+                // when it's open (tester: hiding things there did nothing).
+                self.wrist_edit_full = self.wrist_expanded;
+            } else {
+                // Done → land on the toolbar you edited to see the result.
+                self.wrist_expanded = self.wrist_edit_full;
             }
         }
+        if act.switch_edit_target {
+            self.wrist_edit_full = !self.wrist_edit_full;
+        }
         if let Some(bit) = act.toggle_compact {
-            self.wrist_compact ^= bit;
+            if self.wrist_edit_full {
+                crate::wrist::flip_full(&mut self.wrist_buttons, &mut self.wrist_full_hidden, bit);
+            } else {
+                self.wrist_compact ^= bit;
+            }
         }
         if act.slot_delta != 0 {
             let n = rsoverlay_core::layouts::SLOTS as i32;
@@ -1367,7 +1389,7 @@ impl DevView {
                 }
             }
             "VR" => vr_card(ui, &mut self.vr_left_handed, &mut self.vr_clip_angle, &mut self.vr_wrist_opacity, &mut self.vr_wrist_scale, &mut self.vr_hide_wrist, &mut self.vr_startup_card, &mut self.bindings_requested, accent),
-            "VR panels" => vr_panels_card(ui, &mut self.vr_hide_with_steamvr, &mut self.vr_grab_tilt, &mut self.vr_stick_axis_lock, &mut self.vr_render_scale, &mut self.vr_background_fps, &mut self.vr_size_keep, &mut self.pointer, accent),
+            "VR panels" => vr_panels_card(ui, &mut self.vr_hide_with_steamvr, &mut self.vr_grab_tilt, &mut self.vr_stick_axis_lock, &mut self.vr_render_scale, &mut self.vr_background_fps, &mut self.vr_size_keep, &mut self.vr_desktop_pointer, &mut self.pointer, accent),
             "Pointer" => pointer_card(ui, &mut self.scroll_speed, &mut self.pointer, accent),
             "Window input" => window_input_card(ui, &mut self.pointer, accent),
             "Keyboard" => keyboard_card(ui, &mut self.kb_prefs, &mut self.kb_favs, accent),
@@ -1377,7 +1399,7 @@ impl DevView {
             }
             "Accessibility" => accessibility_card(ui, &mut self.cursor_smoothing, &mut self.vr_ui_scale, &mut self.vr_show_lasers, &mut self.vr_laser_angle, &mut self.vr_pointer_size, &mut self.reduce_motion, accent),
             "Wrist look" => wrist_look_card(ui, &mut self.clock_format, &mut self.date_format, &mut self.wrist_bg, &mut self.media_theme, accent),
-            "Wrist toolbar" => wrist_toolbar_card(ui, &mut self.wrist_buttons, &mut self.wrist_compact, self.session.is_some().then_some(&mut self.session_reset), accent),
+            "Wrist toolbar" => wrist_toolbar_card(ui, &mut self.wrist_buttons, &mut self.wrist_compact, &mut self.wrist_full_hidden, self.session.is_some().then_some(&mut self.session_reset), accent),
             "Notifications" => {
                 let apps = self.notification_apps();
                 notifications_card(ui, &mut self.notif, &mut self.pending_sounds, &apps, &self.avatar_alerts, accent);
@@ -2325,6 +2347,7 @@ fn vr_panels_card(
     render_scale: &mut f32,
     background_fps: &mut f32,
     size_keep: &mut rsoverlay_core::config::SizeKeep,
+    desktop_pointer: &mut rsoverlay_core::config::DesktopPointer,
     ptr: &mut PointerPrefs,
     accent: egui::Color32,
 ) {
@@ -2405,6 +2428,26 @@ fn vr_panels_card(
         })
         .response
         .on_hover_text(tr("When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size"));
+        ui.horizontal(|ui| {
+            use rsoverlay_core::config::DesktopPointer;
+            ui.label(theme::body_muted(tr("Mouse pointer")));
+            for (v, label, tip) in [
+                (DesktopPointer::Auto, tr("Automatic"), tr("Drawn on desktops, except virtual displays: Windows draws it into those itself")),
+                (DesktopPointer::Always, tr("Always"), tr("Always draw the pointer on desktop panels")),
+                (DesktopPointer::Never, tr("Never"), tr("Never draw it: pick this if you see two pointers")),
+            ] {
+                let sel = *desktop_pointer == v;
+                if ui
+                    .selectable_label(sel, egui::RichText::new(label).color(if sel { theme::bg_root() } else { theme::fg_muted() }))
+                    .on_hover_text(tip)
+                    .clicked()
+                {
+                    *desktop_pointer = v;
+                }
+            }
+        })
+        .response
+        .on_hover_text(tr("The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never"));
     });
 }
 
@@ -2473,7 +2516,7 @@ fn wrist_look_card(
 
 /// What the wrist shows. Modules and status chips up front; the button
 /// lists fold away (they're also editable in VR: More, then Edit).
-fn wrist_toolbar_card(ui: &mut egui::Ui, mask: &mut u16, compact: &mut u32, session_reset: Option<&mut bool>, accent: egui::Color32) {
+fn wrist_toolbar_card(ui: &mut egui::Ui, mask: &mut u16, compact: &mut u32, full_hidden: &mut u32, session_reset: Option<&mut bool>, accent: egui::Color32) {
     use crate::wrist::compact as c;
     theme::card().show(ui, |ui| {
         ui.set_width(ui.available_width());
@@ -2501,6 +2544,14 @@ fn wrist_toolbar_card(ui: &mut egui::Ui, mask: &mut u16, compact: &mut u32, sess
             });
             ui.add_space(4.0);
             ui.label(theme::caption(tr("Full toolbar (after More)")));
+            ui.horizontal_wrapped(|ui| {
+                for &(bit, name) in c::SECTIONS.iter().chain(c::CHIPS) {
+                    let mut on = *full_hidden & bit == 0;
+                    if ui.checkbox(&mut on, tr(name)).changed() {
+                        *full_hidden ^= bit;
+                    }
+                }
+            });
             ui.horizontal_wrapped(|ui| {
                 for (i, name) in c::ACTION_NAMES.iter().enumerate() {
                     let mut on = *mask & (1 << i) != 0;
