@@ -7,7 +7,13 @@
 
 Free alternative to **XSOverlay** · Windows · SteamVR · MIT OR Apache-2.0
 
-**[Download](https://github.com/rsvr-apps/RSOverlay/releases)** · [Website](https://rsvr-apps.github.io/rsoverlay/) · or install with [RSVR Setup](https://github.com/rsvr-apps/RSVR-Setup/releases)
+<p align="center">
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.34/RSOverlay-v0.2.0-beta.34-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+&nbsp;
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.34/RSOverlay-v0.2.0-beta.34-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
+</p>
+
+[All downloads](https://github.com/rsvr-apps/RSOverlay/releases) · [Website](https://rsvr-apps.github.io/rsoverlay/) · or install with [RSVR Setup](https://github.com/rsvr-apps/RSVR-Setup/releases)
 
 > Early testing. A Steam release is planned. Reports welcome: [issues](https://github.com/rsvr-apps/RSOverlay/issues).
 
@@ -22,6 +28,7 @@ Free alternative to **XSOverlay** · Windows · SteamVR · MIT OR Apache-2.0
 - Make a window see-through to keep an eye on the game
 - Pin windows to the world, your head or a hand; snap them into a wall
 - Save layouts that also put your desktop windows back where they were
+- Grid: gather every window into tidy rows in front of you
 - Crop a window to just the part you need
 - DJ layout: rekordbox or Serato at deck height in front of you
 
@@ -42,17 +49,19 @@ Free alternative to **XSOverlay** · Windows · SteamVR · MIT OR Apache-2.0
 
 - Uses your own keyboard layout; keys really hold down, so it works in games
 - Voice typing in many languages, run on your graphics card so the CPU stays free
-- Full-size layout with arrows, navigation keys and a numpad
-- Word suggestions as you type, and swipe typing (English; each can be turned off)
 - VRChat chatbox mode
 - Silent mode with haptics only
+- Saved keyboard set-ups that follow your view or go with a layout
 
 **And**
 
-- Notifications from apps like VRCX work unchanged (same API as XSOverlay)
+- Notifications from apps like VRCX work unchanged (same API as XSOverlay), also from your phone if you allow it
+- Shortcuts on your joystick or HOTAS for sims; Discord mute and deafen on the wrist
+- Spacing presets and saved looks you can switch between
 - Runs on Linux and on the Steam Frame itself; settings sync between your Frame and PC
+- In English, German, French, Spanish, Portuguese, Japanese, Russian, Chinese and Korean
+- Colour themes, or make your own in a small text file
 - Shows its own CPU, RAM and GPU use
-- AMOLED black, dark or light themes; follows your system's light / dark setting by default
 - Updates itself
 
 > Coming from XSOverlay? RSOverlay imports your XSOverlay settings and controller binds.
