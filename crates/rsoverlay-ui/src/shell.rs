@@ -427,27 +427,51 @@ pub fn paint_grab_hud(ctx: &egui::Context, hud: GrabHud, accent: egui::Color32) 
     p.galley(pill.center() - galley.size() / 2.0, galley, theme::bg_root());
 }
 
-/// The resize handle's own texture: a small black dot with a hairline
-/// edge and a thin double arrow along +X, open tips (the overlay is
-/// turned to point along the resize and tinted white, or the accent
-/// while dragged). Drawn light, like the rest of the overlay (owner: the
-/// old filled arrows in a ringed disc were too loud). It floats outside
-/// the window it resizes, so it never covers the window's own buttons.
-pub fn paint_resize_handle(ctx: &egui::Context) {
-    let p = ctx.layer_painter(egui::LayerId::background());
+/// The resize handles' textures, minimal: one thin white line with a
+/// soft dark edge (readable on bright windows), no disc, no arrows
+/// (owner: the old double arrow in a disc looked odd). A corner is an
+/// L bracket that hugs the window's corner, an edge a short bar along
+/// the edge. The overlay is turned so +X points out of the window along
+/// the resize and tinted white, or the accent while dragged. It floats
+/// just outside the window, so it never covers the window's own buttons.
+pub fn paint_resize_corner(ctx: &egui::Context) {
+    // +X is the corner's outward diagonal: the bracket's two arms run
+    // back along the window's edges, at 135° and 225°.
+    // A rounded corner like the window's: the arc's centre sits inward
+    // on the bisector, the arms leave it tangent.
+    let (c, s) = handle_frame(ctx);
+    let (arm, r) = (s * 0.80, s * 0.30);
+    let h = std::f32::consts::FRAC_1_SQRT_2;
+    let centre = c - egui::vec2(r * std::f32::consts::SQRT_2, 0.0);
+    let mut pts = vec![c + egui::vec2(-arm * h, -arm * h)];
+    pts.extend((0..=12).map(|i| {
+        let a = (-45.0 + 90.0 * i as f32 / 12.0_f32).to_radians();
+        centre + egui::vec2(r * a.cos(), r * a.sin())
+    }));
+    pts.push(c + egui::vec2(-arm * h, arm * h));
+    resize_stroke(ctx, &pts, s);
+}
+
+/// See [`paint_resize_corner`]: the edge handle, a bar across +X.
+pub fn paint_resize_edge(ctx: &egui::Context) {
+    let (c, s) = handle_frame(ctx);
+    let half = s * 0.80;
+    resize_stroke(ctx, &[c - egui::vec2(0.0, half), c + egui::vec2(0.0, half)], s);
+}
+
+fn handle_frame(ctx: &egui::Context) -> (egui::Pos2, f32) {
     let r = ctx.screen_rect();
-    let (c, s) = (r.center(), r.width().min(r.height()) / 2.0);
-    let disc = s * 0.72;
-    p.circle_filled(c, disc, egui::Color32::from_black_alpha(200));
-    p.circle_stroke(c, disc, egui::Stroke::new(s * 0.025, egui::Color32::from_white_alpha(70)));
-    let (len, arm) = (s * 0.40, s * 0.15);
-    let stroke = egui::Stroke::new(s * 0.06, egui::Color32::WHITE);
-    p.line_segment([c - egui::vec2(len, 0.0), c + egui::vec2(len, 0.0)], stroke);
-    for d in [-1.0_f32, 1.0] {
-        let tip = c + egui::vec2(d * len, 0.0);
-        let back = egui::vec2(-d * arm, 0.0);
-        p.line_segment([tip, tip + back + egui::vec2(0.0, arm)], stroke);
-        p.line_segment([tip, tip + back - egui::vec2(0.0, arm)], stroke);
+    (r.center(), r.width().min(r.height()) / 2.0)
+}
+
+/// A round-capped polyline: dark halo, then the white line.
+fn resize_stroke(ctx: &egui::Context, pts: &[egui::Pos2], s: f32) {
+    let p = ctx.layer_painter(egui::LayerId::background());
+    for (w, col) in [(s * 0.22, egui::Color32::from_black_alpha(110)), (s * 0.12, egui::Color32::WHITE)] {
+        p.add(egui::Shape::line(pts.to_vec(), egui::Stroke::new(w, col)));
+        for q in [pts[0], pts[pts.len() - 1]] {
+            p.circle_filled(q, w / 2.0, col);
+        }
     }
 }
 

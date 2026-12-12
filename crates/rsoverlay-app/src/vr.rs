@@ -1328,10 +1328,17 @@ mod imp {
         let mut ghost_tint = [f32::NAN; 4];
         // The resize handle: a small overlay floating outside the window's
         // edge or corner while the laser is in the ring around it.
-        let mut grip = VrPanel::new(&overlay, &gpu, "rsoverlay.edgegrip", "RSOverlay Resize Handle", (256, 256), 1.0, EDGE_HANDLE_SIZE_M, 0.0)?;
-        grip.render_static(&gpu, &overlay, rsoverlay_ui::shell::paint_resize_handle);
-        let _ = overlay.set_sort_order(grip.handle, 99);
-        let mut grip_tint = [f32::NAN; 4];
+        // [edge bar, corner bracket].
+        let mut grips = [
+            VrPanel::new(&overlay, &gpu, "rsoverlay.edgegrip", "RSOverlay Resize Handle", (256, 256), 1.0, EDGE_HANDLE_SIZE_M, 0.0)?,
+            VrPanel::new(&overlay, &gpu, "rsoverlay.cornergrip", "RSOverlay Resize Corner", (256, 256), 1.0, EDGE_HANDLE_SIZE_M, 0.0)?,
+        ];
+        grips[0].render_static(&gpu, &overlay, rsoverlay_ui::shell::paint_resize_edge);
+        grips[1].render_static(&gpu, &overlay, rsoverlay_ui::shell::paint_resize_corner);
+        for g in &grips {
+            let _ = overlay.set_sort_order(g.handle, 99);
+        }
+        let mut grip_tint = [[f32::NAN; 4]; 2];
         // (pose, size m, started) of a dock / unlink flash.
         let mut dock_flash: Option<(Affine3A, (f32, f32), f64)> = None;
         let mut snap_was = false;
@@ -1564,8 +1571,9 @@ mod imp {
                     streaming = now;
                     if now {
                         info!("streaming from a PC: hiding until it ends");
-                        for p in [&mut wrist, &mut dash, &mut kb, &mut ghost, &mut grip, &mut toasts]
+                        for p in [&mut wrist, &mut dash, &mut kb, &mut ghost, &mut toasts]
                             .into_iter()
+                            .chain(grips.iter_mut())
                             .chain(beams.iter_mut())
                             .chain(cursors.iter_mut())
                             .chain(wins.iter_mut().map(|w| &mut w.panel))
@@ -2228,29 +2236,38 @@ mod imp {
                     2 => kb_pose.map(|p| (p, kb.size_m())),
                     _ => Some((win_world(&wins[i - WIN0], hmd.as_ref(), &controllers), wins[i - WIN0].size_m())),
                 });
-                match (shown, geo) {
-                    (Some((_, h, pressed)), Some((pose, size))) => {
-                        let (x, y) = edge_handle_draw_point(h, size);
-                        let turn = Affine3A::from_rotation_z(edge_handle_angle(h));
-                        let at = Affine3A { translation: pose.transform_point3a(Vec3A::new(x, y, 0.004)), ..pose * turn };
-                        let _ = overlay.set_transform_absolute(grip.handle, &from_affine(&at));
-                        let a = dev_view.effective_accent();
-                        let t = if pressed {
-                            [a.r() as f32 / 255.0, a.g() as f32 / 255.0, a.b() as f32 / 255.0, 1.0]
-                        } else {
-                            [1.0; 4]
-                        };
-                        if t.iter().zip(grip_tint).any(|(x, y)| (x - y).abs() > 0.01 || y.is_nan()) {
-                            let _ = overlay.set_color(grip.handle, [t[0], t[1], t[2]]);
-                            let _ = overlay.set_alpha(grip.handle, t[3]);
-                            grip_tint = t;
-                        }
-                        if !grip.visible {
-                            grip.resubmit(&overlay);
-                        }
-                        grip.set_visible(&overlay, true);
+                let want = match (shown, geo) {
+                    (Some((_, h, _)), Some(_)) => Some(usize::from(edge_handle_is_corner(h))),
+                    _ => None,
+                };
+                for (k, g) in grips.iter_mut().enumerate() {
+                    if want != Some(k) {
+                        g.set_visible(&overlay, false);
                     }
-                    _ => grip.set_visible(&overlay, false),
+                }
+                if let (Some((_, h, pressed)), Some((pose, size))) = (shown, geo) {
+                    let k = usize::from(edge_handle_is_corner(h));
+                    let grip = &mut grips[k];
+                    let grip_tint = &mut grip_tint[k];
+                    let (x, y) = edge_handle_draw_point(h, size);
+                    let turn = Affine3A::from_rotation_z(edge_handle_angle(h));
+                    let at = Affine3A { translation: pose.transform_point3a(Vec3A::new(x, y, 0.004)), ..pose * turn };
+                    let _ = overlay.set_transform_absolute(grip.handle, &from_affine(&at));
+                    let a = dev_view.effective_accent();
+                    let t = if pressed {
+                        [a.r() as f32 / 255.0, a.g() as f32 / 255.0, a.b() as f32 / 255.0, 1.0]
+                    } else {
+                        [1.0; 4]
+                    };
+                    if t.iter().zip(grip_tint.iter()).any(|(x, y)| (x - y).abs() > 0.01 || y.is_nan()) {
+                        let _ = overlay.set_color(grip.handle, [t[0], t[1], t[2]]);
+                        let _ = overlay.set_alpha(grip.handle, t[3]);
+                        *grip_tint = t;
+                    }
+                    if !grip.visible {
+                        grip.resubmit(&overlay);
+                    }
+                    grip.set_visible(&overlay, true);
                 }
             }
             // ── SteamVR's laser: our ray only starts it (first reach of a
@@ -4537,7 +4554,9 @@ mod imp {
             c.destroy(&overlay);
         }
         ghost.destroy(&overlay);
-        grip.destroy(&overlay);
+        for g in grips {
+            g.destroy(&overlay);
+        }
         for b in &beams {
             b.destroy(&overlay);
         }

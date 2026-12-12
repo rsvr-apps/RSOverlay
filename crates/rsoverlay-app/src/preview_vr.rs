@@ -23,7 +23,7 @@
 //! the view, Esc exits.
 
 use crate::preview_mock::MockApp;
-use crate::vr_logic::{edge_handle_angle, edge_handle_draw_point, EdgeHandle, EDGE_HANDLE_SIZE_M};
+use crate::vr_logic::{edge_handle_angle, edge_handle_draw_point, edge_handle_is_corner, EdgeHandle, EDGE_HANDLE_SIZE_M};
 use anyhow::{Context, Result};
 use glam::{Mat4, Vec3};
 use rsoverlay_core::RuntimeMode;
@@ -137,6 +137,8 @@ enum Preset {
     ResizeDrag,
     /// The handle at the bottom-right corner, beside the toolbar's X (not in `ALL`).
     ResizeX,
+    /// The edge handle (bar) on a window's right edge (`--scene resize-edge`).
+    ResizeEdge,
     /// The same handle outside the dashboard's corner (not in `ALL`).
     DashResize,
     /// The first-run tutorial card on step 1-6 (`--scene tutorial-3`), with
@@ -169,6 +171,7 @@ impl Preset {
             "resize" => Self::Resize,
             "resize-drag" => Self::ResizeDrag,
             "resize-x" => Self::ResizeX,
+            "resize-edge" => Self::ResizeEdge,
             "dash-resize" => Self::DashResize,
             "keyboard-typing" => Self::KeyboardTyping,
             "splash" => Self::Splash,
@@ -202,6 +205,7 @@ impl Preset {
             Self::Resize => "resize",
             Self::ResizeDrag => "resize-drag",
             Self::ResizeX => "resize-x",
+            Self::ResizeEdge => "resize-edge",
             Self::DashResize => "dash-resize",
             Self::Tutorial(_) => "tutorial",
             Self::Splash => "splash",
@@ -211,7 +215,7 @@ impl Preset {
     /// (yaw, pitch, dolly) the preset is framed from.
     fn camera(self) -> (f32, f32, f32) {
         match self {
-            Self::Work | Self::Crop | Self::CropEdit | Self::Resize | Self::ResizeDrag | Self::ResizeX => (0.0, -0.20, -0.42),
+            Self::Work | Self::Crop | Self::CropEdit | Self::Resize | Self::ResizeDrag | Self::ResizeX | Self::ResizeEdge => (0.0, -0.20, -0.42),
             Self::DashResize => (-0.10, -0.16, -0.18),
             Self::Gaming => (-0.02, -0.32, -0.05),
             Self::Social => (0.0, -0.30, -0.36),
@@ -339,6 +343,11 @@ impl Preset {
                 let mut d = dash(Page::Home, 0.0, 0.72, 1.48, None);
                 with_handle(&mut d, 1, 1, false);
                 vec![widget(vec![WidgetKind::System, WidgetKind::NowPlaying], -40.0, 0.75, 1.52), d]
+            }
+            Self::ResizeEdge => {
+                let mut editor = window(MockApp::Editor, 0.0, 1.05, 1.60, 0.9, None);
+                with_handle(&mut editor, 1, 0, false);
+                vec![window(MockApp::Notes, -40.0, 1.15, 1.58, 0.56, None), editor]
             }
             Self::ResizeX => {
                 let mut editor = window(MockApp::Editor, 0.0, 1.05, 1.60, 0.9, None);
@@ -766,7 +775,9 @@ pub fn run(
                     time: Some(time),
                     ..Default::default()
                 };
-                grip_egui.render(&gpu.device, &gpu.queue, &grip_tex.view, raw, rsoverlay_ui::shell::paint_resize_handle);
+                let corner = panels.iter().find_map(|p| p.spec.edge).is_some_and(|(hx, hy, _)| edge_handle_is_corner(EdgeHandle { hx, hy }));
+                let paint: fn(&egui::Context) = if corner { rsoverlay_ui::shell::paint_resize_corner } else { rsoverlay_ui::shell::paint_resize_edge };
+                grip_egui.render(&gpu.device, &gpu.queue, &grip_tex.view, raw, paint);
                 for p in panels.iter() {
                     if let Some((hx, hy, pressed)) = p.spec.edge {
                         let h = EdgeHandle { hx, hy };

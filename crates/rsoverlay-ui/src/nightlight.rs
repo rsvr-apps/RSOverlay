@@ -150,9 +150,10 @@ impl NightLight {
                 crate::theme::fit_slider(ui);
                 let mut pct = (self.headset.brightness() * 100.0).round();
                 let lo = rsoverlay_core::headset::MIN_BRIGHTNESS * 100.0;
-                // Logarithmic: the dark end, where sleeping happens, gets
-                // most of the travel.
-                if ui.add(egui::Slider::new(&mut pct, lo..=100.0).logarithmic(true).step_by(1.0).fixed_decimals(0).suffix(" %")).changed() {
+                // Linear, so the handle sits where the number says (a log
+                // scale put 50 % near the right end). For fine steps at the
+                // dark end, drag or type the number.
+                if ui.add(egui::Slider::new(&mut pct, lo..=100.0).step_by(1.0).fixed_decimals(0).suffix("%")).changed() {
                     self.headset.brightness = pct / 100.0;
                 }
             });

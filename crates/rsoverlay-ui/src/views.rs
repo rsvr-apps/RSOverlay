@@ -2124,7 +2124,7 @@ fn vr_card(ui: &mut egui::Ui, left_handed: &mut bool, clip: &mut f32, wrist_opac
         ui.horizontal(|ui| {
             ui.label(theme::body_muted(tr("Wrist opacity")));
             crate::theme::fit_slider(ui);
-            ui.add(egui::Slider::new(wrist_opacity, 0.2..=1.0).fixed_decimals(2));
+            ui.add(theme::percent(egui::Slider::new(wrist_opacity, 0.2..=1.0)));
         });
         ui.horizontal(|ui| {
             ui.label(theme::body_muted(tr("Wrist size")));
@@ -2347,7 +2347,7 @@ fn vr_panels_card(
         ui.horizontal(|ui| {
             ui.label(theme::body_muted(tr("Grab smoothing")));
             crate::theme::fit_slider(ui);
-            ui.add(egui::Slider::new(&mut ptr.grab_smoothing, 0.0..=1.0).fixed_decimals(2));
+            ui.add(theme::percent(egui::Slider::new(&mut ptr.grab_smoothing, 0.0..=1.0)));
         })
         .response
         .on_hover_text(tr("Steadier panels while you carry them (higher = calmer, a little more lag)"));
@@ -2462,7 +2462,7 @@ fn wrist_look_card(
             ui.horizontal(|ui| {
                 ui.label(theme::body_muted(tr("Darken")));
                 crate::theme::fit_slider(ui);
-                ui.add(egui::Slider::new(&mut bg.dim, 0.0..=0.9).fixed_decimals(2));
+                ui.add(theme::percent(egui::Slider::new(&mut bg.dim, 0.0..=0.9)));
             })
             .response
             .on_hover_text(tr("Darkens the image so the clock stays easy to read"));
@@ -2598,7 +2598,7 @@ fn keyboard_card(ui: &mut egui::Ui, kb: &mut KeyboardPrefs, favs: &mut rsoverlay
         ui.horizontal(|ui| {
             ui.label(theme::body_muted(tr("Opacity")));
             crate::theme::fit_slider(ui);
-            ui.add(egui::Slider::new(&mut kb.opacity, 0.2..=1.0).fixed_decimals(2));
+            ui.add(theme::percent(egui::Slider::new(&mut kb.opacity, 0.2..=1.0)));
         });
         ui.checkbox(&mut kb.suggestions, tr("Word suggestions"))
             .on_hover_text(tr("Up to five ways to finish the word you're typing, above the keys; tap one to type the rest. English for now. Words you finish rank higher until RSOverlay closes."));
@@ -2615,7 +2615,7 @@ fn keyboard_card(ui: &mut egui::Ui, kb: &mut KeyboardPrefs, favs: &mut rsoverlay
             ui.horizontal(|ui| {
                 ui.label(theme::body_muted(tr("Volume")));
                 crate::theme::fit_slider(ui);
-                ui.add(egui::Slider::new(&mut kb.volume, 0.0..=1.0).fixed_decimals(2));
+                ui.add(theme::percent(egui::Slider::new(&mut kb.volume, 0.0..=1.0)));
             });
             ui.horizontal(|ui| {
                 ui.label(theme::body_muted(tr("Sound pack")));
@@ -3099,7 +3099,7 @@ fn notifications_card(
         ui.horizontal(|ui| {
             ui.label(theme::body_muted(tr("Sound volume")));
             crate::theme::fit_slider(ui);
-            ui.add(egui::Slider::new(&mut n.volume, 0.0..=1.0).fixed_decimals(2));
+            ui.add(theme::percent(egui::Slider::new(&mut n.volume, 0.0..=1.0)));
         });
         egui::Grid::new("alert-sounds").num_columns(3).spacing([12.0, 8.0]).show(ui, |ui| {
         for (i, kind) in AlertKind::ALL.into_iter().enumerate() {
@@ -3437,13 +3437,12 @@ fn placement_card(ui: &mut egui::Ui, p: &mut Placement, accent: egui::Color32) {
 }
 
 fn placement_slider(ui: &mut egui::Ui, label: &str, v: &mut f32, lo: f32, hi: f32) {
+    // 0..1 strengths (Curve, Opacity) as percentages; metres as metres.
+    let pct = lo >= 0.0 && hi == 1.0;
     ui.horizontal(|ui| {
         ui.label(theme::body_muted(label));
-        ui.add(
-            egui::Slider::new(v, lo..=hi)
-                .fixed_decimals(2)
-                .show_value(true),
-        );
+        let s = egui::Slider::new(v, lo..=hi).show_value(true);
+        ui.add(if pct { theme::percent(s) } else { s.fixed_decimals(2).suffix(" m") });
     });
 }
 

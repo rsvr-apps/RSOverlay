@@ -636,6 +636,10 @@ fn apply_style(ctx: &egui::Context) {
     style.interaction.tooltip_delay = 0.25;
     // VR hit targets: lasers jitter, so every control gets real height.
     style.spacing.interact_size.y = density().control_height();
+    // Sliders fill up to the handle (in the accent): many ranges don't
+    // start at 0 (Wrist size 50-150 %), and a bare rail made 100 % look
+    // like "half" (tester).
+    style.visuals.slider_trailing_fill = true;
     style.spacing.button_padding = egui::vec2((12.0 * k).round(), (6.0 * k).round().max(4.0));
     ctx.set_style(style);
 }
@@ -709,6 +713,13 @@ pub fn accent_dot_for(c: Color32) -> egui::RichText {
 
 /// Size the next slider in a `label · slider · value` row to the room
 /// left after the label, so rows never push a card past its column.
+/// A 0..1 value shown and typed as a whole percentage ("60%"), so the
+/// number reads like the filled share of the rail.
+pub fn percent(s: egui::Slider<'_>) -> egui::Slider<'_> {
+    s.custom_formatter(|v, _| format!("{:.0}%", v * 100.0))
+        .custom_parser(|t| t.trim().trim_end_matches('%').trim().parse::<f64>().ok().map(|v| v / 100.0))
+}
+
 pub fn fit_slider(ui: &mut egui::Ui) {
     let room = ui.available_width() - 72.0 - ui.spacing().item_spacing.x;
     ui.spacing_mut().slider_width = room.clamp(40.0, 220.0);

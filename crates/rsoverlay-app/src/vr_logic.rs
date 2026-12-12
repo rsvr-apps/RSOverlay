@@ -1224,8 +1224,9 @@ pub(crate) const EDGE_RING_M: f32 = 0.05;
 /// a corner handle reaches, metres.
 pub(crate) const EDGE_CORNER_M: f32 = 0.05;
 /// Distance of the drawn handle's centre from the panel's edge or corner
-/// (per axis), metres: the middle of the ring.
-pub(crate) const EDGE_HANDLE_OFFSET_M: f32 = 0.028;
+/// (per axis), metres: a small gap off the window, so the bracket / bar
+/// reads as hugging its edge.
+pub(crate) const EDGE_HANDLE_OFFSET_M: f32 = 0.012;
 /// Width of the drawn handle overlay, metres.
 pub(crate) const EDGE_HANDLE_SIZE_M: f32 = 0.06;
 
@@ -1260,8 +1261,13 @@ pub(crate) fn edge_handle_draw_point(h: EdgeHandle, size: (f32, f32)) -> (f32, f
     (rx + f32::from(h.hx) * EDGE_HANDLE_OFFSET_M, ry + f32::from(h.hy) * EDGE_HANDLE_OFFSET_M)
 }
 
-/// The drawn handle's turn about the panel's normal, radians: its arrow
+/// The drawn handle's turn about the panel's normal, radians: its +X
 /// points along the resize direction.
+/// Corner handles use the bracket texture, edges the bar.
+pub(crate) fn edge_handle_is_corner(h: EdgeHandle) -> bool {
+    h.hx != 0 && h.hy != 0
+}
+
 pub(crate) fn edge_handle_angle(h: EdgeHandle) -> f32 {
     f32::from(h.hy).atan2(f32::from(h.hx))
 }
