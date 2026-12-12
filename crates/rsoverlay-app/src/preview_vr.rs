@@ -113,6 +113,7 @@ enum Preset {
     WristExpanded,
     /// Wrist close-up with the mic muted (not in `ALL`).
     WristMuted,
+    WristEdit,
     /// Wrist close-up with the session-stat chips on (not in `ALL`).
     WristSession,
     /// Keyboard close-up with the favourites list open (not in `ALL`).
@@ -159,6 +160,7 @@ impl Preset {
             "wrist" | "wrist-compact" => Self::WristCompact,
             "wrist-expanded" => Self::WristExpanded,
             "wrist-muted" => Self::WristMuted,
+            "wrist-edit" => Self::WristEdit,
             "wrist-session" => Self::WristSession,
             "keyboard-favs" => Self::KeyboardFavs,
             "keyboard-swipe" => Self::KeyboardSwipe,
@@ -192,6 +194,7 @@ impl Preset {
             Self::WristCompact => "wrist-compact",
             Self::WristExpanded => "wrist-expanded",
             Self::WristMuted => "wrist-muted",
+            Self::WristEdit => "wrist-edit",
             Self::WristSession => "wrist-session",
             Self::KeyboardFavs => "keyboard-favs",
             Self::KeyboardSwipe => "keyboard-swipe",
@@ -222,7 +225,7 @@ impl Preset {
             Self::Dashboard => (-0.10, -0.16, -0.18),
             Self::WristCompact => (-0.46, -0.60, 0.25),
             // Taller (three rows of status chips): look a little lower, step back.
-            Self::WristExpanded | Self::WristMuted | Self::WristSession => (-0.42, -0.70, 0.17),
+            Self::WristExpanded | Self::WristMuted | Self::WristSession | Self::WristEdit => (-0.42, -0.70, 0.17),
             Self::KeyboardFavs | Self::KeyboardSwipe | Self::KeyboardTyping => (0.0, -0.46, -0.55),
             Self::KeyboardFull | Self::KeyboardFullNoPad => (0.0, -0.46, -0.8),
             Self::Audio | Self::AudioOutputs => (-0.0, -0.16, -0.18),
@@ -361,7 +364,7 @@ impl Preset {
                 vec![window(MockApp::Notes, -40.0, 1.15, 1.58, 0.56, None), editor]
             }
             Self::WristCompact => vec![wrist(false, Vec3::new(-0.15, 1.30, -0.30), Some((0.90, 0.07)))],
-            Self::WristExpanded | Self::WristMuted => vec![wrist(true, Vec3::new(-0.15, 1.30, -0.30), Some((0.90, 0.07)))],
+            Self::WristExpanded | Self::WristMuted | Self::WristEdit => vec![wrist(true, Vec3::new(-0.15, 1.30, -0.30), Some((0.90, 0.07)))],
             Self::WristSession => vec![wrist(false, Vec3::new(-0.15, 1.30, -0.30), None)],
             Self::KeyboardFavs => vec![keyboard(arc(0.0, 0.48, 1.16), Some((0.56, 0.07)))],
             Self::KeyboardSwipe => vec![keyboard(arc(0.0, 0.48, 1.16), Some((0.69, 0.47)))],
@@ -565,11 +568,18 @@ pub fn run(
     let mut preset = Preset::from_arg(test.scene.as_deref());
     // Wrist close-ups show the Media theme's album cover; the wide scenes
     // keep the default accent so the overview reads as one product.
-    let media_theme = |p: Preset| matches!(p, Preset::WristCompact | Preset::WristExpanded | Preset::WristMuted | Preset::WristSession);
+    let media_theme = |p: Preset| matches!(p, Preset::WristCompact | Preset::WristExpanded | Preset::WristMuted | Preset::WristSession | Preset::WristEdit);
     dev_view.media_theme = media_theme(preset);
     // The preview never touches the real microphone: the Mic button shows
     // a made-up state (muted in the wrist-muted scene).
     dev_view.demo_mic = Some(preset == Preset::WristMuted);
+    if preset == Preset::WristEdit {
+        // Editing the full toolbar with the media card and Recenter hidden.
+        dev_view.wrist_editing = true;
+        dev_view.wrist_edit_full = true;
+        dev_view.wrist_full_hidden = rsoverlay_ui::wrist::compact::MEDIA;
+        dev_view.wrist_buttons &= !(1 << 1);
+    }
     // Made-up session stats (a wired headset an hour in).
     dev_view.session = Some(rsoverlay_core::session::SessionStats {
         turns: Some(1.5),

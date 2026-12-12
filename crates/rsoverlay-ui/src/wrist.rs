@@ -623,10 +623,12 @@ fn edit_overlays(ctx: &egui::Context, items: &[(egui::Rect, u32)], mask: u32, fu
     egui::Area::new(egui::Id::new("wrist-edit")).order(egui::Order::Foreground).fixed_pos(egui::Pos2::ZERO).show(ctx, |ui| {
         // Grow the layer to the whole screen so it owns hits everywhere.
         ui.expand_to_include_rect(ctx.screen_rect());
-        for &(r, bit) in items {
+        // Keyed by position too: one bit can cover several rows
+        // (batteries wrap onto a second row).
+        for (i, &(r, bit)) in items.iter().enumerate() {
             let on = compact & bit != 0;
             let resp = ui
-                .interact(r, egui::Id::new(("wrist-edit", bit)), egui::Sense::click())
+                .interact(r, egui::Id::new(("wrist-edit", bit, i)), egui::Sense::click())
                 .on_hover_text(match (on, full) {
                     (true, false) => tr("Shown on the compact wrist — tap to hide"),
                     (false, false) => tr("Hidden on the compact wrist — tap to show"),
