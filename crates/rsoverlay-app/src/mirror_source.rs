@@ -50,25 +50,13 @@ pub struct GpuMirror {
     /// `Some` for window capture — the live sub-rect of the texture.
     content: Option<ContentSize>,
     monitor_geom: Option<MonitorGeom>,
-    /// Monitor capture: false while the pointer is in the captured image
-    /// already (see `SharedCapture::pointer_visible`).
+    /// Monitor via desktop duplication (the fallback): false while the
+    /// pointer is in the captured image already (see
+    /// `SharedCapture::pointer_visible`). `None` with Windows Graphics
+    /// Capture, which draws the pointer itself.
     pointer_visible: Option<Arc<AtomicBool>>,
-    /// The captured monitor is a virtual display (Windows draws the
-    /// pointer into its picture).
-    virtual_display: bool,
-}
-
-/// Settings › VR panels › Mouse pointer (0 Auto, 1 Always, 2 Never), set
-/// by the app each frame.
-#[cfg(windows)]
-static DESKTOP_POINTER: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
-
-/// Apply Settings › VR panels › Mouse pointer.
-pub fn set_desktop_pointer(mode: rsoverlay_core::config::DesktopPointer) {
-    #[cfg(windows)]
-    DESKTOP_POINTER.store(mode as u8, Ordering::Relaxed);
-    #[cfg(not(windows))]
-    let _ = mode;
+    /// Monitor via Windows Graphics Capture: the pointer is in the image.
+    wgc_monitor: bool,
 }
 
 #[cfg(windows)]
@@ -78,37 +66,50 @@ impl GpuMirror {
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
         let mut pointer_visible = None;
-        let mut virtual_display = false;
+        let mut wgc_monitor = false;
         let (mirror, thread, content, monitor_geom) = match &source {
             CaptureSource::Monitor(idx) => {
-                let mut cap = SharedCapture::new(*idx, luid).context("SharedCapture::new")?;
-                pointer_visible = Some(cap.pointer_visible.clone());
-                let mirror = unsafe { SharedMirror::open(gpu, cap.shared_handle_raw(), cap.width, cap.height) }
-                    .context("SharedMirror::open (monitor)")?;
-                let thread = spawn("rsoverlay-shared-capture", move || {
-                    while !flag.load(Ordering::Relaxed) {
-                        if let Err(e) = cap.capture_next_frame(16) {
-                            warn!("monitor capture lost ({e:#}); thread exit");
-                            break;
-                        }
+                let info = enumerate_monitors().ok().and_then(|ms| ms.into_iter().find(|m| m.index == *idx));
+                let geom = info.as_ref().map(|m| MonitorGeom { origin_x: m.origin_x, origin_y: m.origin_y, width: m.width, height: m.height, stream: 0 });
+                // Like SteamVR's desktop view: Windows Graphics Capture,
+                // where Windows draws the real pointer (its size, custom
+                // game cursors). Desktop duplication is the fallback (no
+                // Graphics Capture: Windows 10 before 1903).
+                let wgc = info.as_ref().filter(|m| m.hmonitor != 0).map(|m| WindowCapture::new_monitor(m.hmonitor, luid));
+                match wgc {
+                    Some(Ok(mut cap)) => {
+                        wgc_monitor = true;
+                        let mirror = unsafe { SharedMirror::open(gpu, cap.shared_handle_raw(), cap.width, cap.height) }
+                            .context("SharedMirror::open (monitor, graphics capture)")?;
+                        let thread = spawn("rsoverlay-monitor-capture", move || {
+                            while !flag.load(Ordering::Relaxed) {
+                                if let Err(e) = cap.capture_next_frame(4) {
+                                    warn!("monitor capture ended ({e:#}); thread exit");
+                                    break;
+                                }
+                            }
+                        })?;
+                        (mirror, thread, None, geom)
                     }
-                })?;
-                let geom = enumerate_monitors().ok().and_then(|ms| {
-                    ms.into_iter().find(|m| m.index == *idx).map(|m| {
-                        virtual_display = m.virtual_display;
-                        if m.virtual_display {
-                            info!("{}: a virtual display; Windows draws the pointer into it, so we don't (Settings › VR panels › Mouse pointer)", m.name);
+                    other => {
+                        if let Some(Err(e)) = other {
+                            warn!("monitor {idx}: Windows Graphics Capture failed ({e:#}); desktop duplication instead");
                         }
-                        MonitorGeom {
-                        origin_x: m.origin_x,
-                        origin_y: m.origin_y,
-                        width: m.width,
-                        height: m.height,
-                        stream: 0,
-                        }
-                    })
-                });
-                (mirror, thread, None, geom)
+                        let mut cap = SharedCapture::new(*idx, luid).context("SharedCapture::new")?;
+                        pointer_visible = Some(cap.pointer_visible.clone());
+                        let mirror = unsafe { SharedMirror::open(gpu, cap.shared_handle_raw(), cap.width, cap.height) }
+                            .context("SharedMirror::open (monitor)")?;
+                        let thread = spawn("rsoverlay-shared-capture", move || {
+                            while !flag.load(Ordering::Relaxed) {
+                                if let Err(e) = cap.capture_next_frame(16) {
+                                    warn!("monitor capture lost ({e:#}); thread exit");
+                                    break;
+                                }
+                            }
+                        })?;
+                        (mirror, thread, None, geom)
+                    }
+                }
             }
             CaptureSource::Window { hwnd, .. } => {
                 let mut cap = WindowCapture::new(*hwnd, luid).context("WindowCapture::new")?;
@@ -130,12 +131,13 @@ impl GpuMirror {
         mips.refresh(gpu, &mirror.texture);
         let tex_id = panel.renderer.register_native_texture_with_sampler_options(&gpu.device, &mips.view, MipMirror::sampler());
         info!(
-            "mirror source: {} ({}x{} shared texture, GPU-to-GPU)",
+            "mirror source: {} ({}x{} shared texture, GPU-to-GPU{})",
             source.label(),
             mirror.width,
-            mirror.height
+            mirror.height,
+            if wgc_monitor { ", Windows draws the pointer" } else if pointer_visible.is_some() { ", desktop duplication" } else { "" }
         );
-        Ok(Self { source, mirror, mips, tex_id, stop, thread: Some(thread), content, monitor_geom, pointer_visible, virtual_display })
+        Ok(Self { source, mirror, mips, tex_id, stop, thread: Some(thread), content, monitor_geom, pointer_visible, wgc_monitor })
     }
 
     pub fn handle(&self) -> MirrorHandle {
@@ -145,12 +147,7 @@ impl GpuMirror {
                 // Desktop duplication omits the cursor: report where it is,
                 // unless Windows put it in the image itself (then drawing
                 // ours too showed two pointers).
-                let separate = self.pointer_visible.as_ref().is_none_or(|v| v.load(Ordering::Relaxed));
-                let separate = match DESKTOP_POINTER.load(Ordering::Relaxed) {
-                    1 => true,
-                    2 => false,
-                    _ => separate && !self.virtual_display,
-                };
+                let separate = !self.wgc_monitor && self.pointer_visible.as_ref().is_none_or(|v| v.load(Ordering::Relaxed));
                 h.cursor = self.monitor_geom.filter(|_| separate).and_then(|g| {
                     let (x, y) = rsoverlay_capture::window::cursor_pos()?;
                     let (u, v) = ((x - g.origin_x) as f32 / g.width as f32, (y - g.origin_y) as f32 / g.height as f32);

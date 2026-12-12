@@ -769,16 +769,9 @@ Spacing	Интервалы
 Switch to this look	Переключиться на этот стиль
 Type a name first	Сначала введите название
 none yet	пока нет
-Always	Всегда
-Always draw the pointer on desktop panels	Всегда рисовать указатель на панелях рабочего стола
 Choose what this toolbar shows	Выберите, что показывает эта панель
-Drawn on desktops, except virtual displays: Windows draws it into those itself	Рисуется на рабочих столах, кроме виртуальных дисплеев: там Windows рисует его сама
 Editing the compact wrist — tap to edit the full toolbar	Редактируется компактное запястье — нажмите, чтобы редактировать полную панель
 Editing the full toolbar — tap to edit the compact wrist	Редактируется полная панель — нажмите, чтобы редактировать компактное запястье
 Finish editing	Закончить
 Hidden on the full toolbar — tap to show	Скрыто на полной панели — нажмите, чтобы показать
-Mouse pointer	Указатель мыши
-Never	Никогда
-Never draw it: pick this if you see two pointers	Никогда не рисовать: выберите, если видите два указателя
 Shown on the full toolbar — tap to hide	Показано на полной панели — нажмите, чтобы скрыть
-The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never	Указатель мыши на зеркальном рабочем столе. Если видите два, один крупнее, выберите «Никогда»

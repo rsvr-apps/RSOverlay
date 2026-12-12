@@ -228,7 +228,8 @@ impl ContentSize {
 }
 
 pub struct WindowCapture {
-    hwnd: HWND,
+    /// The captured window; `None` for a whole monitor.
+    hwnd: Option<HWND>,
     device: ID3D11Device,
     context: ID3D11DeviceContext,
     winrt_device: IDirect3DDevice,
@@ -251,6 +252,20 @@ impl WindowCapture {
             if !IsWindow(hwnd).as_bool() {
                 bail!("window {:#x} no longer exists", hwnd.0);
             }
+        }
+        Self::start(Some(hwnd), None, wgpu_luid)
+    }
+
+    /// A whole monitor (`hmonitor` from [`crate::MonitorInfo`]), the way
+    /// SteamVR's desktop view captures it: Windows draws the real mouse
+    /// pointer into the picture (its size, custom game cursors, and never
+    /// a second one on top), which desktop duplication leaves to us.
+    pub fn new_monitor(hmonitor: isize, wgpu_luid: Option<(u32, i32)>) -> Result<Self> {
+        Self::start(None, Some(windows::Win32::Graphics::Gdi::HMONITOR(hmonitor)), wgpu_luid)
+    }
+
+    fn start(hwnd: Option<HWND>, monitor: Option<windows::Win32::Graphics::Gdi::HMONITOR>, wgpu_luid: Option<(u32, i32)>) -> Result<Self> {
+        unsafe {
             if !GraphicsCaptureSession::IsSupported().unwrap_or(false) {
                 bail!("Windows.Graphics.Capture unsupported (needs Windows 10 1903+)");
             }
@@ -262,10 +277,19 @@ impl WindowCapture {
 
             let interop = windows::core::factory::<GraphicsCaptureItem, IGraphicsCaptureItemInterop>()
                 .context("GraphicsCaptureItem interop factory")?;
-            let item: GraphicsCaptureItem = interop.CreateForWindow(hwnd).context("CreateForWindow")?;
+            let item: GraphicsCaptureItem = match (hwnd, monitor) {
+                (Some(h), _) => interop.CreateForWindow(h).context("CreateForWindow")?,
+                (None, Some(m)) => interop.CreateForMonitor(m).context("CreateForMonitor")?,
+                (None, None) => bail!("nothing to capture"),
+            };
             let pool_size = item.Size().context("GraphicsCaptureItem::Size")?;
 
-            let (width, height) = capacity_for(hwnd, pool_size);
+            let (width, height) = match hwnd {
+                Some(h) => capacity_for(h, pool_size),
+                // A monitor's size only changes with its resolution: room
+                // for the common step up.
+                None => ((pool_size.Width.max(1) as u32).min(MAX_CAPACITY), (pool_size.Height.max(1) as u32).min(MAX_CAPACITY)),
+            };
             let (shared_tex, shared_handle) = create_shared_texture(&device, width, height)?;
 
             let pool = Direct3D11CaptureFramePool::CreateFreeThreaded(
@@ -305,7 +329,7 @@ impl WindowCapture {
     }
 
     pub fn hwnd(&self) -> isize {
-        self.hwnd.0
+        self.hwnd.map_or(0, |h| h.0)
     }
 
     pub fn shared_handle_raw(&self) -> *mut c_void {
@@ -316,8 +340,8 @@ impl WindowCapture {
     /// `Ok(false)` = no new frame (WGC only emits on change; we sleep
     /// `idle_ms` so the caller's loop doesn't spin). `Err` = window gone.
     pub fn capture_next_frame(&mut self, idle_ms: u32) -> Result<bool> {
-        unsafe {
-            if !IsWindow(self.hwnd).as_bool() {
+        if let Some(h) = self.hwnd {
+            if unsafe { !IsWindow(h).as_bool() } {
                 bail!("captured window closed");
             }
         }

@@ -769,16 +769,9 @@ Spacing	间距
 Switch to this look	切换到此样式
 Type a name first	请先输入名称
 none yet	暂无
-Always	始终
-Always draw the pointer on desktop panels	始终在桌面面板上绘制指针
 Choose what this toolbar shows	选择此工具栏显示的内容
-Drawn on desktops, except virtual displays: Windows draws it into those itself	在桌面上绘制,虚拟显示器除外:Windows 会自己把指针画进去
 Editing the compact wrist — tap to edit the full toolbar	正在编辑紧凑手腕 — 点按以编辑完整工具栏
 Editing the full toolbar — tap to edit the compact wrist	正在编辑完整工具栏 — 点按以编辑紧凑手腕
 Finish editing	完成编辑
 Hidden on the full toolbar — tap to show	在完整工具栏中隐藏 — 点按显示
-Mouse pointer	鼠标指针
-Never	从不
-Never draw it: pick this if you see two pointers	从不绘制:如果看到两个指针,请选这个
 Shown on the full toolbar — tap to hide	在完整工具栏中显示 — 点按隐藏
-The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never	镜像桌面上的鼠标指针。如果看到两个(其中一个更大),请选择“从不”

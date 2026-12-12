@@ -582,8 +582,6 @@ pub struct DevView {
     pub vr_background_fps: f32,
     /// Settings › VR panels › Size preservation.
     pub vr_size_keep: rsoverlay_core::config::SizeKeep,
-    /// Mouse pointer on desktop panels (Settings › VR panels).
-    pub vr_desktop_pointer: rsoverlay_core::config::DesktopPointer,
     pub run_as_admin: bool,
     /// Set by the app: is this process elevated right now?
     pub elevated: bool,
@@ -763,7 +761,6 @@ impl Default for DevView {
             vr_render_scale: 1.0,
             vr_background_fps: 5.0,
             vr_size_keep: rsoverlay_core::config::SizeKeep::Auto,
-            vr_desktop_pointer: rsoverlay_core::config::DesktopPointer::Auto,
             run_as_admin: false,
             elevated: false,
             restart_elevated_requested: false,
@@ -1389,7 +1386,7 @@ impl DevView {
                 }
             }
             "VR" => vr_card(ui, &mut self.vr_left_handed, &mut self.vr_clip_angle, &mut self.vr_wrist_opacity, &mut self.vr_wrist_scale, &mut self.vr_hide_wrist, &mut self.vr_startup_card, &mut self.bindings_requested, accent),
-            "VR panels" => vr_panels_card(ui, &mut self.vr_hide_with_steamvr, &mut self.vr_grab_tilt, &mut self.vr_stick_axis_lock, &mut self.vr_render_scale, &mut self.vr_background_fps, &mut self.vr_size_keep, &mut self.vr_desktop_pointer, &mut self.pointer, accent),
+            "VR panels" => vr_panels_card(ui, &mut self.vr_hide_with_steamvr, &mut self.vr_grab_tilt, &mut self.vr_stick_axis_lock, &mut self.vr_render_scale, &mut self.vr_background_fps, &mut self.vr_size_keep, &mut self.pointer, accent),
             "Pointer" => pointer_card(ui, &mut self.scroll_speed, &mut self.pointer, accent),
             "Window input" => window_input_card(ui, &mut self.pointer, accent),
             "Keyboard" => keyboard_card(ui, &mut self.kb_prefs, &mut self.kb_favs, accent),
@@ -2347,7 +2344,6 @@ fn vr_panels_card(
     render_scale: &mut f32,
     background_fps: &mut f32,
     size_keep: &mut rsoverlay_core::config::SizeKeep,
-    desktop_pointer: &mut rsoverlay_core::config::DesktopPointer,
     ptr: &mut PointerPrefs,
     accent: egui::Color32,
 ) {
@@ -2428,26 +2424,6 @@ fn vr_panels_card(
         })
         .response
         .on_hover_text(tr("When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size"));
-        ui.horizontal(|ui| {
-            use rsoverlay_core::config::DesktopPointer;
-            ui.label(theme::body_muted(tr("Mouse pointer")));
-            for (v, label, tip) in [
-                (DesktopPointer::Auto, tr("Automatic"), tr("Drawn on desktops, except virtual displays: Windows draws it into those itself")),
-                (DesktopPointer::Always, tr("Always"), tr("Always draw the pointer on desktop panels")),
-                (DesktopPointer::Never, tr("Never"), tr("Never draw it: pick this if you see two pointers")),
-            ] {
-                let sel = *desktop_pointer == v;
-                if ui
-                    .selectable_label(sel, egui::RichText::new(label).color(if sel { theme::bg_root() } else { theme::fg_muted() }))
-                    .on_hover_text(tip)
-                    .clicked()
-                {
-                    *desktop_pointer = v;
-                }
-            }
-        })
-        .response
-        .on_hover_text(tr("The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never"));
     });
 }
 

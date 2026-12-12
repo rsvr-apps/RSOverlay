@@ -58,8 +58,6 @@ pub static SCHEMA: Schema = Schema {
         "vr.perf_log",
         "vr.windows_follow_dashboard",
         "vr.size_keep",
-        // Which display is virtual is this PC's.
-        "vr.desktop_pointer",
         // Elevation, render cost and frame rate: this machine's hardware.
         "vr.run_as_admin",
         "vr.render_scale",

@@ -3368,7 +3368,6 @@ mod imp {
 
             prof.mark("keyboard");
             // ── Desktop page: list refresh + open requests.
-            crate::mirror_source::set_desktop_pointer(dev_view.vr_desktop_pointer);
             crate::mirror_source::sync_shares(&mut dev_view.sources);
             if std::mem::take(&mut dev_view.sources.wants_refresh) {
                 dev_view.sources.choices = list_sources();

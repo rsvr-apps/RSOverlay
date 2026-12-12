@@ -31,8 +31,6 @@ All monitors
 All releases
 Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.
 Also press Discord's mute key
-Always
-Always draw the pointer on desktop panels
 Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.
 Appearance
 Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.
@@ -158,7 +156,6 @@ Downloading {0} MB
 Downloads the new version in the background, checks its SHA-256 and swaps it in. It starts the next time RSOverlay starts; nothing restarts on its own.
 Downloads the new version, checks it, and swaps it in. You restart when it suits you.
 Draw a beam from each controller while it points at a panel
-Drawn on desktops, except virtual displays: Windows draws it into those itself
 Drop PNG or JPG images here, then Refresh
 Drop a window beside another and their edges join: they move together until you Unlink. Off: windows never snap or link. Already linked windows stay linked until you Unlink them.
 Dropped frames
@@ -333,7 +330,6 @@ Model
 Monitor {0}
 More
 Mouse follows the laser
-Mouse pointer
 Move and resize
 Moving · {0} cm wide · {1} m away
 Moving/resizing a panel always shows an accent outline + size readout, with a haptic tick on grab and release.
@@ -353,8 +349,6 @@ Mutes your system microphone itself, so Discord, VRChat and every other app go s
 My theme
 Name
 Native Rust — no browser engine
-Never
-Never draw it: pick this if you see two pointers
 New
 New token
 New version
@@ -602,7 +596,6 @@ The mic button on the VR keyboard.
 The mic button on the VR keyboard: speak, press it again, and the text is typed (or added to your VRChat message). Speech is recognised on this PC (Whisper); nothing is sent anywhere.
 The microphone apps listen to. Sets the Windows default (Default, Multimedia and Communications) so every app follows.
 The most video memory in use and the hottest the GPU got
-The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never
 The new window fits inside the panel's current frame
 The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse.
 The volume mixer

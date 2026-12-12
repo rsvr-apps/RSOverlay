@@ -769,16 +769,9 @@ Spacing	間隔
 Switch to this look	このルックに切り替え
 Type a name first	先に名前を入力してください
 none yet	まだありません
-Always	常に
-Always draw the pointer on desktop panels	デスクトップパネルに常にポインターを描く
 Choose what this toolbar shows	このツールバーに表示するものを選ぶ
-Drawn on desktops, except virtual displays: Windows draws it into those itself	デスクトップに描きます。ただし仮想ディスプレイでは Windows 自身が描くので描きません
 Editing the compact wrist — tap to edit the full toolbar	コンパクトな手首を編集中 — タップでフルツールバーを編集
 Editing the full toolbar — tap to edit the compact wrist	フルツールバーを編集中 — タップでコンパクトな手首を編集
 Finish editing	編集を終了
 Hidden on the full toolbar — tap to show	フルツールバーで非表示 — タップで表示
-Mouse pointer	マウスポインター
-Never	しない
-Never draw it: pick this if you see two pointers	描かない: ポインターが2つ見えるときに選びます
 Shown on the full toolbar — tap to hide	フルツールバーで表示中 — タップで非表示
-The mouse pointer on a mirrored desktop. If you see two, one bigger, choose Never	ミラーしたデスクトップ上のマウスポインター。2つ(片方が大きい)見えるときは「しない」を選んでください

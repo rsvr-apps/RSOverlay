@@ -209,7 +209,6 @@ pub fn seed_dev_view(
     dev.vr_render_scale = cfg.vr.render_scale.clamp(1.0, 2.0);
     dev.vr_background_fps = cfg.vr.background_fps.clamp(1.0, 90.0);
     dev.vr_size_keep = cfg.vr.size_keep;
-    dev.vr_desktop_pointer = cfg.vr.desktop_pointer;
     let nc = &cfg.notifications;
     dev.notif.size_m = nc.size_m.clamp(0.15, 0.6);
     dev.notif.offset_y = nc.offset_y.clamp(-0.4, 0.2);
@@ -484,7 +483,6 @@ pub fn config_from_dev_view(
         render_scale: dev.vr_render_scale,
         background_fps: dev.vr_background_fps,
         size_keep: dev.vr_size_keep,
-        desktop_pointer: dev.vr_desktop_pointer,
     };
     out.vr_state = dev.vr_state.clone();
     out.kb_favourites = dev.kb_favs.clone();
@@ -1242,7 +1240,6 @@ pub fn run(
                                 }
                             }
                         }
-                        crate::mirror_source::set_desktop_pointer(dev_view.vr_desktop_pointer);
                         dev_view.mirror = match &gpu_mirror {
                             Some(m) => Some(m.handle()),
                             None => mirror_handle,

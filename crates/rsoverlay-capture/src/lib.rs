@@ -68,6 +68,9 @@ pub struct MonitorInfo {
     /// mouse pointer into such a display's picture itself, so a viewer
     /// drawing its own shows two (tester).
     pub virtual_display: bool,
+    /// Windows' monitor handle (HMONITOR) for Windows Graphics Capture;
+    /// 0 elsewhere.
+    pub hmonitor: isize,
 }
 
 /// Whether a display looks virtual: Windows calls it an indirect display,
@@ -114,7 +117,7 @@ pub fn enumerate_monitors() -> Result<Vec<MonitorInfo>> {
         .map(|(i, s)| {
             let (width, height) = s.size.unwrap_or((0, 0));
             let (origin_x, origin_y) = s.position.unwrap_or((0, 0));
-            MonitorInfo { index: i as u32, width, height, device_name: s.label.clone(), name: s.label, origin_x, origin_y, virtual_display: false }
+            MonitorInfo { index: i as u32, width, height, device_name: s.label.clone(), name: s.label, origin_x, origin_y, virtual_display: false, hmonitor: 0 }
         })
         .collect())
 }
@@ -184,6 +187,7 @@ mod dxgi {
                         width: (coords.right - coords.left) as u32,
                         height: (coords.bottom - coords.top) as u32,
                         virtual_display: crate::looks_virtual(indirect, &friendly),
+                        hmonitor: desc.Monitor.0,
                         name: friendly,
                         device_name: name,
                         origin_x: coords.left,
