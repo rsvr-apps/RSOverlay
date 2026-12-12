@@ -50,6 +50,9 @@ pub struct GpuMirror {
     /// `Some` for window capture — the live sub-rect of the texture.
     content: Option<ContentSize>,
     monitor_geom: Option<MonitorGeom>,
+    /// Monitor capture: false while the pointer is in the captured image
+    /// already (see `SharedCapture::pointer_visible`).
+    pointer_visible: Option<Arc<AtomicBool>>,
 }
 
 #[cfg(windows)]
@@ -58,9 +61,11 @@ impl GpuMirror {
         let luid = wgpu_adapter_luid(gpu);
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
+        let mut pointer_visible = None;
         let (mirror, thread, content, monitor_geom) = match &source {
             CaptureSource::Monitor(idx) => {
                 let mut cap = SharedCapture::new(*idx, luid).context("SharedCapture::new")?;
+                pointer_visible = Some(cap.pointer_visible.clone());
                 let mirror = unsafe { SharedMirror::open(gpu, cap.shared_handle_raw(), cap.width, cap.height) }
                     .context("SharedMirror::open (monitor)")?;
                 let thread = spawn("rsoverlay-shared-capture", move || {
@@ -107,15 +112,18 @@ impl GpuMirror {
             mirror.width,
             mirror.height
         );
-        Ok(Self { source, mirror, mips, tex_id, stop, thread: Some(thread), content, monitor_geom })
+        Ok(Self { source, mirror, mips, tex_id, stop, thread: Some(thread), content, monitor_geom, pointer_visible })
     }
 
     pub fn handle(&self) -> MirrorHandle {
         match &self.content {
             None => {
                 let mut h = MirrorHandle::full(self.tex_id, self.mirror.width, self.mirror.height);
-                // Desktop duplication omits the cursor: report where it is.
-                h.cursor = self.monitor_geom.and_then(|g| {
+                // Desktop duplication omits the cursor: report where it is,
+                // unless Windows put it in the image itself (then drawing
+                // ours too showed two pointers).
+                let separate = self.pointer_visible.as_ref().is_none_or(|v| v.load(Ordering::Relaxed));
+                h.cursor = self.monitor_geom.filter(|_| separate).and_then(|g| {
                     let (x, y) = rsoverlay_capture::window::cursor_pos()?;
                     let (u, v) = ((x - g.origin_x) as f32 / g.width as f32, (y - g.origin_y) as f32 / g.height as f32);
                     ((0.0..1.0).contains(&u) && (0.0..1.0).contains(&v)).then_some(egui::vec2(u, v))

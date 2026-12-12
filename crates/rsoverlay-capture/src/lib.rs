@@ -237,6 +237,10 @@ mod dxgi {
         duplication: IDXGIOutputDuplication,
         staging: Option<ID3D11Texture2D>,
         staging_desc: D3D11_TEXTURE2D_DESC,
+        /// DXGI's last pointer report: (visible, frames with a mouse
+        /// update so far). Diagnostics (examples/cursor_probe).
+        pub pointer_visible: Option<bool>,
+        pub mouse_updates: u32,
     }
 
     impl DxgiDuplication {
@@ -315,6 +319,8 @@ mod dxgi {
                     duplication,
                     staging: None,
                     staging_desc,
+                    pointer_visible: None,
+                    mouse_updates: 0,
                 })
             }
         }
@@ -354,6 +360,10 @@ mod dxgi {
                         return Err(e).context("DXGI_ERROR_ACCESS_LOST; recreate duplication");
                     }
                     return Err(e).context("AcquireNextFrame");
+                }
+                if frame_info.LastMouseUpdateTime != 0 {
+                    self.pointer_visible = Some(frame_info.PointerPosition.Visible.as_bool());
+                    self.mouse_updates += 1;
                 }
                 let resource = resource.ok_or_else(|| anyhow!("AcquireNextFrame returned null"))?;
                 let frame_tex: ID3D11Texture2D = resource.cast().context("resource cast")?;

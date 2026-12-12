@@ -22,6 +22,8 @@
 
 use anyhow::{anyhow, Context, Result};
 use std::ffi::c_void;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use windows::core::ComInterface;
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HMODULE, LUID};
 use windows::Win32::Graphics::Direct3D::{
@@ -65,6 +67,13 @@ pub struct SharedCapture {
     shared_handle: HANDLE,
     pub width: u32,
     pub height: u32,
+    /// DXGI's word on the mouse pointer: true while the pointer is
+    /// *not* in the captured image, so the viewer has to draw one. After
+    /// a monitor is switched off and on, Windows can draw the pointer in
+    /// software, into the image itself; DXGI then reports it hidden, and
+    /// a viewer drawing its own on top shows two (tester; SteamVR
+    /// doesn't). Shared with the UI thread.
+    pub pointer_visible: Arc<AtomicBool>,
 }
 
 impl SharedCapture {
@@ -176,6 +185,7 @@ impl SharedCapture {
                 shared_handle,
                 width,
                 height,
+                pointer_visible: Arc::new(AtomicBool::new(true)),
             })
         }
     }
@@ -202,6 +212,16 @@ impl SharedCapture {
                     return Err(e).context("DXGI_ERROR_ACCESS_LOST");
                 }
                 return Err(e).context("AcquireNextFrame (shared)");
+            }
+            // Only frames with a mouse update carry pointer news.
+            if frame_info.LastMouseUpdateTime != 0 {
+                let vis = frame_info.PointerPosition.Visible.as_bool();
+                if self.pointer_visible.swap(vis, Ordering::Relaxed) != vis {
+                    tracing::info!(
+                        "desktop capture: the mouse pointer is {}",
+                        if vis { "separate again (we draw it)" } else { "hidden or in the image itself (we don't draw ours)" }
+                    );
+                }
             }
             let resource =
                 resource.ok_or_else(|| anyhow!("AcquireNextFrame returned null"))?;
