@@ -8,9 +8,9 @@
 Free alternative to **XSOverlay** · Windows · SteamVR · MIT OR Apache-2.0
 
 <p align="center">
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.34/RSOverlay-v0.2.0-beta.34-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.35/RSOverlay-v0.2.0-beta.35-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 &nbsp;
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.34/RSOverlay-v0.2.0-beta.34-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.35/RSOverlay-v0.2.0-beta.35-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
 </p>
 
 [All downloads](https://github.com/rsvr-apps/RSOverlay/releases) · [Website](https://rsvr-apps.github.io/rsoverlay/) · or install with [RSVR Setup](https://github.com/rsvr-apps/RSVR-Setup/releases)
