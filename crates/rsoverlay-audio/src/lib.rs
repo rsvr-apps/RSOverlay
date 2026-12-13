@@ -9,6 +9,7 @@
 pub mod alerts;
 pub mod cues;
 pub mod devices;
+pub mod keeper;
 pub mod mic;
 pub mod micmute;
 #[cfg(windows)]

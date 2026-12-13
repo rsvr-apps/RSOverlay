@@ -168,6 +168,7 @@ pub fn seed_dev_view(
     }
     dev.wrist_buttons = buttons;
     dev.mic_cfg = cfg.mic.clone();
+    dev.audio_cfg = cfg.audio.clone();
     dev.media_theme = cfg.vr.media_theme;
     dev.wrist_expanded = cfg.vr.wrist_expanded;
     dev.wrist_compact = compact;
@@ -428,6 +429,7 @@ pub fn config_from_dev_view(
     out.appearance.show_macros = dev.show_macros;
     out.appearance.show_volume = dev.show_volume;
     out.mic = dev.mic_cfg.clone();
+    out.audio = dev.audio_cfg.clone();
     out.appearance.show_system = dev.show_system;
     out.osc.battery_params = dev.battery_osc.enabled;
     out.vr = rsoverlay_core::config::VrCfg {

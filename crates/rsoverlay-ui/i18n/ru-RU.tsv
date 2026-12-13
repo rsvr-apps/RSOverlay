@@ -775,3 +775,16 @@ Editing the full toolbar — tap to edit the compact wrist	Редактируе�
 Finish editing	Закончить
 Hidden on the full toolbar — tap to show	Скрыто на полной панели — нажмите, чтобы показать
 Shown on the full toolbar — tap to hide	Показано на полной панели — нажмите, чтобы скрыть
+Audio devices	Аудиоустройства
+Couldn't keep your audio device	Не удалось сохранить аудиоустройство
+Keep my audio devices	Сохранять мои аудиоустройства
+Kept your audio output	Аудиовыход сохранён
+Kept your microphone	Микрофон сохранён
+Output	Выход
+RSOverlay remembers the last output and input you chose, in the Volume card or in Windows. When SteamVR or a newly connected headset switches them, RSOverlay switches them back. A device that is unplugged comes back when you plug it in again.	RSOverlay запоминает последний выход и вход, которые вы выбрали в карточке «Громкость» или в Windows. Если SteamVR или только что подключённый шлем переключит их, RSOverlay вернёт их обратно. Отключённое устройство вернётся, как только вы подключите его снова.
+SteamVR leaves your sound devices alone here, so there is nothing to keep.	Здесь SteamVR не трогает ваши звуковые устройства, так что сохранять нечего.
+SteamVR makes your headset the default speaker and microphone when it starts. RSOverlay can keep your own choice instead, such as Voicemeeter, a USB headset or your speakers.	При запуске SteamVR делает шлем динамиком и микрофоном по умолчанию. RSOverlay может вместо этого сохранять ваш выбор: Voicemeeter, USB-гарнитуру или колонки.
+SteamVR switched it; {0} is the default again.	SteamVR переключил его; {0} снова используется по умолчанию.
+Switching back to {0} failed: {1}	Не удалось вернуть {0}: {1}
+To change them, pick another device in the Volume card or in Windows' sound settings.	Чтобы сменить их, выберите другое устройство в карточке «Громкость» или в настройках звука Windows.
+learning your choice	запоминает ваш выбор

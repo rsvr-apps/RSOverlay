@@ -1506,6 +1506,11 @@ mod imp {
         let mut toasts = VrPanel::new(&overlay, &gpu, "rsoverlay.toasts", "RSOverlay Notifications", TOAST_TEX, TOAST_PPP, 0.30, 0.0)?;
         let _ = overlay.set_sort_order(toasts.handle, 60);
         let mut toast_place: Option<(f32, f32, f32)> = None;
+        // Keeps the user's Windows audio devices (Settings › VR › Audio
+        // devices). `audio_keep_running` tells a switch-on at startup from
+        // one the user makes now.
+        let mut audio_keeper: Option<rsoverlay_audio::keeper::Keeper> = None;
+        let mut audio_keep_running = false;
         // The startup card waits until the headset is on a head (SteamVR
         // often starts us while it's still on the desk), then shows once.
         let mut splash_shown = false;
@@ -4344,6 +4349,7 @@ mod imp {
             while let Ok(a) = avatar_alerts.try_recv() {
                 dev_view.add_avatar_alert(a);
             }
+            super::keep_audio_devices(&mut dev_view, &mut audio_keeper, &mut audio_keep_running);
             crate::preview::play_alert_sounds(&mut dev_view);
             for e in crate::preview::play_mic_cues(&mut dev_view, injector.as_ref().map(|i| i as &dyn crate::discord_mute::KeySender)) {
                 // A press of the binding ticks the hand that pressed it
@@ -4992,5 +4998,56 @@ impl rsoverlay_core::headset::Store for GainStore<'_> {
     }
     fn remove(&self, k: &str) -> bool {
         self.0.remove(rsoverlay_core::headset::SECTION, k)
+    }
+}
+
+/// Settings › VR › Audio devices: run the keeper while it is on, save what
+/// it learns, and say when it put a device back.
+fn keep_audio_devices(dev: &mut rsoverlay_ui::views::DevView, keeper: &mut Option<rsoverlay_audio::keeper::Keeper>, running: &mut bool) {
+    use rsoverlay_audio::devices::Flow;
+    use rsoverlay_audio::keeper::{Event, Keeper};
+    use rsoverlay_ui::i18n::{tf, tr};
+    let on = dev.audio_cfg.keep_defaults;
+    if on != keeper.is_some() {
+        *keeper = on.then(|| {
+            // Switched on just now: today's devices are the choice, not
+            // whatever was remembered from before.
+            let learn_now = *running;
+            if learn_now {
+                let c = &mut dev.audio_cfg;
+                (c.output, c.output_name, c.input, c.input_name) = Default::default();
+            }
+            Keeper::spawn(&dev.audio_cfg.output, &dev.audio_cfg.input, learn_now)
+        });
+    }
+    *running = true;
+    let Some(k) = keeper.as_ref() else { return };
+    for e in k.take_events() {
+        match e {
+            Event::Remembered { flow, id, name } => {
+                let c = &mut dev.audio_cfg;
+                match flow {
+                    Flow::Output => (c.output, c.output_name) = (id, name),
+                    Flow::Input => (c.input, c.input_name) = (id, name),
+                }
+            }
+            Event::Restored { flow, name } => dev.push_notification(rsoverlay_notify::Notification {
+                title: match flow {
+                    Flow::Output => tr("Kept your audio output").into(),
+                    Flow::Input => tr("Kept your microphone").into(),
+                },
+                content: tf("SteamVR switched it; {0} is the default again.", &[&name]),
+                source_app: "RSOverlay".into(),
+                timeout: 5.0,
+                ..Default::default()
+            }),
+            Event::Failed { name, error, .. } => dev.push_notification(rsoverlay_notify::Notification {
+                title: tr("Couldn't keep your audio device").into(),
+                content: tf("Switching back to {0} failed: {1}", &[&name, &error]),
+                source_app: "RSOverlay".into(),
+                timeout: 8.0,
+                ..Default::default()
+            }),
+        }
     }
 }

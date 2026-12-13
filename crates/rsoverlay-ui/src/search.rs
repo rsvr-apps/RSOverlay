@@ -97,6 +97,7 @@ fn static_entries() -> Vec<Entry> {
         card("Performance log", "Settings › Performance log", "fpsvr record history fps frame time log csv session average low reprojection gpu temperature stutter benchmark", Settings, "Performance log"),
         card("RSOverlay performance", "Settings › RSOverlay performance", "overlay fps frame time own footprint memory light fast", Settings, "RSOverlay performance"),
         card("Volume mixer", "Audio", "sound mute master app volume output input device switch headset speakers default microphone", Audio, "Volume"),
+        card("Keep my audio devices", "Settings › VR › Audio devices", "audio sound device default output input speaker headset microphone voicemeeter steamvr switch keep remember", Settings, "Audio devices"),
         card("Microphone mute and push-to-talk", "Settings › Microphone", "mic microphone mute unmute push to talk ptt hold toggle discord vrchat silent binding", Settings, "Microphone"),
         card("Now playing", "Audio", "music media spotify song track play pause", Audio, "Now playing"),
         card("VRChat chatbox", "Chat", "osc message type send", Chat, "VRChat chatbox"),
@@ -201,7 +202,7 @@ mod tests {
         for e in static_entries() {
             if let Target::Card(_, cap) = e.target {
                 assert!(
-                    ["Appearance", "Night light", "VR", "VR panels", "Keyboard", "Gamepad", "Joystick", "Updates", "Import from XSOverlay", "Help", "Pointer", "Window input", "Wrist look", "Wrist toolbar", "Accessibility", "Administrator", "Reset", "Placement", "RSOverlay performance", "Performance log",
+                    ["Appearance", "Night light", "VR", "VR panels", "Keyboard", "Gamepad", "Joystick", "Updates", "Import from XSOverlay", "Help", "Pointer", "Window input", "Wrist look", "Wrist toolbar", "Accessibility", "Administrator", "Reset", "Placement", "Audio devices", "RSOverlay performance", "Performance log",
                         "Volume", "Microphone", "Now playing", "VRChat chatbox", "Macros", "Notifications", "Battery", "PC performance", "DJ layout"]
                         .contains(&cap),
                     "{cap}"

@@ -138,6 +138,10 @@ impl AudioDevices {
     /// Make `id` the default device of `flow`. The list updates at once;
     /// the worker confirms (or reports why not) through [`Self::take_message`].
     pub fn set_default(&self, flow: Flow, id: &str) {
+        if let Ok(mut p) = LAST_PICK.lock() {
+            p.retain(|(f, _, _)| *f != flow);
+            p.push((flow, id.to_owned(), std::time::Instant::now()));
+        }
         if let Ok(mut s) = self.shared.lock() {
             let list = s.lists.of_mut(flow);
             for d in list.iter_mut() {
@@ -153,6 +157,16 @@ impl AudioDevices {
     pub fn take_message(&self) -> Option<String> {
         self.shared.lock().ok().and_then(|mut s| s.message.take())
     }
+}
+
+/// The user's latest pick per flow in the volume card, so the
+/// [`crate::keeper`] knows a switch was theirs and not SteamVR's.
+static LAST_PICK: Mutex<Vec<(Flow, String, std::time::Instant)>> = Mutex::new(Vec::new());
+
+/// The device picked in RSOverlay for `flow` within `within`, if any.
+pub fn last_pick(flow: Flow, within: Duration) -> Option<String> {
+    let p = LAST_PICK.lock().ok()?;
+    p.iter().find(|(f, _, t)| *f == flow && t.elapsed() < within).map(|(_, id, _)| id.clone())
 }
 
 /// Message for a finished switch. Pure.

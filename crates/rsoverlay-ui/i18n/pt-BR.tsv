@@ -775,3 +775,16 @@ Editing the full toolbar — tap to edit the compact wrist	Editando a barra comp
 Finish editing	Concluir edição
 Hidden on the full toolbar — tap to show	Oculto na barra completa — toque para mostrar
 Shown on the full toolbar — tap to hide	Visível na barra completa — toque para ocultar
+Audio devices	Dispositivos de áudio
+Couldn't keep your audio device	Não foi possível manter seu dispositivo de áudio
+Keep my audio devices	Manter meus dispositivos de áudio
+Kept your audio output	Sua saída de áudio foi mantida
+Kept your microphone	Seu microfone foi mantido
+Output	Saída
+RSOverlay remembers the last output and input you chose, in the Volume card or in Windows. When SteamVR or a newly connected headset switches them, RSOverlay switches them back. A device that is unplugged comes back when you plug it in again.	O RSOverlay lembra a última saída e entrada que você escolheu, no cartão Volume ou no Windows. Quando o SteamVR ou um headset recém-conectado os troca, o RSOverlay os coloca de volta. Um dispositivo desconectado volta assim que você o conecta de novo.
+SteamVR leaves your sound devices alone here, so there is nothing to keep.	Aqui o SteamVR não mexe nos seus dispositivos de som, então não há nada a manter.
+SteamVR makes your headset the default speaker and microphone when it starts. RSOverlay can keep your own choice instead, such as Voicemeeter, a USB headset or your speakers.	O SteamVR torna seu headset o alto-falante e o microfone padrão ao iniciar. O RSOverlay pode manter a sua escolha, como Voicemeeter, um headset USB ou suas caixas de som.
+SteamVR switched it; {0} is the default again.	O SteamVR trocou; {0} é o padrão de novo.
+Switching back to {0} failed: {1}	Não foi possível voltar para {0}: {1}
+To change them, pick another device in the Volume card or in Windows' sound settings.	Para trocá-los, escolha outro dispositivo no cartão Volume ou nas configurações de som do Windows.
+learning your choice	aprendendo sua escolha

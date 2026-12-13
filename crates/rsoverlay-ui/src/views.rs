@@ -48,7 +48,7 @@ impl SettingsTab {
     pub fn cards(self) -> &'static [&'static str] {
         match self {
             Self::General => &["Appearance", "Updates", "Discord", "Help", "Steam Frame and PC", "Import from XSOverlay"], // i18n: ids
-            Self::Vr => &["VR", "VR panels", "Night light", "Placement"], // i18n: ids
+            Self::Vr => &["VR", "VR panels", "Night light", "Placement", "Audio devices"], // i18n: ids
             Self::Wrist => &["Wrist look", "Wrist toolbar"], // i18n: ids
             Self::Input => &["Pointer", "Window input", "Keyboard", "Gamepad", "Joystick", "Microphone"], // i18n: ids
             Self::Notifications => &["Notifications"], // i18n: ids
@@ -489,6 +489,8 @@ pub struct DevView {
     volume: crate::volume::VolumeCard,
     /// Settings › Microphone (mute mode, cue sound, voice typing).
     pub mic_cfg: rsoverlay_core::config::MicCfg,
+    /// Settings › VR › Audio devices (the app runs the keeper).
+    pub audio_cfg: rsoverlay_core::config::AudioCfg,
     /// Wrist Discord buttons pressed, for the app to send (and drain).
     pub discord_presses: Vec<crate::wrist::DiscordKey>,
     /// The system mic mute (None until the app starts it, so screenshots
@@ -710,6 +712,7 @@ impl Default for DevView {
             show_volume: true,
             volume: crate::volume::VolumeCard::default(),
             mic_cfg: Default::default(),
+            audio_cfg: Default::default(),
             discord_presses: Vec::new(),
             mic: None,
             mic_events: Vec::new(),
@@ -1402,6 +1405,7 @@ impl DevView {
                 notifications_card(ui, &mut self.notif, &mut self.pending_sounds, &apps, &self.avatar_alerts, accent);
             }
             "Night light" => self.night_light.card(ui, minute_of_day(), accent),
+            "Audio devices" => audio_devices_card(ui, &mut self.audio_cfg, accent),
             "Gamepad" => gamepad_card(ui, &mut self.gamepad, self.gamepad_held, &mut self.gamepad_capture, accent),
             "Joystick" => joystick_card(ui, &mut self.joystick, &self.joy_states, &mut self.joy_capture, accent),
             "Updates" => self.updates.card(ui, accent),
@@ -2841,6 +2845,31 @@ fn discord_key_field(ui: &mut egui::Ui, label: &str, keys: &mut String) {
 
 /// Settings › Microphone: what the wrist Mic button and its SteamVR
 /// binding do.
+fn audio_devices_card(ui: &mut egui::Ui, cfg: &mut rsoverlay_core::config::AudioCfg, accent: egui::Color32) {
+    theme::card().show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        card_header(ui, icons::SPEAKER, "Audio devices", accent);
+        ui.add_space(6.0);
+        if !cfg!(windows) {
+            ui.label(theme::body_muted(tr("SteamVR leaves your sound devices alone here, so there is nothing to keep.")));
+            return;
+        }
+        ui.label(theme::body_muted(tr("SteamVR makes your headset the default speaker and microphone when it starts. RSOverlay can keep your own choice instead, such as Voicemeeter, a USB headset or your speakers.")));
+        ui.checkbox(&mut cfg.keep_defaults, tr("Keep my audio devices"))
+            .on_hover_text(tr("RSOverlay remembers the last output and input you chose, in the Volume card or in Windows. When SteamVR or a newly connected headset switches them, RSOverlay switches them back. A device that is unplugged comes back when you plug it in again."));
+        if cfg.keep_defaults {
+            for (label, name) in [(tr("Output"), &cfg.output_name), (tr("Input"), &cfg.input_name)] {
+                let shown = if name.is_empty() { tr("learning your choice").to_string() } else { name.clone() };
+                ui.horizontal(|ui| {
+                    ui.label(theme::body_muted(label));
+                    ui.label(egui::RichText::new(shown).color(theme::fg_primary()));
+                });
+            }
+            ui.label(theme::body_muted(tr("To change them, pick another device in the Volume card or in Windows' sound settings.")));
+        }
+    });
+}
+
 fn microphone_card(
     ui: &mut egui::Ui,
     cfg: &mut rsoverlay_core::config::MicCfg,

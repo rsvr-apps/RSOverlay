@@ -44,6 +44,8 @@ pub static SCHEMA: Schema = Schema {
         "macros",
     ],
     device: &[
+        // This PC's audio devices, kept as the Windows defaults.
+        "audio",
         // Wallpaper files, and which batteries this machine lists.
         "appearance.wrist_background",
         "appearance.wrist_background_dim",
@@ -143,7 +145,7 @@ mod tests {
             "appearance.wrist_background", "appearance.battery_hidden",
             "vr.run_as_admin", "vr.render_scale", "vr.background_fps", "vr.voice_model",
             "vr.voice_mic", "vr.voice_compute", "vr.sound_pack", "vr.hidden_apps",
-            "vr.window_touch", "vr.restore_session", "vr.size_keep",
+            "vr.window_touch", "vr.restore_session", "vr.size_keep", "audio",
         ] {
             assert!(!SCHEMA.is_synced(bad), "{bad}");
             assert!(

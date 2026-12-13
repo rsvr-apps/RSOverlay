@@ -39,6 +39,8 @@ pub struct Config {
     pub tutorial: TutorialCfg,
     /// Settings sync between a Steam Frame and a PC.
     pub sync: SyncCfg,
+    /// Keep the Windows default audio devices when SteamVR switches them.
+    pub audio: AudioCfg,
     /// Virtual StreamDeck buttons. Serialized as `[[macros]]` tables.
     /// Must stay the last field: TOML arrays of tables have to follow
     /// every plain table in the document.
@@ -727,6 +729,21 @@ impl Default for NightLightCfg {
     fn default() -> Self {
         Self { mode: "off".into(), strength: 0.5, start_hour: 21, end_hour: 7 }
     }
+}
+
+/// Settings › VR › Audio devices. Per machine: device ids are this PC's.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AudioCfg {
+    /// Put the remembered output / input back when SteamVR (or a newly
+    /// connected headset) makes something else the Windows default.
+    pub keep_defaults: bool,
+    /// The remembered output: endpoint id and name (the name is shown
+    /// while the device is unplugged). Empty = not learned yet.
+    pub output: String,
+    pub output_name: String,
+    pub input: String,
+    pub input_name: String,
 }
 
 /// One macro button: a label and a shortcut string such as
