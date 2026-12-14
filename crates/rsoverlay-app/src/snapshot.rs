@@ -78,6 +78,11 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
     if let Ok(d) = std::env::var("RSO_CARDS_DENSITY") {
         rsoverlay_ui::theme::set_density(rsoverlay_ui::theme::Density::from_key(&d));
     }
+    // RSO_WAITING_PANEL=1: also the window panel whose window closed, as
+    // a headset shows it (window-panel size and scale).
+    if std::env::var_os("RSO_WAITING_PANEL").is_some() {
+        waiting_panel(&gpu, &dir.join("waiting-panel.png"))?;
+    }
     let points = egui::vec2(SIZE.0 as f32, SIZE.1 as f32) / PPP;
     let mut time = 0.0;
     for index in 0.. {
@@ -108,5 +113,29 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
         crate::preview::save_surface_as_png(&gpu, &target.texture, SIZE.0, SIZE.1, &path)?;
         info!("wrote {}", path.display());
     }
+    Ok(())
+}
+
+/// A window panel waiting for its window ("Waiting for Discord to open").
+fn waiting_panel(gpu: &GpuCtx, path: &Path) -> Result<()> {
+    const W: (u32, u32) = (1920, 1200);
+    const SCALE: f32 = 1.5;
+    let target = OverlayTarget::new(gpu, W.0, W.1);
+    let mut panel = EguiPanel::new(&gpu.device, target.format, W.0, W.1);
+    panel.set_pixels_per_point(SCALE);
+    let points = egui::vec2(W.0 as f32, W.1 as f32) / SCALE;
+    for i in 0..FRAMES {
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, points)),
+            time: Some(i as f64 * FRAME_GAP.as_secs_f64()),
+            predicted_dt: FRAME_GAP.as_secs_f32(),
+            ..Default::default()
+        };
+        panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
+            rsoverlay_ui::window_panel::show_waiting(ctx, "Discord", rsoverlay_ui::window_panel::Attach::World, None, false, Some(false), true, rsoverlay_ui::theme::ACCENT);
+        });
+    }
+    crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, path)?;
+    info!("wrote {}", path.display());
     Ok(())
 }
