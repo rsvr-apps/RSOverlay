@@ -5,7 +5,7 @@
 
 **Your desktop and windows in VR, with a wrist toolbar, a keyboard and voice typing.**
 
-Free alternative to **XSOverlay** · Windows · SteamVR · MIT OR Apache-2.0
+Free · Windows · SteamVR · MIT OR Apache-2.0
 
 <p align="center">
 <a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.38/RSOverlay-v0.2.0-beta.38-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
@@ -55,7 +55,7 @@ Free alternative to **XSOverlay** · Windows · SteamVR · MIT OR Apache-2.0
 
 **And**
 
-- Notifications from apps like VRCX work unchanged (same API as XSOverlay), also from your phone if you allow it
+- Notifications from apps like VRCX, also from your phone if you allow it
 - Shortcuts on your joystick or HOTAS for sims; Discord mute and deafen on the wrist
 - Spacing presets and saved looks you can switch between
 - Runs on Linux and on the Steam Frame itself; settings sync between your Frame and PC
@@ -63,8 +63,6 @@ Free alternative to **XSOverlay** · Windows · SteamVR · MIT OR Apache-2.0
 - Colour themes, or make your own in a small text file
 - Shows its own CPU, RAM and GPU use
 - Updates itself
-
-> Coming from XSOverlay? RSOverlay imports your XSOverlay settings and controller binds.
 
 ## Screenshots
 
@@ -75,7 +73,7 @@ Free alternative to **XSOverlay** · Windows · SteamVR · MIT OR Apache-2.0
 
 ## Why I made it
 
-XSOverlay is paid and closed source. I wanted an overlay anyone can use for free, read and fix, and that shows its own CPU, RAM and GPU use, so you can check it isn't slowing your game.
+I wanted an overlay anyone can use for free, read and fix, and that shows its own CPU, RAM and GPU use, so you can check it isn't slowing your game.
 
 <!-- /intro -->
 
@@ -270,7 +268,7 @@ Build from source:
 **SteamVR integration**
 - SteamVR Input with default bindings for Index, Touch, Vive and WMR,
   all rebindable in SteamVR
-- Switching from XSOverlay? Settings › Import from XSOverlay brings over your
+- Settings › Import from XSOverlay brings over your
   settings (laser hand, keyboard, pointer, wrist, notifications, night light,
   accent) and the controller bindings you picked in SteamVR, after one
   click and a backup. It only reads XSOverlay's files; it is offered once
