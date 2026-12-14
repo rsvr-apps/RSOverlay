@@ -2874,6 +2874,7 @@ dependencies = [
  "rsoverlay-osc",
  "rsoverlay-sysinfo",
  "serde",
+ "serde_json",
  "toml 0.8.23",
  "tracing",
  "wgpu",
