@@ -81,6 +81,13 @@ pub struct Layout {
     pub panels: Vec<LayoutPanel>,
     /// Keyboard world pose + width, if it was open.
     pub keyboard: Option<KeyboardPose>,
+    /// Eye height (standing space, metres) the panels were arranged at.
+    /// A recenter keeps them this far above or below your eyes; without
+    /// it the first recenter of a session guessed from where your head
+    /// was then, and a playspace offset in between (RSPlayspace moving
+    /// the room 2.4 m) put the windows far below you (owner).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub eye_y: Option<f32>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -104,6 +111,17 @@ pub struct Layouts {
 }
 
 impl Layout {
+    /// The eye height the panels were arranged at: saved with the layout,
+    /// else (older files) the height of its world panels, which sit
+    /// around eye level.
+    pub fn arranged_eye_y(&self) -> Option<f32> {
+        if self.eye_y.is_some() {
+            return self.eye_y;
+        }
+        let ys: Vec<f32> = self.panels.iter().filter(|p| p.attach == "world" || p.attach.is_empty()).map(|p| p.pose[1][3]).collect();
+        (!ys.is_empty()).then(|| ys.iter().sum::<f32>() / ys.len() as f32)
+    }
+
     /// Same panels and keyboard, ignoring when it was saved.
     pub fn same_arrangement(&self, other: &Layout) -> bool {
         self.panels == other.panels && self.keyboard == other.keyboard
@@ -158,6 +176,23 @@ impl Layouts {
 mod tests {
     use super::*;
 
+    /// Owner: windows far below after a recenter. The eye height the
+    /// layout was made at comes back with it; older files guess it from
+    /// their world panels (hand-docked ones don't count).
+    #[test]
+    fn a_layout_knows_the_eye_height_it_was_made_at() {
+        let at = |attach: &str, y: f32| LayoutPanel { attach: attach.into(), pose: [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, y], [0.0, 0.0, 1.0, -1.0]], ..Default::default() };
+        let saved = Layout { panels: vec![at("world", 1.2)], eye_y: Some(1.7), ..Default::default() };
+        assert_eq!(saved.arranged_eye_y(), Some(1.7));
+        let old = Layout { panels: vec![at("world", 1.5), at("world", 1.7), at("left", -0.3)], ..Default::default() };
+        assert!((old.arranged_eye_y().unwrap() - 1.6).abs() < 1e-5);
+        assert_eq!(Layout { panels: vec![at("left", 0.0)], ..Default::default() }.arranged_eye_y(), None);
+        // Old files read fine, and a layout without it doesn't write it.
+        let text = toml::to_string(&old).unwrap();
+        assert!(!text.contains("eye_y"));
+        assert_eq!(toml::from_str::<Layout>(&text).unwrap(), old);
+    }
+
     #[test]
     fn roundtrip_with_empty_slots_and_favorite() {
         let mut l = Layouts { favorite: Some(2), ..Default::default() };
@@ -182,6 +217,7 @@ mod tests {
                 ..Default::default()
             }],
             keyboard: Some(KeyboardPose { pose: [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 1.0], [0.0, 0.0, 1.0, -0.5]], width: 0.75 }),
+            eye_y: Some(1.62),
         }));
         let dir = std::env::temp_dir().join(format!("rso-layouts-{}", std::process::id()));
         let p = dir.join("layouts.toml");

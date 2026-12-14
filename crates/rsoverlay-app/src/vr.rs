@@ -972,7 +972,7 @@ mod imp {
     }
 
     /// Snapshot the floating arrangement into a layout.
-    fn capture_layout(wins: &[WinOverlay], kb: Option<(Affine3A, f32)>) -> rsoverlay_core::layouts::Layout {
+    fn capture_layout(wins: &[WinOverlay], kb: Option<(Affine3A, f32)>, eye_y: Option<f32>) -> rsoverlay_core::layouts::Layout {
         use rsoverlay_core::layouts::{KeyboardPose, Layout, LayoutPanel};
         let panels = wins
             .iter()
@@ -1023,6 +1023,7 @@ mod imp {
             saved_unix: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()),
             panels,
             keyboard: kb.map(|(p, width)| KeyboardPose { pose: from_affine(&p).m, width }),
+            eye_y,
         }
     }
 
@@ -1500,6 +1501,8 @@ mod imp {
         // Eye height the window layout was made at (first headset pose,
         // then each recenter): a recenter lifts or lowers the layout with you.
         let mut layout_eye_y: Option<f32> = None;
+        // Your eye height this frame (standing space).
+        let mut eye_now: Option<f32> = None;
         // The view at the last recenter and where it put each window.
         let mut last_recenter: Option<(Affine3A, Vec<(u32, Affine3A)>)> = None;
         // Keyboard favourites: the list the keyboard shows, and an applied
@@ -1802,6 +1805,9 @@ mod imp {
                 r.poll(&overlay);
             }
             let (hmd, mut controllers) = system.as_ref().map(|s| s.tracking(predict)).unwrap_or_default();
+            if let Some(h) = &hmd {
+                eye_now = Some(view_frame(&to_affine(h)).translation.y);
+            }
             // Buttons/axes from SteamVR Input (user's bindings), poses
             // from the tracking API. [left, right].
             let actions = input.as_ref().map(|i| i.poll(predict));
@@ -4149,7 +4155,7 @@ mod imp {
                     grab = None;
                 }
                 // Where it was when closed is where it opens next time.
-                if let Some(p) = capture_layout(std::slice::from_ref(&w), None).panels.first() {
+                if let Some(p) = capture_layout(std::slice::from_ref(&w), None, None).panels.first() {
                     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
                     if places.remember(p, stamp) {
                         if let Err(e) = places.save(&places_path) {
@@ -4204,7 +4210,7 @@ mod imp {
                     LayoutAction::Dj => dev_view.dj_request = true,
                     LayoutAction::Save(i) => {
                         let kbp = kb.visible.then_some(kb_pose).flatten().map(|p| (p, kb.width_m / kb_factor(kb.base_tex)));
-                        let layout = capture_layout(&wins, kbp);
+                        let layout = capture_layout(&wins, kbp, layout_eye_y.or(eye_now));
                         info!("layout saved to slot {} ({} panels)", i + 1, layout.panels.len());
                         dev_view.layouts.set(i, Some(layout));
                     }
@@ -4222,6 +4228,10 @@ mod imp {
                 }
             }
             if let Some((what, layout)) = load_now.take() {
+                // The next recenter carries the panels from the eye height
+                // they were arranged at, not from wherever your head is.
+                layout_eye_y = layout.arranged_eye_y();
+                last_recenter = None;
                 for mut w in wins.drain(..) {
                     if let Some(m) = w.mirror.take() {
                         m.shutdown(&mut w.panel.egui);
@@ -4312,7 +4322,7 @@ mod imp {
             if session_pending.is_none() && favorite_pending.is_none() && session_checked.elapsed() >= Duration::from_secs(3) {
                 session_checked = Instant::now();
                 let kbp = kb.visible.then_some(kb_pose).flatten().map(|p| (p, kb.width_m / kb_factor(kb.base_tex)));
-                let now = capture_layout(&wins, kbp);
+                let now = capture_layout(&wins, kbp, layout_eye_y.or(eye_now));
                 // Each window's own last place too (window-places.toml).
                 let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
                 let mut moved = false;
@@ -4735,7 +4745,7 @@ mod imp {
         dev_view.mic_shutdown();
         if session_pending.is_none() && favorite_pending.is_none() {
             let kbp = kb.visible.then_some(kb_pose).flatten().map(|p| (p, kb.width_m / kb_factor(kb.base_tex)));
-            dev_view.layouts.last_session = Some(capture_layout(&wins, kbp));
+            dev_view.layouts.last_session = Some(capture_layout(&wins, kbp, layout_eye_y.or(eye_now)));
             if let Err(e) = dev_view.layouts.save(&layouts_path) {
                 warn!("saving session: {e:#}");
             }
