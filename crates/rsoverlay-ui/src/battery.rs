@@ -16,6 +16,9 @@ pub struct BatteryReading {
     pub id: u32,
     /// "HMD", "Left hand", "Tracker · VIVE Tracker 3.0", …
     pub label: String,
+    /// SteamVR's serial for the device ("LHR-D18C0099"), empty if none:
+    /// tells apart trackers of one model, across reconnects and restarts.
+    pub serial: String,
     /// 0.0..=1.0
     pub fraction: f32,
     pub charging: bool,
@@ -63,16 +66,30 @@ pub fn paint_device_icon(ui: &egui::Ui, r: &BatteryReading, rect: egui::Rect, ti
 /// rate: least-squares slope over the last [`EST_WINDOW_S`]. Battery %
 /// moves in 1 % steps, so it waits for [`EST_MIN_SPAN_S`] of history and
 /// a [`EST_MIN_DELTA`] change before claiming anything; plugging in or
-/// unplugging restarts the history.
+/// unplugging restarts the history. Until a device has that much history
+/// it borrows a rate: its twin's (the other controller, a tracker of the
+/// same model) or the one it drained at last time ([`Self::save`] keeps
+/// each device's rate across sessions).
 #[derive(Default)]
 pub struct BatteryEstimator {
-    hist: std::collections::HashMap<u32, (bool, std::collections::VecDeque<(f64, f32)>)>,
-    /// Device id → its kind (both hands are "controller"), for borrowing
-    /// a sibling's drain rate.
-    kinds: std::collections::HashMap<u32, String>,
-    /// Device label → (charging, samples as seconds-ago) from the last
+    /// Per device ([`live_key`]).
+    hist: std::collections::HashMap<String, Hist>,
+    /// Device ([`save_key`]) → (kind, drain as fraction per second) it
+    /// last showed over a long enough stretch.
+    rates: std::collections::HashMap<String, (String, f64)>,
+    /// Device key → (charging, samples as seconds-ago) from the last
     /// run, waiting for that device to show up (see [`Self::restore`]).
     carried: std::collections::HashMap<String, (bool, Vec<(f64, f32)>)>,
+}
+
+#[derive(Default)]
+struct Hist {
+    charging: bool,
+    q: std::collections::VecDeque<(f64, f32)>,
+    /// A different charging flag seen since: (flag, first seen at).
+    flip: Option<(bool, f64)>,
+    seen: f64,
+    kind: String,
 }
 
 /// Both controllers of a pair are one kind; anything else is its own.
@@ -84,6 +101,24 @@ fn kind(label: &str) -> String {
     }
 }
 
+/// The device this session: its serial, else label and index.
+fn live_key(r: &BatteryReading) -> String {
+    if r.serial.is_empty() {
+        format!("{}#{}", r.label, r.id)
+    } else {
+        r.serial.clone()
+    }
+}
+
+/// The device across sessions: its serial, else its label.
+fn save_key(r: &BatteryReading) -> &str {
+    if r.serial.is_empty() {
+        &r.label
+    } else {
+        &r.serial
+    }
+}
+
 /// An hour: controllers that last many hours lose 2 % only every half
 /// hour or so, and a 15-minute window never saw the 2 % it waits for
 /// (owner, Steam Frame controllers: no playtime ever showed).
@@ -92,6 +127,15 @@ pub const EST_MIN_SPAN_S: f64 = 120.0;
 pub const EST_MIN_DELTA: f32 = 0.02;
 /// At or above this a battery reads "full" (100 %).
 const FULL: f32 = 0.995;
+/// A charging flag has to hold this long to count. Trackers powered by a
+/// strap battery flip it every few minutes (owner's log: "55 %" and "55 %
+/// charging" alternating), and each flip used to wipe the history.
+pub const FLIP_HOLD_S: f64 = 90.0;
+/// A device that drops out keeps its history this long (owner: a tracker
+/// losing its dongle link ten times in a minute).
+pub const KEEP_MISSING_S: f64 = 15.0 * 60.0;
+/// A drain rate is remembered once seen over this long.
+pub const RATE_MIN_SPAN_S: f64 = 10.0 * 60.0;
 
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Estimate {
@@ -103,50 +147,80 @@ pub struct Estimate {
 impl BatteryEstimator {
     pub fn update(&mut self, now_s: f64, readings: &[BatteryReading]) {
         for r in readings.iter().filter(|r| !r.unknown) {
-            if !self.hist.contains_key(&r.id) {
+            let key = live_key(r);
+            if !self.hist.contains_key(&key) {
                 // Seed from the last run if it's the same device in the
                 // same state (a restart dropped the playtime for the
                 // minutes it took to see 2 % again; owner).
-                let seed = self.carried.remove(&r.label).filter(|(c, _)| *c == r.charging);
+                let seed = [r.serial.as_str(), r.label.as_str()]
+                    .into_iter()
+                    .filter(|k| !k.is_empty())
+                    .find_map(|k| self.carried.remove(k))
+                    .filter(|(c, _)| *c == r.charging);
                 let q = seed.map(|(_, s)| s.into_iter().map(|(ago, f)| (now_s - ago, f)).collect()).unwrap_or_default();
-                self.hist.insert(r.id, (r.charging, q));
+                self.hist.insert(key.clone(), Hist { charging: r.charging, q, ..Default::default() });
             }
-            let (charging, q) = self.hist.get_mut(&r.id).expect("inserted above");
-            if *charging != r.charging {
-                *charging = r.charging;
-                q.clear();
+            let h = self.hist.get_mut(&key).expect("inserted above");
+            h.seen = now_s;
+            h.kind = kind(&r.label);
+            if h.charging == r.charging {
+                h.flip = None;
+            } else {
+                match h.flip {
+                    Some((c, since)) if c == r.charging => {
+                        if now_s - since >= FLIP_HOLD_S {
+                            h.charging = c;
+                            h.flip = None;
+                            h.q.clear();
+                        }
+                    }
+                    _ => h.flip = Some((r.charging, now_s)),
+                }
             }
             // A full battery reads 100 % for a while after it's unplugged
             // (or while it sat on the charger): that flat stretch isn't
             // drain, and averaged in it made a ~2 h Steam Frame read 8 h
             // (owner). Its history starts when it leaves 100 %.
-            if !r.charging && r.fraction >= FULL {
-                q.clear();
+            if !h.charging && r.fraction >= FULL {
+                h.q.clear();
             }
-            q.push_back((now_s, r.fraction));
-            while q.front().is_some_and(|(t, _)| now_s - t > EST_WINDOW_S) {
-                q.pop_front();
+            h.q.push_back((now_s, r.fraction));
+            while h.q.front().is_some_and(|(t, _)| now_s - t > EST_WINDOW_S) {
+                h.q.pop_front();
+            }
+            // Long enough to trust: remember how fast it drains.
+            if let Some((slope, false)) = slope(h) {
+                let span = h.q.back().map_or(0.0, |b| b.0) - h.q.front().map_or(0.0, |f| f.0);
+                if slope < 0.0 && span >= RATE_MIN_SPAN_S {
+                    self.rates.insert(save_key(r).to_owned(), (h.kind.clone(), -slope));
+                }
             }
         }
-        self.hist.retain(|id, _| readings.iter().any(|r| r.id == *id));
-        self.kinds = readings.iter().map(|r| (r.id, kind(&r.label))).collect();
+        self.hist.retain(|_, h| now_s - h.seen <= KEEP_MISSING_S);
     }
 
     /// The history as text, to carry it across a restart: one device per
-    /// line, `label<TAB>charging<TAB>secs_ago:fraction ...`. Labels that
-    /// aren't unique (several trackers of one model) are left out.
+    /// line, `key<TAB>charging<TAB>secs_ago:fraction ...` (key: serial,
+    /// else label; a label several devices share is left out), then each
+    /// remembered rate as `#rate<TAB>key<TAB>kind<TAB>fraction_per_s`.
     pub fn save(&self, now_s: f64, readings: &[BatteryReading]) -> String {
         let mut out = String::new();
         for r in readings {
-            if readings.iter().filter(|o| o.label == r.label).count() > 1 || r.label.contains(['\t', '\n']) {
+            let key = save_key(r);
+            if readings.iter().filter(|o| save_key(o) == key).count() > 1 || key.contains(['\t', '\n']) || key.starts_with('#') {
                 continue;
             }
-            let Some((charging, q)) = self.hist.get(&r.id) else { continue };
-            if q.is_empty() {
+            let Some(h) = self.hist.get(&live_key(r)) else { continue };
+            if h.q.is_empty() {
                 continue;
             }
-            let samples: Vec<String> = q.iter().map(|(t, f)| format!("{:.0}:{f:.4}", now_s - t)).collect();
-            out += &format!("{}\t{}\t{}\n", r.label, u8::from(*charging), samples.join(" "));
+            let samples: Vec<String> = h.q.iter().map(|(t, f)| format!("{:.0}:{f:.4}", now_s - t)).collect();
+            out += &format!("{key}\t{}\t{}\n", u8::from(h.charging), samples.join(" "));
+        }
+        let mut rates: Vec<_> = self.rates.iter().filter(|(k, (kd, _))| !k.contains(['\t', '\n']) && !kd.contains(['\t', '\n'])).collect();
+        rates.sort_by(|a, b| a.0.cmp(b.0));
+        for (key, (kd, rate)) in rates {
+            out += &format!("#rate\t{key}\t{kd}\t{rate:e}\n");
         }
         out
     }
@@ -156,6 +230,15 @@ impl BatteryEstimator {
     pub fn restore(&mut self, text: &str, saved_ago_s: f64) {
         for line in text.lines() {
             let mut parts = line.split('\t');
+            if let Some(rest) = line.strip_prefix("#rate\t") {
+                let mut p = rest.split('\t');
+                if let (Some(key), Some(kd), Some(Ok(rate))) = (p.next(), p.next(), p.next().map(str::parse::<f64>)) {
+                    if rate.is_finite() && rate > 0.0 {
+                        self.rates.insert(key.to_owned(), (kd.to_owned(), rate));
+                    }
+                }
+                continue;
+            }
             let (Some(label), Some(charging), Some(samples)) = (parts.next(), parts.next(), parts.next()) else { continue };
             let samples: Vec<(f64, f32)> = samples
                 .split(' ')
@@ -172,76 +255,84 @@ impl BatteryEstimator {
     }
 
     /// Playtime from the device's own history; until it has enough, a
-    /// discharging controller borrows the other controller's drain rate
+    /// discharging device borrows a drain rate: its twin's this session
     /// (tester: only one of two controllers showed a playtime: one had
-    /// dropped 2 % already, the other not yet).
+    /// dropped 2 % already, the other not yet), else its own from last
+    /// time, else its twin's from last time.
     pub fn estimate(&self, r: &BatteryReading) -> Option<Estimate> {
         if r.unknown {
             return None;
         }
-        if let Some(e) = self.own(r) {
-            return Some(e);
-        }
-        let (charging, _) = self.hist.get(&r.id)?;
-        if *charging {
+        let key = live_key(r);
+        let h = self.hist.get(&key)?;
+        // Plugged in or out a moment ago (not confirmed yet): neither the
+        // old rate nor a new one is right.
+        if h.flip.is_some() {
             return None;
         }
-        let k = self.kinds.get(&r.id)?;
-        let rate = self
-            .kinds
+        if let Some(e) = own(h, r) {
+            return Some(e);
+        }
+        if h.charging {
+            return None;
+        }
+        let twin = self
+            .hist
             .iter()
-            .filter(|(id, kk)| **id != r.id && *kk == k)
-            .filter_map(|(id, _)| self.slope(*id))
+            .filter(|(k, o)| **k != key && o.kind == h.kind)
+            .filter_map(|(_, o)| slope(o))
             .filter(|(slope, charging)| !charging && *slope < 0.0)
             .map(|(slope, _)| -slope)
-            .next()?;
+            .next();
+        let rate = twin
+            .or_else(|| self.rates.get(save_key(r)).map(|(_, rate)| *rate))
+            .or_else(|| self.rates.values().find(|(kd, _)| *kd == h.kind).map(|(_, rate)| *rate))?;
         let secs = f64::from(r.fraction) / rate;
         (secs.is_finite() && secs < 48.0 * 3600.0).then_some(Estimate { secs, charging: false })
     }
+}
 
-    fn own(&self, r: &BatteryReading) -> Option<Estimate> {
-        let (slope, charging) = self.slope(r.id)?;
-        let secs = if charging {
-            if slope <= 0.0 {
-                return None;
-            }
-            f64::from(1.0 - r.fraction) / slope
-        } else {
-            if slope >= 0.0 {
-                return None;
-            }
-            f64::from(r.fraction) / -slope
-        };
-        (secs.is_finite() && secs < 48.0 * 3600.0).then_some(Estimate { secs, charging })
-    }
-
-    /// Least-squares fraction per second over the window, once there's
-    /// enough history to trust it.
-    fn slope(&self, id: u32) -> Option<(f64, bool)> {
-        let (charging, q) = self.hist.get(&id)?;
-        let (t0, f0) = *q.front()?;
-        let (t1, _) = *q.back()?;
-        let span = t1 - t0;
-        let lo = q.iter().map(|(_, f)| *f).fold(f32::MAX, f32::min);
-        let hi = q.iter().map(|(_, f)| *f).fold(f32::MIN, f32::max);
-        if span < EST_MIN_SPAN_S || hi - lo < EST_MIN_DELTA {
+fn own(h: &Hist, r: &BatteryReading) -> Option<Estimate> {
+    let (slope, charging) = slope(h)?;
+    let secs = if charging {
+        if slope <= 0.0 {
             return None;
         }
-        // Least-squares slope (fraction per second).
-        let n = q.len() as f64;
-        let mt = q.iter().map(|(t, _)| t - t0).sum::<f64>() / n;
-        let mf = q.iter().map(|(_, f)| f64::from(*f - f0)).sum::<f64>() / n;
-        let (mut num, mut den) = (0.0, 0.0);
-        for (t, f) in q {
-            let dt = t - t0 - mt;
-            num += dt * (f64::from(*f - f0) - mf);
-            den += dt * dt;
-        }
-        if den <= 0.0 {
+        f64::from(1.0 - r.fraction) / slope
+    } else {
+        if slope >= 0.0 {
             return None;
         }
-        Some((num / den, *charging))
+        f64::from(r.fraction) / -slope
+    };
+    (secs.is_finite() && secs < 48.0 * 3600.0).then_some(Estimate { secs, charging })
+}
+
+/// Least-squares fraction per second over the window, once there's
+/// enough history to trust it.
+fn slope(h: &Hist) -> Option<(f64, bool)> {
+    let q = &h.q;
+    let (t0, f0) = *q.front()?;
+    let (t1, _) = *q.back()?;
+    let span = t1 - t0;
+    let lo = q.iter().map(|(_, f)| *f).fold(f32::MAX, f32::min);
+    let hi = q.iter().map(|(_, f)| *f).fold(f32::MIN, f32::max);
+    if span < EST_MIN_SPAN_S || hi - lo < EST_MIN_DELTA {
+        return None;
     }
+    let n = q.len() as f64;
+    let mt = q.iter().map(|(t, _)| t - t0).sum::<f64>() / n;
+    let mf = q.iter().map(|(_, f)| f64::from(*f - f0)).sum::<f64>() / n;
+    let (mut num, mut den) = (0.0, 0.0);
+    for (t, f) in q {
+        let dt = t - t0 - mt;
+        num += dt * (f64::from(*f - f0) - mf);
+        den += dt * dt;
+    }
+    if den <= 0.0 {
+        return None;
+    }
+    Some((num / den, h.charging))
 }
 
 /// A lightning bolt (charging mark, Tabler's filled bolt) filling `rect`.
@@ -530,7 +621,7 @@ mod tests {
     fn rising_battery_counts_as_charging() {
         let mut s = ChargeSense::default();
         let mut at = |f: f32, reported: bool| {
-            let mut r = vec![BatteryReading { id: 1, label: "Left hand".into(), fraction: f, charging: reported, unknown: false, icon: None }];
+            let mut r = vec![BatteryReading { id: 1, label: "Left hand".into(), fraction: f, charging: reported, ..Default::default() }];
             s.apply(&mut r);
             r[0].charging
         };
@@ -736,6 +827,94 @@ mod tests {
         let est = e.estimate(&r).unwrap();
         assert!(est.charging);
         assert!((est.secs / 60.0 - (1.0 - 0.56) / 0.024).abs() < 1.0);
+    }
+
+    fn tracker(id: u32, serial: &str, f: f32, charging: bool) -> BatteryReading {
+        BatteryReading { id, label: "Tracker · VIVE Tracker".into(), serial: serial.into(), fraction: f, charging, ..Default::default() }
+    }
+
+    /// Owner's log: a tracker on a strap battery flips "55 %" / "55 %
+    /// charging" every minute or two. That's no plug-in: the estimate
+    /// carries on.
+    #[test]
+    fn a_flapping_charging_flag_keeps_the_history() {
+        let mut e = BatteryEstimator::default();
+        // Draining 1 %/min, the flag flicking on for 30 s every 3 minutes.
+        for i in 0..=240 {
+            let t = i as f64 * 5.0;
+            let flick = (i % 36) < 6 && i > 0;
+            e.update(t, &[tracker(5, "LHR-A", 0.9 - t as f32 / 6000.0, flick)]);
+        }
+        let est = e.estimate(&tracker(5, "LHR-A", 0.7, false)).expect("estimate despite the flicker");
+        assert!((est.secs - 0.7 * 6000.0).abs() < 400.0, "{}", est.secs);
+    }
+
+    /// Owner's log: a tracker lost its dongle link ten times in a minute.
+    #[test]
+    fn a_short_dropout_keeps_the_history() {
+        let mut e = BatteryEstimator::default();
+        for i in 0..=120 {
+            let t = i as f64 * 5.0;
+            e.update(t, &[tracker(5, "LHR-A", 0.9 - t as f32 / 6000.0, false)]);
+        }
+        // Gone for a minute, back under another index.
+        e.update(660.0, &[]);
+        e.update(665.0, &[tracker(9, "LHR-A", 0.79, false)]);
+        assert!(e.estimate(&tracker(9, "LHR-A", 0.79, false)).is_some());
+        // Gone for longer than KEEP_MISSING_S: history dropped (the rate
+        // it learned stays).
+        e.update(665.0 + KEEP_MISSING_S + 1.0, &[]);
+        assert!(e.hist.is_empty());
+        assert!(e.rates.contains_key("LHR-A"));
+    }
+
+    /// A strap battery runs out: the tracker's own battery takes over at
+    /// 100 %. Its drain rate from last time gives the playtime at once.
+    #[test]
+    fn a_remembered_rate_gives_playtime_straight_away() {
+        let mut e = BatteryEstimator::default();
+        // Last session: 20 %/h for half an hour.
+        for i in 0..=360 {
+            let t = i as f64 * 5.0;
+            e.update(t, &[tracker(5, "LHR-A", 0.9 - t as f32 * 0.2 / 3600.0, false)]);
+        }
+        let saved = e.save(1800.0, &[tracker(5, "LHR-A", 0.8, false)]);
+        assert!(saved.contains("#rate\tLHR-A\t"), "{saved}");
+        // Next session, a day later: on the strap, then the strap is empty.
+        let mut e2 = BatteryEstimator::default();
+        e2.restore(&saved, 86_400.0);
+        for i in 0..=30 {
+            e2.update(i as f64 * 5.0, &[tracker(2, "LHR-A", 1.0, true)]);
+        }
+        assert!(e2.estimate(&tracker(2, "LHR-A", 1.0, true)).is_none(), "on strap power");
+        for i in 31..=60 {
+            e2.update(i as f64 * 5.0, &[tracker(2, "LHR-A", 1.0, false)]);
+        }
+        let est = e2.estimate(&tracker(2, "LHR-A", 1.0, false)).expect("playtime from last time's rate");
+        assert!((est.secs / 3600.0 - 5.0).abs() < 0.3, "{}", est.secs / 3600.0);
+        // Another tracker of that model, never seen before, borrows it.
+        e2.update(400.0, &[tracker(2, "LHR-A", 1.0, false), tracker(3, "LHR-B", 0.6, false)]);
+        let b = e2.estimate(&tracker(3, "LHR-B", 0.6, false)).expect("borrowed from its twin");
+        assert!((b.secs / 3600.0 - 3.0).abs() < 0.3, "{}", b.secs / 3600.0);
+    }
+
+    /// Several trackers of one model share a label: their serials keep
+    /// them apart, so each history survives a restart.
+    #[test]
+    fn trackers_of_one_model_are_saved_by_serial() {
+        let mut e = BatteryEstimator::default();
+        for i in 0..=60 {
+            let t = i as f64 * 10.0;
+            e.update(t, &[tracker(1, "LHR-A", 0.9 - t as f32 / 6000.0, false), tracker(2, "LHR-B", 0.5 - t as f32 / 3000.0, false)]);
+        }
+        let saved = e.save(600.0, &[tracker(1, "LHR-A", 0.8, false), tracker(2, "LHR-B", 0.3, false)]);
+        let mut e2 = BatteryEstimator::default();
+        e2.restore(&saved, 10.0);
+        e2.update(1.0, &[tracker(4, "LHR-B", 0.3, false), tracker(5, "LHR-A", 0.8, false)]);
+        let a = e2.estimate(&tracker(5, "LHR-A", 0.8, false)).unwrap();
+        let b = e2.estimate(&tracker(4, "LHR-B", 0.3, false)).unwrap();
+        assert!((a.secs - 0.8 * 6000.0).abs() < 300.0, "{}", a.secs);
+        assert!((b.secs - 0.3 * 3000.0).abs() < 150.0, "{}", b.secs);
     }
 
     /// Owner: a third tracker SteamVR gives no level for. Listed as "–",

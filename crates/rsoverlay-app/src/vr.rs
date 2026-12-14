@@ -4786,6 +4786,7 @@ mod imp {
         BatteryReading {
             id: d.index,
             label,
+            serial: d.serial.clone(),
             fraction: d.fraction,
             charging: d.charging,
             unknown: d.unknown,

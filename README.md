@@ -260,7 +260,9 @@ Build from source:
 - Media: now playing + controls (SMTC); optional accent from album art
 - Per-app volume mixer (WASAPI), with output and microphone pickers
 - Batteries for HMD, controllers and trackers, with playtime estimates,
-  low-battery alerts and an optional VRChat avatar parameter (OSC)
+  low-battery alerts and an optional VRChat avatar parameter (OSC). Each
+  device's drain rate is remembered, so the time left shows as soon as
+  it's unplugged (or its strap battery runs out)
 - VRChat OSC chatbox, including "share now playing"
 - Themes (Settings › Appearance): System (default; AMOLED black when your
   system is dark, Light when it's light, switching live), AMOLED, Dark or

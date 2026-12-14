@@ -302,6 +302,7 @@ pub fn seed_dev_view(
             fraction,
             charging,
             unknown: false,
+            serial: String::new(),
             icon: if use_icons { icons.for_label(label) } else { None },
         };
         dev.set_batteries(vec![

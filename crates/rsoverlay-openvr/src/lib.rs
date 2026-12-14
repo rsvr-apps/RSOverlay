@@ -604,6 +604,8 @@ pub struct DeviceBattery {
     pub index: u32,
     pub kind: DeviceKind,
     pub model: String,
+    /// The device's serial ("LHR-D18C0099"); empty if SteamVR has none.
+    pub serial: String,
     /// 0.0..=1.0, as OpenVR reports it.
     pub fraction: f32,
     pub charging: bool,
@@ -723,6 +725,7 @@ impl System<'_> {
                 index: i,
                 kind,
                 model: self.string_prop(i, P::Prop_ModelNumber_String).unwrap_or_default(),
+                serial: self.string_prop(i, P::Prop_SerialNumber_String).unwrap_or_default(),
                 fraction: fraction.unwrap_or(0.0).clamp(0.0, 1.0),
                 unknown: fraction.is_none(),
                 charging: self.bool_prop(i, P::Prop_DeviceIsCharging_Bool).unwrap_or(false),

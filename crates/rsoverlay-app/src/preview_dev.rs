@@ -318,6 +318,7 @@ fn demo_batteries(hmd: f32, icons: &mut crate::device_icons::DeviceIcons, use_ic
         fraction,
         charging,
         unknown: false,
+        serial: String::new(),
         icon: if use_icons { icons.for_label(label) } else { None },
     };
     vec![
