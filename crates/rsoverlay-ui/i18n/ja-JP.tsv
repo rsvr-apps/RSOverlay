@@ -51,7 +51,7 @@ Black background with dark grey cards and controls	黒い背景に、ダーク�
 Block game input while pointing	ポイント中はゲームへの入力をブロック
 Brightness	明るさ
 Bring a window in	ウィンドウを呼び出す
-Bring your settings and controller bindings over: Settings > Import from XSOverlay.	設定とコントローラーバインディングを引き継げます：設定 > XSOverlay からインポート。
+Bring your settings and controller bindings over from the overlay you used before: Settings > Import settings.	以前使っていたオーバーレイから設定とコントローラーバインディングを引き継げます：設定 > 設定をインポート。
 Budget	予算
 Built-in	内蔵
 Built-in colour theme	内蔵カラーテーマ
@@ -90,7 +90,7 @@ Compact wrist shows	コンパクト手首の表示項目
 Connected — showing on your profile	接続済み — プロフィールに表示中
 Controller	コントローラー
 Controller bindings	コントローラーバインディング
-Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	コントローラーバインディングを RSOverlay の初期設定に戻します（SteamVR が記憶している選択や XSOverlay からインポートしたバインディングは破棄されます）。ゲームパッドの同時押しと、マイクバインディングのモードおよび Discord キーも初期化されます
+Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any imported bindings are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	コントローラーバインディングを RSOverlay の初期設定に戻します（SteamVR が記憶している選択や インポートしたバインディングは破棄されます）。ゲームパッドの同時押しと、マイクバインディングのモードおよび Discord キーも初期化されます
 Controller vibration on clicks and grabs (0% = off)	クリックやグラブ時のコントローラーの振動（0% = オフ）
 Copy	コピー
 Core	コア
@@ -224,7 +224,7 @@ How far you pull the trigger to click. Full click = only the trigger's own click
 How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.	見ていないパネルの更新頻度です。低くするとゲーム用にGPUを節約でき、高くすると視界の端で動画を見られます。
 Import	インポート
 Import again	再インポート
-Import from XSOverlay	XSOverlay からインポート
+Import settings	設定をインポート
 Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).	インポートしたバインディングを削除しました。次にVRで起動すると RSOverlay 本来のものに戻ります（その後 SteamVR を再起動してください）。
 In VR, toasts float in front of you:	VR内では、トーストが目の前に浮かびます：
 In use: shown after your first dictation	使用中：初めて音声入力したあとに表示されます
@@ -323,7 +323,7 @@ Not available in this build	このビルドでは利用できません
 Not connected	未接続
 Not imported (no equivalent)	インポートされません（対応する項目なし）
 Not now	あとで
-Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.	XSOverlay や SteamVR の内容は変更されません。RSOverlay の設定は先にバックアップされます。
+Nothing in the other overlay or SteamVR is changed. RSOverlay's settings are backed up first.	もう一方のオーバーレイや SteamVR の内容は変更されません。RSOverlay の設定は先にバックアップされます。
 Nothing is shared yet: press the button above and pick a screen or window.	まだ何も共有していません。上のボタンを押して、画面またはウィンドウを選んでください。
 Nothing was changed.	変更はありません。
 Nothing was changed. You can get it from the release page instead.	変更はありません。代わりにリリースページから入手できます。
@@ -429,7 +429,7 @@ Reset all bindings	すべてのバインディングをリセット
 Reset all settings	すべての設定をリセット
 Reset defaults	初期設定に戻す
 Reset session stats	セッション統計をリセット
-Resetting bindings also forgets the ones imported from XSOverlay.	バインディングをリセットすると、XSOverlay からインポートしたものも破棄されます。
+Resetting bindings also forgets the imported ones.	バインディングをリセットすると、インポートしたものも破棄されます。
 Resize handles on window edges	ウィンドウの端にサイズ変更ハンドルを表示
 Resize the real window	実際のウィンドウのサイズを変更
 Resizing · {0} cm wide	サイズ変更中 · 幅 {0} cm
@@ -646,10 +646,10 @@ Wrist opacity	手首の不透明度
 Wrist size	手首のサイズ
 Wrist toolbar	手首ツールバー
 Wrist toolbar buttons	手首ツールバーのボタン
-XSOverlay found on this PC	このPCで XSOverlay が見つかりました
-XSOverlay found: {0}.	XSOverlay が見つかりました：{0}。
-XSOverlay's files aren't there any more	XSOverlay のファイルが見つかりません
-XSOverlay's settings weren't found on this PC.	このPCで XSOverlay の設定が見つかりませんでした。
+Settings from another overlay found	別のオーバーレイの設定が見つかりました
+Found from your previous overlay: {0}.	以前のオーバーレイから見つかりました：{0}。
+The other overlay's files aren't there any more	もう一方のオーバーレイのファイルが見つかりません
+No settings from another overlay were found on this PC.	このPCで別のオーバーレイの設定は見つかりませんでした。
 You can also drag a window's corner. Its bar docks it to a hand, your head or the room.	ウィンドウの角をドラッグしても変更できます。バーから、手、頭、部屋にドックできます。
 You're set	準備完了
 You're up to date.	最新の状態です。

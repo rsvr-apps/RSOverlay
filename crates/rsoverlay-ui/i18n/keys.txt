@@ -60,7 +60,7 @@ Block game input turned off
 Block game input while pointing
 Brightness
 Bring a window in
-Bring your settings and controller bindings over: Settings > Import from XSOverlay.
+Bring your settings and controller bindings over from the overlay you used before: Settings > Import settings.
 Budget
 Built-in
 Built-in colour theme
@@ -101,7 +101,7 @@ Compact wrist shows
 Connected — showing on your profile
 Controller
 Controller bindings
-Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key
+Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any imported bindings are forgotten), plus the gamepad chords and the mic binding's mode and Discord key
 Controller vibration on clicks and grabs (0% = off)
 Copy
 Copy the token to paste into the app
@@ -185,6 +185,7 @@ For shaky hands: the laser holds still while you aim and stays quick when you mo
 For sims and seated play with a controller: button combinations that open the dashboard, recenter or show the keyboard. Off by default so your game's controls are never touched.
 For strong tremors: steadiest aim, clicks forgive the most wobble
 Forgets the imported bindings; RSOverlay's defaults are back the next time it starts in VR (restart SteamVR after)
+Found from your previous overlay: {0}.
 Frame
 Frame rate, CPU and GPU frame times, reprojection, load and GPU temperature, once a second. Stays on this PC.
 Frame time
@@ -254,7 +255,7 @@ How far you pull the trigger to click. Full click = only the trigger's own click
 How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.
 Import
 Import again
-Import from XSOverlay
+Import settings
 Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).
 Imported. Settings: {0} · controller binding sets: {1}
 In VR, toasts float in front of you:
@@ -365,6 +366,7 @@ No alerts
 No devices found
 No joystick found. Plug it in; it shows here within a few seconds.
 No microphone found
+No settings from another overlay were found on this PC.
 No wrist overlay at all. Open the dashboard with a double-press of A / X (or the menu button) on the wrist hand.
 None
 None yet. In VR, put the keyboard where you like it, then tap the star on its bar and Save.
@@ -372,7 +374,7 @@ Not available in this build
 Not connected
 Not imported (no equivalent)
 Not now
-Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.
+Nothing in the other overlay or SteamVR is changed. RSOverlay's settings are backed up first.
 Nothing is shared yet: press the button above and pick a screen or window.
 Nothing was changed.
 Nothing was changed. You can get it from the release page instead.
@@ -482,7 +484,7 @@ Reset all bindings
 Reset all settings
 Reset defaults
 Reset session stats
-Resetting bindings also forgets the ones imported from XSOverlay.
+Resetting bindings also forgets the imported ones.
 Resize handles on window edges
 Resize the real window
 Resizing · {0} cm wide
@@ -518,6 +520,7 @@ Settings > Help shows this tutorial again.
 Settings > Updates
 Settings > Updates to get it.
 Settings are live now. Restart SteamVR so the new bindings show up in its binding screen.
+Settings from another overlay found
 Share a screen or window…
 Share now playing
 Sharper text for high-resolution headsets (more GPU memory)
@@ -608,6 +611,7 @@ The mic button on the VR keyboard: speak, press it again, and the text is typed 
 The microphone apps listen to. Sets the Windows default (Default, Multimedia and Communications) so every app follows.
 The most video memory in use and the hottest the GPU got
 The new window fits inside the panel's current frame
+The other overlay's files aren't there any more
 The trigger touches the window like a finger (tap, drag, swipe) instead of clicking a mouse. For touch-friendly apps; right / middle click and scrolling still use the mouse.
 The volume mixer
 Theme
@@ -718,10 +722,6 @@ Wrist opacity
 Wrist size
 Wrist toolbar
 Wrist toolbar buttons
-XSOverlay found on this PC
-XSOverlay found: {0}.
-XSOverlay's files aren't there any more
-XSOverlay's settings weren't found on this PC.
 You can also drag a window's corner. Its bar docks it to a hand, your head or the room.
 You're set
 You're up to date.

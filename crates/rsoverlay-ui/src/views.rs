@@ -47,7 +47,7 @@ impl SettingsTab {
     /// captions are keys; card_title translates them).
     pub fn cards(self) -> &'static [&'static str] {
         match self {
-            Self::General => &["Appearance", "Updates", "Discord", "Help", "Steam Frame and PC", "Import from XSOverlay"], // i18n: ids
+            Self::General => &["Appearance", "Updates", "Discord", "Help", "Steam Frame and PC", "Import settings"], // i18n: ids
             Self::Vr => &["VR", "VR panels", "Night light", "Placement", "Audio devices"], // i18n: ids
             Self::Wrist => &["Wrist look", "Wrist toolbar"], // i18n: ids
             Self::Input => &["Pointer", "Window input", "Keyboard", "Gamepad", "Joystick", "Microphone"], // i18n: ids
@@ -1409,7 +1409,7 @@ impl DevView {
             "Gamepad" => gamepad_card(ui, &mut self.gamepad, self.gamepad_held, &mut self.gamepad_capture, accent),
             "Joystick" => joystick_card(ui, &mut self.joystick, &self.joy_states, &mut self.joy_capture, accent),
             "Updates" => self.updates.card(ui, accent),
-            "Import from XSOverlay" => self.xso.card(ui, accent),
+            "Import settings" => self.xso.card(ui, accent),
             "Help" => help_card(ui, &mut self.tutorial, accent),
             "Steam Frame and PC" => sync_card(ui, &mut self.sync_enabled, &self.sync_line, accent),
             "Discord" => discord_card(ui, &mut self.discord_presence, &mut self.discord, accent),
@@ -2043,7 +2043,7 @@ fn reset_card(ui: &mut egui::Ui, armed_at: &mut Option<f64>, bindings_armed_at: 
                 width,
                 tr("Reset all bindings"),
                 tr("Tap again to reset bindings"),
-                tr("Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key"),
+                tr("Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any imported bindings are forgotten), plus the gamepad chords and the mic binding's mode and Discord key"),
             );
         });
         if bindings_done {
@@ -2056,7 +2056,7 @@ fn reset_card(ui: &mut egui::Ui, armed_at: &mut Option<f64>, bindings_armed_at: 
             });
         } else {
             ui.add_space(4.0);
-            ui.label(theme::body_muted(tr("Resetting bindings also forgets the ones imported from XSOverlay.")));
+            ui.label(theme::body_muted(tr("Resetting bindings also forgets the imported ones.")));
         }
         if armed_at.is_some() || bindings_armed_at.is_some() {
             ui.ctx().request_repaint();

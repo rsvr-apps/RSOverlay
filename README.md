@@ -268,15 +268,15 @@ Build from source:
 **SteamVR integration**
 - SteamVR Input with default bindings for Index, Touch, Vive and WMR,
   all rebindable in SteamVR
-- Settings › Import from XSOverlay brings over your
-  settings (laser hand, keyboard, pointer, wrist, notifications, night light,
+- Settings › Import settings brings over, from the overlay you used
+  before, your settings (laser hand, keyboard, pointer, wrist, notifications, night light,
   accent) and the controller bindings you picked in SteamVR, after one
-  click and a backup. It only reads XSOverlay's files; it is offered once
+  click and a backup. It only reads that overlay's files; it is offered once
   when they are found and can be run again any time
 - New to VR overlays? A first-run tutorial in VR walks through pointing,
   your wrist, windows, moving panels and the keyboard in six short steps,
   with your controller's own button names. It shows once, only on a brand-new
-  install (not if you import from XSOverlay), and Skip tutorial ends it any
+  install (not if you import settings), and Skip tutorial ends it any
   time. Settings › Help shows it again
 - Registers itself as a SteamVR overlay app: starts with SteamVR (toggle in
   SteamVR › Startup) and exits with it
@@ -457,7 +457,7 @@ options.
 - Updates are verified against the release's SHA-256 checksum before
   they're installed
 - The notification API binds `127.0.0.1` only
-- Import from XSOverlay only reads XSOverlay's settings file and the
+- Import settings only reads the other overlay's settings file and the
   SteamVR binding files you chose for it, and never modifies them or
   SteamVR's own files
 - No clipboard history or capture: Copy / Paste only send the keystrokes

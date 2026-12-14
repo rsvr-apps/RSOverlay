@@ -576,8 +576,8 @@ pub fn xso_startup(dev: &mut rsoverlay_ui::views::DevView) {
         dev.xso.offered = true;
         info!("XSOverlay found; import offered in Settings");
         dev.push_notification(rsoverlay_notify::Notification {
-            title: rsoverlay_ui::i18n::tr("XSOverlay found on this PC").into(),
-            content: rsoverlay_ui::i18n::tr("Bring your settings and controller bindings over: Settings > Import from XSOverlay.").into(),
+            title: rsoverlay_ui::i18n::tr("Settings from another overlay found").into(),
+            content: rsoverlay_ui::i18n::tr("Bring your settings and controller bindings over from the overlay you used before: Settings > Import settings.").into(),
             source_app: "RSOverlay".into(),
             timeout: 10.0,
             ..Default::default()
@@ -617,7 +617,7 @@ pub fn handle_xso_import(dev: &mut rsoverlay_ui::views::DevView, base: &rsoverla
         Request::Import => {
             let source = read_source(&Dirs::detect());
             if source.is_empty() {
-                dev.xso.state = State::Failed(rsoverlay_ui::i18n::tr("XSOverlay's files aren't there any more").into());
+                dev.xso.state = State::Failed(rsoverlay_ui::i18n::tr("The other overlay's files aren't there any more").into());
                 return;
             }
             let mut cfg = config_before_import(dev, base);

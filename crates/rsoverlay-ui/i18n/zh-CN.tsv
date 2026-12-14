@@ -51,7 +51,7 @@ Black background with dark grey cards and controls	黑色背景，深灰色卡�
 Block game input while pointing	指向时屏蔽游戏输入
 Brightness	亮度
 Bring a window in	调入一个窗口
-Bring your settings and controller bindings over: Settings > Import from XSOverlay.	把你的设置和手柄绑定迁移过来：设置 > 从 XSOverlay 导入。
+Bring your settings and controller bindings over from the overlay you used before: Settings > Import settings.	把你之前所用叠加层的设置和手柄绑定迁移过来：设置 > 导入设置。
 Budget	预算
 Built-in	内置
 Built-in colour theme	内置配色主题
@@ -90,7 +90,7 @@ Compact wrist shows	精简手腕显示
 Connected — showing on your profile	已连接——正在显示在你的个人资料上
 Controller	手柄
 Controller bindings	手柄绑定
-Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	将手柄绑定恢复为 RSOverlay 的默认值（SteamVR 记住的选择和从 XSOverlay 导入的绑定都会被清除），同时重置游戏手柄组合键以及麦克风绑定的模式和 Discord 按键
+Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any imported bindings are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	将手柄绑定恢复为 RSOverlay 的默认值（SteamVR 记住的选择和导入的绑定都会被清除），同时重置游戏手柄组合键以及麦克风绑定的模式和 Discord 按键
 Controller vibration on clicks and grabs (0% = off)	点击和抓取时的手柄振动（0% = 关闭）
 Copy	复制
 Core	核心
@@ -224,7 +224,7 @@ How far you pull the trigger to click. Full click = only the trigger's own click
 How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.	你没在看的面板的刷新频率。调低可为游戏节省 GPU；调高则可以用余光看视频。
 Import	导入
 Import again	重新导入
-Import from XSOverlay	从 XSOverlay 导入
+Import settings	导入设置
 Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).	已移除导入的绑定：下次在 VR 中启动时会恢复 RSOverlay 自己的绑定（之后请重启 SteamVR）。
 In VR, toasts float in front of you:	在 VR 中，弹出通知会悬浮在你面前：
 In use: shown after your first dictation	使用中：首次语音输入后显示
@@ -323,7 +323,7 @@ Not available in this build	此版本不可用
 Not connected	未连接
 Not imported (no equivalent)	未导入（没有对应项）
 Not now	暂不
-Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.	不会更改 XSOverlay 或 SteamVR 中的任何内容。RSOverlay 的设置会先备份。
+Nothing in the other overlay or SteamVR is changed. RSOverlay's settings are backed up first.	不会更改另一个叠加层或 SteamVR 中的任何内容。RSOverlay 的设置会先备份。
 Nothing is shared yet: press the button above and pick a screen or window.	还没有共享任何内容：请点击上方按钮并选择一个屏幕或窗口。
 Nothing was changed.	没有做任何更改。
 Nothing was changed. You can get it from the release page instead.	没有做任何更改。你可以改为从发布页面获取。
@@ -429,7 +429,7 @@ Reset all bindings	重置所有绑定
 Reset all settings	重置所有设置
 Reset defaults	恢复默认
 Reset session stats	重置本次统计
-Resetting bindings also forgets the ones imported from XSOverlay.	重置绑定时，从 XSOverlay 导入的绑定也会一并清除。
+Resetting bindings also forgets the imported ones.	重置绑定时，导入的绑定也会一并清除。
 Resize handles on window edges	窗口边缘的调整大小手柄
 Resize the real window	调整真实窗口的大小
 Resizing · {0} cm wide	调整大小中 · 宽 {0} cm
@@ -646,10 +646,10 @@ Wrist opacity	手腕不透明度
 Wrist size	手腕大小
 Wrist toolbar	手腕工具栏
 Wrist toolbar buttons	手腕工具栏按钮
-XSOverlay found on this PC	在这台电脑上找到了 XSOverlay
-XSOverlay found: {0}.	找到 XSOverlay：{0}。
-XSOverlay's files aren't there any more	XSOverlay 的文件已不存在
-XSOverlay's settings weren't found on this PC.	在这台电脑上没有找到 XSOverlay 的设置。
+Settings from another overlay found	找到了另一个叠加层的设置
+Found from your previous overlay: {0}.	在你之前的叠加层中找到：{0}。
+The other overlay's files aren't there any more	另一个叠加层的文件已不存在
+No settings from another overlay were found on this PC.	在这台电脑上没有找到其他叠加层的设置。
 You can also drag a window's corner. Its bar docks it to a hand, your head or the room.	你也可以拖动窗口的角。它的栏可以把窗口停靠到手上、头部或房间中。
 You're set	一切就绪
 You're up to date.	已是最新版本。

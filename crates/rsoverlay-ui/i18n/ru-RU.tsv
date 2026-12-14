@@ -51,7 +51,7 @@ Black background with dark grey cards and controls	Чёрный фон с тём
 Block game input while pointing	Блокировать ввод в игру при наведении
 Brightness	Яркость
 Bring a window in	Принести окно
-Bring your settings and controller bindings over: Settings > Import from XSOverlay.	Перенесите свои настройки и привязки контроллеров: Настройки > Импорт из XSOverlay.
+Bring your settings and controller bindings over from the overlay you used before: Settings > Import settings.	Перенесите настройки и привязки контроллеров из оверлея, которым вы пользовались: Настройки > Импорт настроек.
 Budget	Бюджет
 Built-in	Встроенная
 Built-in colour theme	Встроенная цветовая тема
@@ -90,7 +90,7 @@ Compact wrist shows	Компактное запястье показывает
 Connected — showing on your profile	Подключено — отображается в вашем профиле
 Controller	Контроллер
 Controller bindings	Привязки контроллеров
-Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	Привязки контроллеров вернутся к значениям RSOverlay (выбор, запомненный SteamVR, и привязки, импортированные из XSOverlay, забываются), а также комбинации геймпада, режим привязки микрофона и клавиша Discord
+Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any imported bindings are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	Привязки контроллеров вернутся к значениям RSOverlay (выбор, запомненный SteamVR, и импортированные привязки забываются), а также комбинации геймпада, режим привязки микрофона и клавиша Discord
 Controller vibration on clicks and grabs (0% = off)	Вибрация контроллера при кликах и захвате (0% = выкл.)
 Copy	Копировать
 Core	Ядро
@@ -224,7 +224,7 @@ How far you pull the trigger to click. Full click = only the trigger's own click
 How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.	Как часто обновляются панели, на которые вы не смотрите. Ниже — больше GPU остаётся игре; повысьте, чтобы смотреть видео боковым зрением.
 Import	Импорт
 Import again	Импортировать снова
-Import from XSOverlay	Импорт из XSOverlay
+Import settings	Импорт настроек
 Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).	Импортированные привязки удалены: собственные привязки RSOverlay вернутся при следующем запуске в VR (затем перезапустите SteamVR).
 In VR, toasts float in front of you:	В VR тосты появляются перед вами:
 In use: shown after your first dictation	Используется: появится после первой диктовки
@@ -323,7 +323,7 @@ Not available in this build	Недоступно в этой сборке
 Not connected	Не подключено
 Not imported (no equivalent)	Не импортировано (нет аналога)
 Not now	Не сейчас
-Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.	Ничего в XSOverlay и SteamVR не меняется. Сначала создаётся резервная копия настроек RSOverlay.
+Nothing in the other overlay or SteamVR is changed. RSOverlay's settings are backed up first.	Ничего в другом оверлее и SteamVR не меняется. Сначала создаётся резервная копия настроек RSOverlay.
 Nothing is shared yet: press the button above and pick a screen or window.	Пока ничего не транслируется: нажмите кнопку выше и выберите экран или окно.
 Nothing was changed.	Ничего не изменилось.
 Nothing was changed. You can get it from the release page instead.	Ничего не изменилось. Вместо этого можно скачать со страницы релиза.
@@ -429,7 +429,7 @@ Reset all bindings	Сбросить все привязки
 Reset all settings	Сбросить все настройки
 Reset defaults	Сбросить по умолчанию
 Reset session stats	Сбросить статистику сеанса
-Resetting bindings also forgets the ones imported from XSOverlay.	Сброс привязок также забывает импортированные из XSOverlay.
+Resetting bindings also forgets the imported ones.	Сброс привязок также забывает импортированные.
 Resize handles on window edges	Маркеры размера на краях окон
 Resize the real window	Менять размер настоящего окна
 Resizing · {0} cm wide	Размер · ширина {0} см
@@ -646,10 +646,10 @@ Wrist opacity	Прозрачность запястья
 Wrist size	Размер запястья
 Wrist toolbar	Тулбар запястья
 Wrist toolbar buttons	Кнопки тулбара запястья
-XSOverlay found on this PC	XSOverlay найден на этом ПК
-XSOverlay found: {0}.	XSOverlay найден: {0}.
-XSOverlay's files aren't there any more	Файлов XSOverlay там больше нет
-XSOverlay's settings weren't found on this PC.	Настройки XSOverlay на этом ПК не найдены.
+Settings from another overlay found	Найдены настройки другого оверлея
+Found from your previous overlay: {0}.	Найдено в вашем прежнем оверлее: {0}.
+The other overlay's files aren't there any more	Файлов другого оверлея там больше нет
+No settings from another overlay were found on this PC.	Настройки другого оверлея на этом ПК не найдены.
 You can also drag a window's corner. Its bar docks it to a hand, your head or the room.	Можно также потянуть за угол окна. Его полоса привязывает окно к руке, голове или комнате.
 You're set	Всё готово
 You're up to date.	У вас последняя версия.

@@ -67,19 +67,19 @@ impl XsoImport {
     pub fn card(&mut self, ui: &mut egui::Ui, accent: egui::Color32) {
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
-            crate::views::card_header(ui, icons::LOAD, "Import from XSOverlay", accent);
+            crate::views::card_header(ui, icons::LOAD, "Import settings", accent);
             ui.add_space(6.0);
             match self.state.clone() {
                 State::Unknown | State::NotFound => {
-                    ui.label(theme::body_muted(tr("XSOverlay's settings weren't found on this PC.")));
+                    ui.label(theme::body_muted(tr("No settings from another overlay were found on this PC.")));
                     ui.add_space(4.0);
                     if ui.button(tr("Check again")).clicked() {
                         self.request = Some(Request::Recheck);
                     }
                 }
                 State::Found { summary } => {
-                    ui.label(egui::RichText::new(tf("XSOverlay found: {0}.", &[&summary])).color(theme::fg_primary()).size(theme::SIZE_BODY));
-                    ui.label(theme::caption(tr("Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.")));
+                    ui.label(egui::RichText::new(tf("Found from your previous overlay: {0}.", &[&summary])).color(theme::fg_primary()).size(theme::SIZE_BODY));
+                    ui.label(theme::caption(tr("Nothing in the other overlay or SteamVR is changed. RSOverlay's settings are backed up first.")));
                     ui.add_space(6.0);
                     ui.horizontal(|ui| {
                         if ui.button(tr("Import")).clicked() {
@@ -183,8 +183,8 @@ mod tests {
         let c = ctx();
         let mut x = XsoImport::default();
         let texts = frame(&c, &mut x, 0.0, vec![]);
-        assert!(texts.iter().any(|(t, _)| t.contains("weren't found")));
-        assert!(!texts.iter().any(|(t, _)| t == "Import"), "no Import without XSOverlay");
+        assert!(texts.iter().any(|(t, _)| t.contains("were found on this PC")));
+        assert!(!texts.iter().any(|(t, _)| t == "Import"), "no Import without the other overlay's files");
         click(&c, &mut x, "Check again", 1.0);
         assert_eq!(x.take_request(), Some(Request::Recheck));
         assert_eq!(x.take_request(), None);
@@ -196,7 +196,7 @@ mod tests {
         let mut x = XsoImport::default();
         x.demo("found");
         let texts = frame(&c, &mut x, 0.0, vec![]);
-        assert!(texts.iter().any(|(t, _)| t.starts_with("XSOverlay found")));
+        assert!(texts.iter().any(|(t, _)| t.starts_with("Found from your previous overlay")));
         assert_eq!(x.take_request(), None, "showing the card imports nothing");
         click(&c, &mut x, "Not now", 1.0);
         assert!(x.not_now);

@@ -282,7 +282,7 @@ fn pct(x: f32) -> String {
 /// copied to (None = don't import it).
 pub fn import_settings(json: &str, cfg: &mut Config, backgrounds: Option<&Path>, report: &mut Report) {
     let Ok(v) = serde_json::from_str::<Value>(json) else {
-        report.notes.push("XSOverlay's settings file couldn't be read".into());
+        report.notes.push("The other overlay's settings file couldn't be read".into());
         return;
     };
     if !v.is_object() {
@@ -389,7 +389,7 @@ pub fn import_settings(json: &str, cfg: &mut Config, backgrounds: Option<&Path>,
                 a.wrist_background = name.clone();
                 report.settings.push(format!("Wrist background: {name}"));
             }
-            None => report.notes.push("The wrist background image from XSOverlay wasn't found, so it wasn't copied".into()),
+            None => report.notes.push("The wrist background image wasn't found, so it wasn't copied".into()),
         }
     }
     // Night light. Hours are 12 h + an AM/PM flag.
@@ -439,7 +439,7 @@ pub fn import_settings(json: &str, cfg: &mut Config, backgrounds: Option<&Path>,
     skip(&["WristOffsets", "WristRotation", "WristScale"], "Wrist position, rotation and size (RSOverlay mounts and sizes the wrist its own way; grab it to move it)");
     skip(&["GrabSensitivity", "PushSpeed", "ScaleSpeed", "PositionDampening", "RotationDampening", "SmartRollAngle"], "Grab, push and scale speeds, dampening and smart roll (different scales; Settings \u{203a} VR panels has Grab smoothing)");
     skip(&["InputMethod"], "Input method (mouse or touch: pick it in Settings \u{203a} Window input)");
-    skip(&["KeyboardSoundpackName", "KeyboardSoundpackIndex"], "Keyboard sound pack (XSOverlay's packs aren't compatible; RSOverlay reads WAV packs from its sounds folder)");
+    skip(&["KeyboardSoundpackName", "KeyboardSoundpackIndex"], "Keyboard sound pack (its packs aren't compatible; RSOverlay reads WAV packs from its sounds folder)");
     skip(&["KeyboardFormat", "ForceJISKeyboard", "FavoriteLayout"], "Keyboard layout (RSOverlay follows the Windows layout of the focused window)");
     skip(&["NotificationScale"], "Notification scale (Settings \u{203a} Notifications has its own size)");
     skip(&["CurvedOverlays", "OverlayCurveBias", "OverlayDefaultScale"], "Default curve and scale for new windows (set per panel in RSOverlay)");
@@ -630,7 +630,7 @@ pub fn translate_profile(json: &str, hint: &str) -> Result<Translated, String> {
         .and_then(Value::as_object)
         .and_then(|b| b.iter().find(|(k, _)| k.eq_ignore_ascii_case("/actions/xsoverlay")))
         .map(|(_, s)| s)
-        .ok_or("no XSOverlay bindings in it")?;
+        .ok_or("no controller bindings in it")?;
     let sources = set.get("sources").and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[]);
 
     // (built source index source of the stick fallback?) pass 1: collect.
@@ -735,8 +735,8 @@ pub fn translate_profile(json: &str, hint: &str) -> Result<Translated, String> {
     let hands = ["left", "right"];
     let doc = json!({
         "controller_type": ctype,
-        "name": "RSOverlay (imported from XSOverlay)",
-        "description": "Your XSOverlay controller bindings, mapped to RSOverlay's actions",
+        "name": "RSOverlay (imported)",
+        "description": "Your imported controller bindings, mapped to RSOverlay's actions",
         "bindings": {
             "/actions/rsoverlay": {
                 "sources": src_json,
@@ -1211,7 +1211,7 @@ mod tests {
         // a type RSOverlay has no default for is listed in the manifest
         // (here: touch was never written, so it's new).
         let k: Value = serde_json::from_str(&std::fs::read_to_string(steamvr.join("bindings_knuckles.json")).unwrap()).unwrap();
-        assert_eq!(k["name"], "RSOverlay (imported from XSOverlay)");
+        assert_eq!(k["name"], "RSOverlay (imported)");
         let m: Value = serde_json::from_str(&std::fs::read_to_string(steamvr.join("actions.json")).unwrap()).unwrap();
         let listed: Vec<&str> = m["default_bindings"].as_array().unwrap().iter().map(|d| d["controller_type"].as_str().unwrap()).collect();
         assert_eq!(listed.iter().filter(|t| **t == "oculus_touch").count(), 1);

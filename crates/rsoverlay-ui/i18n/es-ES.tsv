@@ -51,7 +51,7 @@ Black background with dark grey cards and controls	Fondo negro con tarjetas y co
 Block game input while pointing	Bloquear la entrada del juego al apuntar
 Brightness	Brillo
 Bring a window in	Traer una ventana
-Bring your settings and controller bindings over: Settings > Import from XSOverlay.	Trae tus ajustes y asignaciones del mando: Ajustes > Importar de XSOverlay.
+Bring your settings and controller bindings over from the overlay you used before: Settings > Import settings.	Trae tus ajustes y asignaciones del mando desde el overlay que usabas: Ajustes > Importar ajustes.
 Budget	Límite
 Built-in	Integrado
 Built-in colour theme	Tema de color integrado
@@ -90,7 +90,7 @@ Compact wrist shows	La muñeca compacta muestra
 Connected — showing on your profile	Conectado: se muestra en tu perfil
 Controller	Mando
 Controller bindings	Asignación del mando
-Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any bindings imported from XSOverlay are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	La asignación del mando vuelve a la de RSOverlay (se olvida la elección guardada de SteamVR y las asignaciones importadas de XSOverlay), además de las combinaciones del gamepad y el modo y la tecla de Discord del botón del micro
+Controller bindings back to RSOverlay's defaults (SteamVR's remembered choice and any imported bindings are forgotten), plus the gamepad chords and the mic binding's mode and Discord key	La asignación del mando vuelve a la de RSOverlay (se olvida la elección guardada de SteamVR y las asignaciones importadas), además de las combinaciones del gamepad y el modo y la tecla de Discord del botón del micro
 Controller vibration on clicks and grabs (0% = off)	Vibración del mando al hacer clic y agarrar (0% = desactivada)
 Copy	Copiar
 Core	Núcleo
@@ -224,7 +224,7 @@ How far you pull the trigger to click. Full click = only the trigger's own click
 How often panels you aren't looking at refresh. Lower saves GPU for your game; raise it to watch a video out of the corner of your eye.	Con qué frecuencia se actualizan los paneles que no miras. Menos ahorra GPU para tu juego; súbelo para ver un vídeo por el rabillo del ojo.
 Import	Importar
 Import again	Importar de nuevo
-Import from XSOverlay	Importar de XSOverlay
+Import settings	Importar ajustes
 Imported bindings removed: RSOverlay's own are back the next time it starts in VR (then restart SteamVR).	Asignaciones importadas eliminadas: las propias de RSOverlay vuelven la próxima vez que arranque en VR (reinicia SteamVR después).
 In VR, toasts float in front of you:	En VR, los avisos flotan frente a ti:
 In use: shown after your first dictation	En uso: se muestra tras tu primer dictado
@@ -323,7 +323,7 @@ Not available in this build	No disponible en esta versión
 Not connected	Sin conexión
 Not imported (no equivalent)	No importado (sin equivalente)
 Not now	Ahora no
-Nothing in XSOverlay or SteamVR is changed. RSOverlay's settings are backed up first.	No se cambia nada en XSOverlay ni en SteamVR. Antes se hace una copia de los ajustes de RSOverlay.
+Nothing in the other overlay or SteamVR is changed. RSOverlay's settings are backed up first.	No se cambia nada en el otro overlay ni en SteamVR. Antes se hace una copia de los ajustes de RSOverlay.
 Nothing is shared yet: press the button above and pick a screen or window.	Aún no se comparte nada: pulsa el botón de arriba y elige una pantalla o ventana.
 Nothing was changed.	No se cambió nada.
 Nothing was changed. You can get it from the release page instead.	No se cambió nada. Puedes obtenerla en la página de la versión.
@@ -429,7 +429,7 @@ Reset all bindings	Restablecer todas las asignaciones
 Reset all settings	Restablecer todos los ajustes
 Reset defaults	Restablecer valores
 Reset session stats	Reiniciar estadísticas de sesión
-Resetting bindings also forgets the ones imported from XSOverlay.	Al restablecer las asignaciones también se olvidan las importadas de XSOverlay.
+Resetting bindings also forgets the imported ones.	Al restablecer las asignaciones también se olvidan las importadas.
 Resize handles on window edges	Tiradores de tamaño en los bordes de ventana
 Resize the real window	Cambiar el tamaño de la ventana real
 Resizing · {0} cm wide	Cambiando tamaño · {0} cm de ancho
@@ -646,10 +646,10 @@ Wrist opacity	Opacidad de la muñeca
 Wrist size	Tamaño de la muñeca
 Wrist toolbar	Barra de muñeca
 Wrist toolbar buttons	Botones de la barra de muñeca
-XSOverlay found on this PC	XSOverlay encontrado en este PC
-XSOverlay found: {0}.	XSOverlay encontrado: {0}.
-XSOverlay's files aren't there any more	Los archivos de XSOverlay ya no están
-XSOverlay's settings weren't found on this PC.	No se encontraron los ajustes de XSOverlay en este PC.
+Settings from another overlay found	Ajustes de otro overlay encontrados
+Found from your previous overlay: {0}.	Encontrado en tu overlay anterior: {0}.
+The other overlay's files aren't there any more	Los archivos del otro overlay ya no están
+No settings from another overlay were found on this PC.	No se encontraron ajustes de otro overlay en este PC.
 You can also drag a window's corner. Its bar docks it to a hand, your head or the room.	También puedes arrastrar la esquina de una ventana. Su barra la ancla a una mano, a tu cabeza o a la sala.
 You're set	Todo listo
 You're up to date.	Estás al día.
