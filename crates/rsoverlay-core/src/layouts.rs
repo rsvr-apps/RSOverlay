@@ -16,8 +16,13 @@ pub const SLOTS: usize = 8;
 pub struct LayoutPanel {
     /// "window" | "monitor" | "widgets"
     pub kind: String,
-    /// Window title at save time (matched on load: exact, then prefix).
+    /// Window title at save time (matched on load with [`Self::app`]:
+    /// see [`crate::window_match`]).
     pub title: String,
+    /// The program the window belongs to (`Discord.exe`), so it's found
+    /// again when its title changes. Empty in layouts saved before.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub app: String,
     pub monitor: u32,
     /// Widget slugs for a tab group (`system`, `volume`, …).
     pub widgets: Vec<String>,

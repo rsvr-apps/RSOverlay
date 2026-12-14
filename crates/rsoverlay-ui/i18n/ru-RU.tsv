@@ -788,3 +788,4 @@ SteamVR switched it; {0} is the default again.	SteamVR переключил ег
 Switching back to {0} failed: {1}	Не удалось вернуть {0}: {1}
 To change them, pick another device in the Volume card or in Windows' sound settings.	Чтобы сменить их, выберите другое устройство в карточке «Громкость» или в настройках звука Windows.
 learning your choice	запоминает ваш выбор
+Waiting for {0} to open	Ожидание, пока откроется {0}

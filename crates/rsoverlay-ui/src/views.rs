@@ -295,13 +295,33 @@ const TOAST_SLIDE: f32 = 320.0;
 const TOAST_EXIT: Duration = Duration::from_millis(220);
 
 /// One entry in the scrollable notification history. Tracks the arrival
-/// instant so we can render a relative "5m ago" timestamp rather than
+/// time so we can render a relative "5m ago" timestamp rather than
 /// clock time, which is more actionable in VR where you'd otherwise
 /// have to subtract.
 #[derive(Clone)]
 struct HistoryEntry {
     n: Notification,
-    received: Instant,
+    /// Unix seconds it arrived (shown as "5m ago"; saved across restarts).
+    unix: u64,
+}
+
+/// Notifications older than this aren't brought back after a restart.
+const HISTORY_KEEP_S: u64 = 3 * 24 * 3600;
+/// The history keeps this many notifications.
+const MAX_HISTORY: usize = 50;
+/// A saved notification keeps its picture only up to this size (base64
+/// text); bigger ones come back without it.
+const HISTORY_ICON_MAX: usize = 64 * 1024;
+
+fn unix_now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
+}
+
+/// One saved history line.
+#[derive(serde::Serialize, serde::Deserialize)]
+struct SavedEntry {
+    unix: u64,
+    n: Notification,
 }
 
 /// Mouse interaction reported by the mirror this frame. Coordinates are in
@@ -639,6 +659,8 @@ pub struct DevView {
     tint: [f32; 4],
     last_frame_time: Option<f64>,
     history: VecDeque<HistoryEntry>,
+    /// Bumped whenever the history changes (the app saves it then).
+    history_gen: u64,
     notifications_received: u64,
     media: Option<MediaInfo>,
     demo_media: bool,
@@ -793,6 +815,7 @@ impl Default for DevView {
             tint: [1.0; 4],
             last_frame_time: None,
             history: VecDeque::new(),
+            history_gen: 0,
             notifications_received: 0,
             media: None,
             demo_media: false,
@@ -824,8 +847,8 @@ impl DevView {
     }
 
     pub fn push_notification(&mut self, n: Notification) {
-        const MAX_HISTORY: usize = 50;
         self.notifications_received += 1;
+        self.history_gen += 1;
         // Muted app: keep it in history, but no toast, sound or badge.
         let muted = !n.source_app.is_empty() && self.notif.muted.contains(&n.source_app);
         // Focus mode: same, but it still counts as unread for later.
@@ -833,7 +856,7 @@ impl DevView {
             self.unread += 1;
         }
         if muted || self.focus_mode {
-            self.history.push_back(HistoryEntry { n, received: Instant::now() });
+            self.history.push_back(HistoryEntry { n, unix: unix_now() });
             while self.history.len() > MAX_HISTORY {
                 self.history.pop_front();
             }
@@ -848,7 +871,7 @@ impl DevView {
         let expires = Instant::now() + Duration::from_secs_f32(timeout);
         self.history.push_back(HistoryEntry {
             n: n.clone(),
-            received: Instant::now(),
+            unix: unix_now(),
         });
         while self.history.len() > MAX_HISTORY {
             self.history.pop_front();
@@ -959,9 +982,59 @@ impl DevView {
         self.paint_toasts(ctx, accent, 8.0, egui::Align2::CENTER_TOP, 0.0, width);
     }
 
+    /// How many notifications the history holds.
+    pub fn history_len(&self) -> usize {
+        self.history.len()
+    }
+
+    /// Changes whenever the notification history does.
+    pub fn history_generation(&self) -> u64 {
+        self.history_gen
+    }
+
+    /// The notification history as text to keep across a restart: one
+    /// JSON object per line, oldest first. Big pictures are left out.
+    pub fn history_text(&self) -> String {
+        let mut out = String::new();
+        for h in &self.history {
+            let mut n = h.n.clone();
+            if n.icon.len() > HISTORY_ICON_MAX {
+                n.icon = String::new();
+                n.use_base64_icon = false;
+            }
+            if let Ok(line) = serde_json::to_string(&SavedEntry { unix: h.unix, n }) {
+                out.push_str(&line);
+                out.push('\n');
+            }
+        }
+        out
+    }
+
+    /// Bring back a history saved by [`Self::history_text`]: no toasts,
+    /// sounds or unread count, and nothing older than three days.
+    /// Unreadable lines are skipped.
+    pub fn restore_history(&mut self, text: &str, now_unix: u64) {
+        let saved: Vec<SavedEntry> = text
+            .lines()
+            .filter_map(|l| serde_json::from_str::<SavedEntry>(l).ok())
+            .filter(|e| e.unix <= now_unix && now_unix - e.unix <= HISTORY_KEEP_S)
+            .collect();
+        let old: Vec<HistoryEntry> = saved
+            .into_iter()
+            .map(|e| HistoryEntry { unix: e.unix, n: e.n })
+            .collect();
+        for h in old.into_iter().rev() {
+            self.history.push_front(h);
+        }
+        while self.history.len() > MAX_HISTORY {
+            self.history.pop_front();
+        }
+    }
+
     pub fn clear_all_notifications(&mut self) {
         self.toasts.clear();
         self.history.clear();
+        self.history_gen += 1;
         self.unread = 0;
     }
 
@@ -3580,7 +3653,8 @@ fn history_card(
 
 /// One history line. Returns true when "Mute <app>" was clicked.
 fn history_entry_row(ui: &mut egui::Ui, entry: &HistoryEntry, muted: &[String]) -> bool {
-    let rel = relative_time(entry.received.elapsed());
+    // Wall-clock: entries from before a reboot predate any `Instant`.
+    let rel = relative_time_secs(unix_now().saturating_sub(entry.unix));
     let app = entry.n.source_app.as_str();
     let mut mute = false;
     ui.vertical(|ui| {
@@ -4208,6 +4282,76 @@ mod search_integration_tests {
                 assert!(SettingsTab::of_card(cap).is_some(), "{cap}");
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod history_tests {
+    use super::*;
+
+    fn note(title: &str) -> Notification {
+        Notification { title: title.into(), source_app: "VRCX".into(), ..Default::default() }
+    }
+
+    #[test]
+    fn history_comes_back_after_a_restart_without_toasts() {
+        let mut before = DevView::default();
+        before.push_notification(note("first"));
+        before.push_notification(note("second"));
+        let text = before.history_text();
+        let mut after = DevView::default();
+        after.restore_history(&text, unix_now() + 60);
+        let titles: Vec<&str> = after.history.iter().map(|h| h.n.title.as_str()).collect();
+        assert_eq!(titles, ["first", "second"], "same order, oldest first");
+        assert!(after.toasts.is_empty(), "no toasts for old news");
+        assert_eq!(after.unread, 0);
+        let ago = unix_now() - after.history[0].unix;
+        assert!(ago <= 1, "keeps when it came: {ago}");
+    }
+
+    #[test]
+    fn old_and_unreadable_lines_are_dropped() {
+        let mut d = DevView::default();
+        d.push_notification(note("today"));
+        let mut text = d.history_text();
+        text.push_str("not json\n");
+        let now = unix_now();
+        let mut later = DevView::default();
+        later.restore_history(&text, now + HISTORY_KEEP_S + 10);
+        assert!(later.history.is_empty(), "older than three days");
+        let mut soon = DevView::default();
+        soon.restore_history(&text, now + 5);
+        assert_eq!(soon.history.len(), 1);
+    }
+
+    #[test]
+    fn big_pictures_are_not_saved_and_the_cap_holds() {
+        let mut d = DevView::default();
+        let mut big = note("big");
+        big.use_base64_icon = true;
+        big.icon = "A".repeat(HISTORY_ICON_MAX + 1);
+        d.push_notification(big);
+        let mut back = DevView::default();
+        back.restore_history(&d.history_text(), unix_now());
+        assert!(back.history[0].n.icon.is_empty() && !back.history[0].n.use_base64_icon);
+        for i in 0..MAX_HISTORY {
+            back.push_notification(note(&format!("n{i}")));
+        }
+        back.restore_history(&d.history_text(), unix_now());
+        assert_eq!(back.history.len(), MAX_HISTORY);
+        assert_eq!(back.history.back().unwrap().n.title, format!("n{}", MAX_HISTORY - 1), "newest kept");
+    }
+
+    #[test]
+    fn clearing_changes_the_generation() {
+        let mut d = DevView::default();
+        let g = d.history_generation();
+        d.push_notification(note("x"));
+        assert_ne!(d.history_generation(), g);
+        let g = d.history_generation();
+        d.clear_all_notifications();
+        assert_ne!(d.history_generation(), g);
+        assert!(d.history_text().is_empty());
     }
 }
 

@@ -768,6 +768,19 @@ mod imp {
         crop: window_panel::CropRect,
         /// Crop mode: the panel shows the whole window with the crop outlined.
         crop_edit: bool,
+        /// The program the window belongs to (`Discord.exe`), to find it
+        /// again; empty for monitors and widgets.
+        app: String,
+        /// Its window is closed (or not open yet): the panel keeps its
+        /// place and waits for the app to open it again.
+        waiting: Option<Waiting>,
+    }
+
+    /// What a panel without its window is waiting for.
+    struct Waiting {
+        title: String,
+        /// Where the real window goes on the desktop when it's back.
+        desktop: Option<rsoverlay_core::layouts::DesktopPlace>,
     }
 
     impl WinOverlay {
@@ -878,9 +891,37 @@ mod imp {
         let _ = overlay.set_transform_absolute(panel.handle, &from_affine(&world));
         panel.set_visible(overlay, true);
         info!("window overlay opened: {}", src.label());
-        Ok(WinOverlay {
+        let app = match &src {
+            rsoverlay_ui::views::CaptureSource::Window { hwnd, .. } => rsoverlay_capture::window::window_app(*hwnd).unwrap_or_default(),
+            _ => String::new(),
+        };
+        Ok(WinOverlay { mirror: Some(mirror), icon, app, ..bare_win(panel, seq, world) })
+    }
+
+    /// A window panel whose window isn't open (yet): it holds the place
+    /// and shows "Waiting for … to open" until the app opens it.
+    fn open_waiting(
+        overlay: &rsoverlay_openvr::Overlay<'_>,
+        gpu: &GpuCtx,
+        seq: u32,
+        app: &str,
+        title: &str,
+        desktop: Option<rsoverlay_core::layouts::DesktopPlace>,
+        world: Affine3A,
+    ) -> Result<WinOverlay> {
+        let key = format!("rsoverlay.win.{seq}");
+        let mut panel = VrPanel::new(overlay, gpu, &key, title, WIN_TEX, WIN_PPP, WIN_WIDTH_M, 0.0)?;
+        let _ = overlay.set_transform_absolute(panel.handle, &from_affine(&world));
+        panel.set_visible(overlay, true);
+        info!("window overlay waiting for {title:?} ({app})");
+        Ok(WinOverlay { app: app.to_string(), waiting: Some(Waiting { title: title.to_string(), desktop }), ..bare_win(panel, seq, world) })
+    }
+
+    /// A panel's state before it shows anything.
+    fn bare_win(panel: VrPanel, seq: u32, world: Affine3A) -> WinOverlay {
+        WinOverlay {
             panel,
-            mirror: Some(mirror),
+            mirror: None,
             widgets: None,
             attach: Attach::World,
             world,
@@ -888,7 +929,7 @@ mod imp {
             last_hit: None,
             input_blocked: false,
             blocked_checked: None,
-            icon,
+            icon: None,
             down: None,
             wheel_acc: 0.0,
             hwheel_acc: 0.0,
@@ -907,7 +948,9 @@ mod imp {
             aspect_adopt_until: f64::NEG_INFINITY,
             crop: window_panel::CropRect::FULL,
             crop_edit: false,
-        })
+            app: String::new(),
+            waiting: None,
+        }
     }
 
     fn attach_slug(a: Attach) -> &'static str {
@@ -940,7 +983,10 @@ mod imp {
                         rsoverlay_ui::views::CaptureSource::Monitor(i) => ("monitor", String::new(), *i, Vec::new()),
                         rsoverlay_ui::views::CaptureSource::Window { title, .. } => ("window", title.clone(), 0, Vec::new()),
                     },
-                    _ => ("widgets", String::new(), 0, Vec::new()),
+                    _ => match &w.waiting {
+                        Some(wt) => ("window", wt.title.clone(), 0, Vec::new()),
+                        None => ("widgets", String::new(), 0, Vec::new()),
+                    },
                 };
                 let pose = match w.rel {
                     Some((_, rel)) => rel,
@@ -949,6 +995,7 @@ mod imp {
                 LayoutPanel {
                     kind: kind.into(),
                     title,
+                    app: w.app.clone(),
                     monitor,
                     widgets,
                     attach: attach_slug(w.attach).into(),
@@ -966,7 +1013,8 @@ mod imp {
                         .as_ref()
                         .and_then(|m| m.window_hwnd())
                         .and_then(rsoverlay_capture::window::window_placement)
-                        .map(|(x, y, w, h, maximized)| rsoverlay_core::layouts::DesktopPlace { x, y, w, h, maximized }),
+                        .map(|(x, y, w, h, maximized)| rsoverlay_core::layouts::DesktopPlace { x, y, w, h, maximized })
+                        .or_else(|| w.waiting.as_ref().and_then(|wt| wt.desktop)),
                 }
             })
             .collect();
@@ -975,6 +1023,70 @@ mod imp {
             saved_unix: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()),
             panels,
             keyboard: kb.map(|(p, width)| KeyboardPose { pose: from_affine(&p).m, width }),
+        }
+    }
+
+    /// Where a saved panel goes now: its attachment, the device it rides
+    /// (head or a hand), its pose (device-local when it rides one) and
+    /// its world pose this frame.
+    fn saved_place(
+        p: &rsoverlay_core::layouts::LayoutPanel,
+        hands: (Option<u32>, Option<u32>),
+        hmd: Option<&HmdMatrix34_t>,
+        controllers: &[rsoverlay_openvr::Controller],
+    ) -> (Attach, Option<u32>, Affine3A, Affine3A) {
+        let pose = to_affine(&HmdMatrix34_t { m: p.pose });
+        let attach = attach_from_slug(&p.attach);
+        let dev = match attach {
+            Attach::World => None,
+            Attach::Head => Some(0),
+            Attach::LeftHand => hands.0,
+            Attach::RightHand => hands.1,
+        };
+        // Relative poses need a world fallback for the first frame /
+        // a missing device.
+        let world = dev.and_then(|d| device_pose(d, hmd, controllers)).map_or(pose, |d| d * pose);
+        (attach, dev, pose, world)
+    }
+
+    /// Give an open panel a saved panel's place (from [`saved_place`])
+    /// and look: width, opacity, pin, crop, curvature. A head / hand
+    /// panel whose device isn't tracked stays where it opened.
+    fn apply_saved(
+        overlay: &rsoverlay_openvr::Overlay<'_>,
+        w: &mut WinOverlay,
+        p: &rsoverlay_core::layouts::LayoutPanel,
+        attach: Attach,
+        dev: Option<u32>,
+        pose: Affine3A,
+        world: Affine3A,
+    ) {
+        w.panel.set_width(overlay, p.width);
+        match (attach, dev) {
+            (Attach::World, _) => {
+                if overlay.set_transform_absolute(w.panel.handle, &from_affine(&world)).is_ok() {
+                    w.world = world;
+                }
+            }
+            (_, Some(d)) => {
+                if overlay.set_transform_device_relative(w.panel.handle, d, &from_affine(&pose)).is_ok() {
+                    w.rel = Some((d, pose));
+                    w.attach = attach;
+                    w.world = world;
+                }
+            }
+            (_, None) => {}
+        }
+        w.opacity = p.opacity.unwrap_or(1.0).clamp(window_panel::MIN_CONTENT_OPACITY, 1.0);
+        w.pinned = p.pinned;
+        w.smooth = p.smooth;
+        w.no_snap = p.no_snap;
+        if let Some(c) = p.crop {
+            w.crop = window_panel::CropRect::from_array(c);
+        }
+        if let Some(c) = p.curvature.filter(|c| *c > 0.0) {
+            w.curvature = c.min(1.0);
+            let _ = overlay.set_curvature(w.panel.handle, w.curvature);
         }
     }
 
@@ -989,36 +1101,7 @@ mod imp {
         let mut panel = VrPanel::new(overlay, gpu, &key, "RSOverlay Widget", WID_TEX, WID_PPP, WID_WIDTH_M, 0.0)?;
         overlay.set_transform_absolute(panel.handle, &from_affine(&world)).ok();
         panel.set_visible(overlay, true);
-        Ok(WinOverlay {
-            panel,
-            mirror: None,
-            widgets: Some((tabs, 0)),
-            attach: Attach::World,
-            world,
-            rel: None,
-            last_hit: None,
-            input_blocked: false,
-            blocked_checked: None,
-            icon: None,
-            down: None,
-            wheel_acc: 0.0,
-            hwheel_acc: 0.0,
-            touching: false,
-            toolbar_seen: f64::NEG_INFINITY,
-            seq,
-            group: None,
-            opacity: 1.0,
-            pinned: false,
-            curvature: 0.0,
-            smooth: false,
-            no_snap: false,
-            res: ResSettle::default(),
-            content_frac: 1.0,
-            aspect: None,
-            aspect_adopt_until: f64::NEG_INFINITY,
-            crop: window_panel::CropRect::FULL,
-            crop_edit: false,
-        })
+        Ok(WinOverlay { widgets: Some((tabs, 0)), ..bare_win(panel, seq, world) })
     }
 
     /// Current world pose of a tracked device: 0 = HMD, else a controller.
@@ -1231,6 +1314,7 @@ mod imp {
         crate::preview::xso_startup(&mut dev_view);
         info!("elevated: {}", dev_view.elevated);
         dev_view.dock_layout = true;
+        let mut notif_history = crate::notif_history::NotifHistory::open(&mut dev_view);
         // VR mode persists like the desktop modes: edits in the headset
         // survive a restart, hand-edits to config.toml hot-reload.
         let mut persister = crate::preview::ConfigPersister::new(config_path.clone(), config.clone());
@@ -1491,6 +1575,11 @@ mod imp {
         // Lost monitor captures are made again once a second (owner: after
         // a UAC prompt every desktop window stayed empty).
         let mut capture_retry = Instant::now();
+        // Waiting panels look for their window this often.
+        let mut reattach_scan = Instant::now();
+        // Every window's last place (window-places.toml).
+        let places_path = rsoverlay_core::window_match::WindowPlaces::path();
+        let mut places = rsoverlay_core::window_match::WindowPlaces::load(&places_path);
         // Session stats: cable turns, distance walked (raw tracking space,
         // sampled ~30 Hz), dropped / reprojected frames (read with the
         // frame timings above). Fixed-size state, nothing allocated.
@@ -3585,6 +3674,22 @@ mod imp {
             }
             if capture_retry.elapsed() >= Duration::from_secs(1) {
                 capture_retry = Instant::now();
+                // A window that closed: its panel stays where it is and
+                // waits for the app to open the window again.
+                for w in wins.iter_mut() {
+                    let Some(m) = w.mirror.take_if(|m| m.ended()) else { continue };
+                    let title = m.source.label();
+                    if let (Some(b), Some(inj), Some(g)) = (w.down.take(), injector.as_ref(), m.geom()) {
+                        let (x, y) = w.last_hit.unwrap_or((0, 0));
+                        let _ = inj.button(&g, x, y, b, false);
+                    }
+                    m.shutdown(&mut w.panel.egui);
+                    w.last_hit = None;
+                    w.crop_edit = false;
+                    info!("window {}: {title:?} closed; waiting for it to open again", w.seq);
+                    w.waiting = Some(Waiting { title, desktop: None });
+                    w.panel.last_render = f64::NEG_INFINITY;
+                }
                 for w in wins.iter_mut() {
                     let Some(src) = w.mirror.as_ref().filter(|m| m.lost()).map(|m| m.source.clone()) else { continue };
                     // Fails while the secure desktop is still up; next second.
@@ -3593,6 +3698,51 @@ mod imp {
                         if let Some(old) = w.mirror.replace(m) {
                             old.shutdown(&mut w.panel.egui);
                         }
+                    }
+                }
+            }
+            if wins.iter().any(|w| w.waiting.is_some()) && reattach_scan.elapsed() >= Duration::from_secs(2) {
+                reattach_scan = Instant::now();
+                let shown: Vec<isize> = wins.iter().filter_map(|w| w.mirror.as_ref().and_then(|m| m.window_hwnd())).collect();
+                // Programs read fresh: Windows reuses window handles.
+                let mut free: Vec<(isize, String, Option<String>)> = rsoverlay_capture::enumerate_windows()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|w| !shown.contains(&w.hwnd))
+                    .map(|w| (w.hwnd, w.title, rsoverlay_capture::window::window_app(w.hwnd)))
+                    .collect();
+                for w in wins.iter_mut() {
+                    let Some(wt) = &w.waiting else { continue };
+                    let cands: Vec<rsoverlay_core::window_match::Candidate> = free
+                        .iter()
+                        .map(|(h, t, a)| rsoverlay_core::window_match::Candidate { id: *h, app: a.as_deref(), title: t })
+                        .collect();
+                    let Some(hwnd) = rsoverlay_core::window_match::best_match(&w.app, &wt.title, &cands) else { continue };
+                    let Some((_, title, app)) = free.iter().find(|(h, ..)| *h == hwnd).cloned() else { continue };
+                    let src = rsoverlay_ui::views::CaptureSource::Window { hwnd, title: title.clone() };
+                    rsoverlay_capture::window::restore_quietly(hwnd);
+                    match GpuMirror::start(&gpu, &mut w.panel.egui, src.clone()) {
+                        Ok(m) => {
+                            info!("window {}: {:?} is back as {title:?}", w.seq, wt.title);
+                            if let Some(d) = wt.desktop {
+                                match rsoverlay_capture::window::set_window_placement(hwnd, d.x, d.y, d.w, d.h, d.maximized) {
+                                    Ok(()) => w.aspect_adopt_until = time + 3.0,
+                                    Err(e) => warn!("put {title:?} back on the desktop: {e:#}"),
+                                }
+                            }
+                            fetch_icons(std::slice::from_ref(&src), &mut dev_view.sources.icons);
+                            w.icon = dev_view.sources.icons.get(&hwnd).map(|img| w.panel.egui.ctx.load_texture("window-icon", img.clone(), egui::TextureOptions::LINEAR));
+                            if let Some(app) = app {
+                                w.app = app;
+                            }
+                            w.mirror = Some(m);
+                            w.waiting = None;
+                            w.blocked_checked = None;
+                            w.panel.last_render = f64::NEG_INFINITY;
+                            free.retain(|(h, ..)| *h != hwnd);
+                        }
+                        // Not capturable yet (still starting): next scan.
+                        Err(e) => debug!("window {}: {title:?} not capturable yet: {e:#}", w.seq),
                     }
                 }
             }
@@ -3648,8 +3798,25 @@ mod imp {
                     let side = base.matrix3.x_axis * (0.25 * wins.len() as f32);
                     let world = Affine3A { translation: base.translation + fwd * SPAWN_BEHIND_DASH_M + side, ..base };
                     win_seq += 1;
-                    match open_window(&overlay, &gpu, win_seq, src, world, &dev_view.sources.icons) {
-                        Ok(w) => wins.push(w),
+                    match open_window(&overlay, &gpu, win_seq, src.clone(), world, &dev_view.sources.icons) {
+                        Ok(mut w) => {
+                            // Back where it was last time, unless another
+                            // window of that app (or that monitor) is up.
+                            let saved = match &src {
+                                rsoverlay_ui::views::CaptureSource::Window { title, .. } => {
+                                    let twin = !w.app.is_empty() && wins.iter().any(|o| o.app.eq_ignore_ascii_case(&w.app));
+                                    (!twin).then(|| places.window(&w.app, title)).flatten()
+                                }
+                                rsoverlay_ui::views::CaptureSource::Monitor(i) => places.monitor(*i),
+                            };
+                            if let Some(p) = saved.cloned() {
+                                let hands = (system.as_ref().and_then(|s| s.hand_index(Hand::Left)), system.as_ref().and_then(|s| s.hand_index(Hand::Right)));
+                                let (attach, dev, pose, world) = saved_place(&p, hands, hmd.as_ref(), &controllers);
+                                apply_saved(&overlay, &mut w, &p, attach, dev, pose, world);
+                                info!("window {}: back where it was last time", w.seq);
+                            }
+                            wins.push(w);
+                        }
                         Err(e) => warn!("window overlay: {e:#}"),
                     }
                 }
@@ -3881,6 +4048,20 @@ mod imp {
                             }
                         }
                     }
+                } else if let Some(wt) = &w.waiting {
+                    // Its window is closed: the toolbar still moves,
+                    // docks or closes the panel.
+                    if lf.cursor.is_some() || grab.as_ref().is_some_and(|g| g.panel == k + WIN0) {
+                        w.toolbar_seen = time;
+                    }
+                    let show_toolbar = toolbar_visible(dev_view.pointer.autohide_toolbars, time, w.toolbar_seen);
+                    let (title, attach, icon, linked, pinned) = (wt.title.clone(), w.attach, w.icon.as_ref().map(|t| t.id()), w.group.is_some(), Some(w.pinned));
+                    w.panel.render(&gpu, &overlay, time, dt, lf.events, |ctx| {
+                        act = window_panel::show_waiting(ctx, &title, attach, icon, linked, pinned, show_toolbar, accent);
+                        if let Some((_, h)) = hud.filter(|(i, _)| *i == k + WIN0) {
+                            rsoverlay_ui::shell::paint_grab_hud(ctx, h, accent);
+                        }
+                    });
                 }
                 if act.unlink {
                     w.group = None;
@@ -3967,6 +4148,15 @@ mod imp {
                 if grab.as_ref().is_some_and(|g| g.panel >= WIN0) {
                     grab = None;
                 }
+                // Where it was when closed is where it opens next time.
+                if let Some(p) = capture_layout(std::slice::from_ref(&w), None).panels.first() {
+                    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+                    if places.remember(p, stamp) {
+                        if let Err(e) = places.save(&places_path) {
+                            warn!("saving window places: {e:#}");
+                        }
+                    }
+                }
                 if let Some(m) = w.mirror.take() {
                     m.shutdown(&mut w.panel.egui);
                 }
@@ -4044,20 +4234,17 @@ mod imp {
                 // Saved group ids are per-layout; offset them past
                 // any id handed out this session.
                 let group_base = next_group;
+                let hands = (system.as_ref().and_then(|s| s.hand_index(Hand::Left)), system.as_ref().and_then(|s| s.hand_index(Hand::Right)));
+                // Open windows a saved window panel can be (one each).
+                let mut free: Vec<(isize, String, Option<String>)> = sources
+                    .iter()
+                    .filter_map(|s| match s {
+                        rsoverlay_ui::views::CaptureSource::Window { hwnd, title } => Some((*hwnd, title.clone(), rsoverlay_capture::window::window_app(*hwnd))),
+                        _ => None,
+                    })
+                    .collect();
                 for p in &layout.panels {
-                    let pose = to_affine(&HmdMatrix34_t { m: p.pose });
-                    let attach = attach_from_slug(&p.attach);
-                    let dev = match attach {
-                        Attach::World => None,
-                        Attach::Head => Some(0),
-                        Attach::LeftHand => system.as_ref().and_then(|s| s.hand_index(Hand::Left)),
-                        Attach::RightHand => system.as_ref().and_then(|s| s.hand_index(Hand::Right)),
-                    };
-                    // Relative poses need a world fallback for
-                    // the first frame / missing device.
-                    let world = dev
-                        .and_then(|d| device_pose(d, hmd.as_ref(), &controllers))
-                        .map_or(pose, |d| d * pose);
+                    let (attach, dev, pose, world) = saved_place(p, hands, hmd.as_ref(), &controllers);
                     win_seq += 1;
                     let opened = match p.kind.as_str() {
                         "widgets" => {
@@ -4066,34 +4253,23 @@ mod imp {
                         }
                         "monitor" => Some(open_window(&overlay, &gpu, win_seq, rsoverlay_ui::views::CaptureSource::Monitor(p.monitor), world, &dev_view.sources.icons)),
                         _ => {
-                            // Exact title, else same leading text
-                            // (titles change: "Discord — #general").
-                            let head: String = p.title.chars().take(12).collect();
-                            sources
-                                .iter()
-                                .find(|s| s.label() == p.title)
-                                .or_else(|| sources.iter().find(|s| matches!(s, rsoverlay_ui::views::CaptureSource::Window { .. }) && !head.is_empty() && s.label().starts_with(&head)))
-                                .map(|src| open_window(&overlay, &gpu, win_seq, src.clone(), world, &dev_view.sources.icons))
+                            let cands: Vec<rsoverlay_core::window_match::Candidate> =
+                                free.iter().map(|(h, t, a)| rsoverlay_core::window_match::Candidate { id: *h, app: a.as_deref(), title: t }).collect();
+                            let found = rsoverlay_core::window_match::best_match(&p.app, &p.title, &cands);
+                            Some(match found.and_then(|h| free.iter().position(|(f, ..)| *f == h)) {
+                                Some(at) => {
+                                    let (hwnd, title, _) = free.remove(at);
+                                    open_window(&overlay, &gpu, win_seq, rsoverlay_ui::views::CaptureSource::Window { hwnd, title }, world, &dev_view.sources.icons)
+                                }
+                                // Not open (yet): the panel waits for it.
+                                None => open_waiting(&overlay, &gpu, win_seq, &p.app, &p.title, p.desktop, world),
+                            })
                         }
                     };
                     match opened {
                         Some(Ok(mut w)) => {
-                            w.panel.set_width(&overlay, p.width);
-                            if let (Some(d), false) = (dev, attach == Attach::World) {
-                                if overlay.set_transform_device_relative(w.panel.handle, d, &from_affine(&pose)).is_ok() {
-                                    w.rel = Some((d, pose));
-                                    w.attach = attach;
-                                }
-                            }
-                            w.world = world;
+                            apply_saved(&overlay, &mut w, p, attach, dev, pose, world);
                             w.group = p.group.filter(|_| attach == Attach::World).map(|g| group_base + 1 + g);
-                            w.opacity = p.opacity.unwrap_or(1.0).clamp(window_panel::MIN_CONTENT_OPACITY, 1.0);
-                            w.pinned = p.pinned;
-                            w.smooth = p.smooth;
-                            w.no_snap = p.no_snap;
-                            if let Some(c) = p.crop {
-                                w.crop = window_panel::CropRect::from_array(c);
-                            }
                             // The real window goes back to its saved spot;
                             // the panel keeps the saved width meanwhile.
                             if let (Some(d), Some(hwnd)) = (p.desktop, w.mirror.as_ref().and_then(|m| m.window_hwnd())) {
@@ -4102,15 +4278,11 @@ mod imp {
                                     Err(e) => warn!("layout: put {} back on the desktop: {e:#}", p.title),
                                 }
                             }
-                            if let Some(c) = p.curvature.filter(|c| *c > 0.0) {
-                                w.curvature = c.min(1.0);
-                                let _ = overlay.set_curvature(w.panel.handle, w.curvature);
-                            }
                             next_group = next_group.max(w.group.unwrap_or(0));
                             wins.push(w);
                         }
                         Some(Err(e)) => warn!("layout: reopening {:?}: {e:#}", p.title),
-                        None => warn!("layout: window {:?} isn't open — skipped", p.title),
+                        None => {}
                     }
                 }
                 if let Some(k) = &layout.keyboard {
@@ -4134,12 +4306,24 @@ mod imp {
             }
 
             prof.mark("layouts");
+            notif_history.tick(&dev_view);
             // ── Session autosave: the open arrangement, every few seconds
             // when it changed (and once more at shutdown).
             if session_pending.is_none() && favorite_pending.is_none() && session_checked.elapsed() >= Duration::from_secs(3) {
                 session_checked = Instant::now();
                 let kbp = kb.visible.then_some(kb_pose).flatten().map(|p| (p, kb.width_m / kb_factor(kb.base_tex)));
                 let now = capture_layout(&wins, kbp);
+                // Each window's own last place too (window-places.toml).
+                let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
+                let mut moved = false;
+                for p in &now.panels {
+                    moved |= places.remember(p, stamp);
+                }
+                if moved {
+                    if let Err(e) = places.save(&places_path) {
+                        warn!("saving window places: {e:#}");
+                    }
+                }
                 if !dev_view.layouts.last_session.as_ref().is_some_and(|l| l.same_arrangement(&now)) {
                     dev_view.layouts.last_session = Some(now);
                     if let Err(e) = dev_view.layouts.save(&layouts_path) {
@@ -4545,6 +4729,7 @@ mod imp {
         // write may still be pending, and the session should be exact.
         persister.tick(&crate::preview::config_from_dev_view(&dev_view, &config_base));
         persister.flush();
+        notif_history.flush(&dev_view);
         settings_sync.hub().flush();
         // Hold to talk / hold to mute: the mic goes back to how it was.
         dev_view.mic_shutdown();

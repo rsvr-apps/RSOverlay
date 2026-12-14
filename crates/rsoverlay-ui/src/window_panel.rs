@@ -140,6 +140,45 @@ pub fn show(
     crop: Option<CropView>,
     accent: egui::Color32,
 ) -> WindowPanelAction {
+    show_inner(ctx, title, mirror, None, attach, input_blocked, icon, linked, opacity, pinned, show_toolbar, smooth, tilt, snap, crop, accent)
+}
+
+/// A panel whose window is closed: it keeps its place and says it's
+/// waiting, until the app opens the window again.
+#[allow(clippy::too_many_arguments)]
+pub fn show_waiting(
+    ctx: &egui::Context,
+    title: &str,
+    attach: Attach,
+    icon: Option<egui::TextureId>,
+    linked: bool,
+    pinned: Option<bool>,
+    show_toolbar: bool,
+    accent: egui::Color32,
+) -> WindowPanelAction {
+    let note = tf("Waiting for {0} to open", &[&title]);
+    show_inner(ctx, title, None, Some(&note), attach, false, icon, linked, 1.0, pinned, show_toolbar, false, None, None, None, accent)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn show_inner(
+    ctx: &egui::Context,
+    title: &str,
+    mirror: Option<MirrorHandle>,
+    placeholder: Option<&str>,
+    attach: Attach,
+    input_blocked: bool,
+    icon: Option<egui::TextureId>,
+    linked: bool,
+    opacity: f32,
+    pinned: Option<bool>,
+    show_toolbar: bool,
+    smooth: bool,
+    tilt: Option<bool>,
+    snap: Option<bool>,
+    crop: Option<CropView>,
+    accent: egui::Color32,
+) -> WindowPanelAction {
     let mut out = WindowPanelAction::default();
     let editing = crop.is_some_and(|c| c.editing);
     egui::CentralPanel::default().frame(egui::Frame::none()).show(ctx, |ui| {
@@ -186,8 +225,9 @@ pub fn show(
             }
             None => {
                 ui.painter().rect_filled(content, 12.0, theme::bg_card());
-                ui.painter().text(content.center(), egui::Align2::CENTER_CENTER, tr("capture unavailable"),
-                    egui::FontId::proportional(theme::SIZE_BODY), theme::fg_muted());
+                let text = placeholder.map_or_else(|| tr("capture unavailable").to_string(), str::to_string);
+                let galley = ui.painter().layout(text, egui::FontId::proportional(theme::SIZE_BODY), theme::fg_muted(), content.width() - 48.0);
+                ui.painter().galley(content.center() - galley.size() / 2.0, galley, theme::fg_muted());
             }
         }
 
@@ -865,6 +905,49 @@ mod crop_tests {
             act = Some(show(ctx, "rekordbox", Some(h), Attach::World, false, None, false, 1.0, None, true, false, None, None, Some(crop), ACCENT));
         });
         act.unwrap()
+    }
+
+    /// One frame of a waiting panel: what it reported and every text it
+    /// drew, with where.
+    fn waiting_frame(ctx: &egui::Context, t: f64, events: Vec<egui::Event>) -> (WindowPanelAction, Vec<(String, egui::Pos2)>) {
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 800.0))),
+            time: Some(t),
+            events,
+            ..Default::default()
+        };
+        let mut act = None;
+        let out = ctx.run(raw, |ctx| {
+            act = Some(show_waiting(ctx, "Discord", Attach::World, None, false, Some(false), true, ACCENT));
+        });
+        fn walk(s: &egui::Shape, out: &mut Vec<(String, egui::Pos2)>) {
+            match s {
+                egui::Shape::Text(t) => out.push((t.galley.text().to_string(), t.pos + t.galley.rect.center().to_vec2())),
+                egui::Shape::Vec(v) => v.iter().for_each(|s| walk(s, out)),
+                _ => {}
+            }
+        }
+        let mut texts = Vec::new();
+        out.shapes.iter().for_each(|c| walk(&c.shape, &mut texts));
+        (act.unwrap(), texts)
+    }
+
+    #[test]
+    fn a_closed_window_waits_and_can_still_be_closed() {
+        let ctx = egui::Context::default();
+        crate::theme::install(&ctx);
+        let (_, texts) = waiting_frame(&ctx, 0.0, vec![]);
+        assert!(texts.iter().any(|(t, _)| t == "Waiting for Discord to open"), "{texts:?}");
+        // ✕ is a drawn glyph: the rightmost pill on the toolbar's row
+        // (bar padding 16, pill 34 wide).
+        let row_y = texts.iter().find(|(t, _)| t == "Pin").expect("toolbar").1.y;
+        let at = egui::pos2(1280.0 - 16.0 - 17.0, row_y);
+        let press = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+        waiting_frame(&ctx, 0.1, vec![egui::Event::PointerMoved(at)]);
+        waiting_frame(&ctx, 0.2, vec![press(true)]);
+        let (act, _) = waiting_frame(&ctx, 0.3, vec![press(false)]);
+        assert!(act.close);
+        assert!(act.hit.is_none() && act.image_rect.is_none(), "nothing to click through to");
     }
 
     #[test]

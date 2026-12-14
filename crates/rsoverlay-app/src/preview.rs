@@ -1034,6 +1034,8 @@ pub fn run(
     if test.screenshot.is_none() {
         dev_view.mic_start();
     }
+    // Screenshots never show (or overwrite) this PC's notifications.
+    let mut notif_history = test.screenshot.is_none().then(|| crate::notif_history::NotifHistory::open(&mut dev_view));
     dev_view.updates.supported = crate::UPDATE_CHECKS;
     xso_startup(&mut dev_view);
     // Show saved VR layouts (read-only here; saving/loading happens in VR).
@@ -1162,6 +1164,9 @@ pub fn run(
                         }
                         play_alert_sounds(&mut dev_view);
                         play_mic_cues(&mut dev_view, Some(&injector));
+                        if let Some(h) = notif_history.as_mut() {
+                            h.tick(&dev_view);
+                        }
 
                         // 0b. CPU path only: drain the latest captured frame
                         // (coalesce — only the newest matters) and upload it.
@@ -1419,6 +1424,9 @@ pub fn run(
             Event::LoopExiting => {
                 persister.tick(&config_from_dev_view(&dev_view, &config_base));
                 persister.flush();
+                if let Some(h) = notif_history.as_mut() {
+                    h.flush(&dev_view);
+                }
             }
             _ => {}
         }

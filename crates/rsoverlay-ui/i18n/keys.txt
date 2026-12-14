@@ -677,6 +677,7 @@ Volume mixer
 Waiting for Discord — is the desktop app running?
 Waiting for a game in VR
 Waiting for your desktop…
+Waiting for {0} to open
 Walked
 Walked --
 Walked {0}

@@ -16,6 +16,7 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod mirror_source;
+mod notif_history;
 #[cfg(not(windows))]
 mod mirror_linux;
 #[cfg(not(windows))]

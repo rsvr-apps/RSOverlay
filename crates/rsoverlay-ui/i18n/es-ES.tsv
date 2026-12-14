@@ -788,3 +788,4 @@ SteamVR switched it; {0} is the default again.	SteamVR lo cambió; {0} vuelve a 
 Switching back to {0} failed: {1}	No se pudo volver a {0}: {1}
 To change them, pick another device in the Volume card or in Windows' sound settings.	Para cambiarlos, elige otro dispositivo en la tarjeta Volumen o en la configuración de sonido de Windows.
 learning your choice	aprendiendo tu elección
+Waiting for {0} to open	Esperando a que se abra {0}

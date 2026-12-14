@@ -227,6 +227,12 @@ impl GpuMirror {
         matches!(self.source, CaptureSource::Monitor(_)) && self.thread.as_ref().is_some_and(|t| t.is_finished())
     }
 
+    /// Window capture stopped: the window closed (or can't be captured
+    /// any more). The panel then waits for the app to open it again.
+    pub fn ended(&self) -> bool {
+        matches!(self.source, CaptureSource::Window { .. }) && self.thread.as_ref().is_some_and(|t| t.is_finished())
+    }
+
     /// Stop the capture thread and release the egui texture slot.
     pub fn shutdown(mut self, panel: &mut EguiPanel) {
         self.stop_thread();

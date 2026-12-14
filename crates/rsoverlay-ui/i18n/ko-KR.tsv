@@ -788,3 +788,4 @@ SteamVR switched it; {0} is the default again.	SteamVR이 바꿨습니다. {0}�
 Switching back to {0} failed: {1}	{0}(으)로 되돌리지 못했습니다: {1}
 To change them, pick another device in the Volume card or in Windows' sound settings.	바꾸려면 볼륨 카드나 Windows 소리 설정에서 다른 장치를 선택하세요.
 learning your choice	선택을 기억하는 중
+Waiting for {0} to open	{0}이(가) 열리기를 기다리는 중

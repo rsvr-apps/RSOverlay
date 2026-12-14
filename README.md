@@ -150,6 +150,15 @@ Build from source:
 - 8 layout slots, with one auto-loaded at startup, and your last session
   restored. A layout also puts the real windows back where they were on
   your desktop, at the same size
+- Every window remembers its own place, without a saved layout: open it
+  again and it comes back where it was, at the same size, opacity, crop
+  and pin (unless another window of that app is already up)
+- A window that closes keeps its panel: it says "Waiting for … to open"
+  and the window comes back into it when the app opens it again (Discord
+  restarting, a game relaunching). Layouts and the restored session do the
+  same for apps that aren't open yet. Windows are recognised by their
+  program and title, so a browser tab called "Discord" is never taken for
+  Discord
 - Resolution setting for sharp text on high-resolution headsets
 - DJ layout: Layouts › DJ layout floats a running rekordbox or Serato DJ
   wide (1.5 m) and tilted at deck height in front of you, with its second
@@ -243,6 +252,8 @@ Build from source:
 
 **Everything else**
 - Notifications: WebSocket API on `127.0.0.1:42069`, toasts + history.
+  The history (last 50, up to three days old) is still there after a
+  restart; Clear empties it
   It accepts the same JSON as XSOverlay's notification API, so apps that
   already send notifications (VRCX etc.) work unchanged
   ([NOTIFICATION_API.md](docs/NOTIFICATION_API.md))
@@ -457,6 +468,9 @@ options.
 - Updates are verified against the release's SHA-256 checksum before
   they're installed
 - The notification API binds `127.0.0.1` only
+- The notification history is kept on your PC only
+  (`notification-history.jsonl` next to `config.toml`), so it survives a
+  restart; Clear deletes it. Large pictures in notifications aren't kept
 - Import settings only reads the other overlay's settings file and the
   SteamVR binding files you chose for it, and never modifies them or
   SteamVR's own files

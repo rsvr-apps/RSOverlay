@@ -168,6 +168,12 @@ impl GpuMirror {
         false
     }
 
+    /// See the Windows mirror. Shared windows on Linux go through the
+    /// portal, which doesn't say when a window closed.
+    pub fn ended(&self) -> bool {
+        false
+    }
+
     pub fn acquire_read(&self, timeout_ms: u32) -> Option<ReadLease<'_>> {
         self.mirror.acquire_read(timeout_ms).ok()
     }
