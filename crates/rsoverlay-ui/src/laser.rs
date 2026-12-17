@@ -21,8 +21,12 @@
 //!   back until it resolves — escape the drag slop → normal drag; let go
 //!   → normal click; hold still for `long_press_s` → right click.
 //! - **Double-click assist** (`double_click_s > 0`): a press within that
-//!   time of the last click and within [`DRAG_SLOP`] of it lands exactly
-//!   on it, so tremor doesn't break the OS double-click.
+//!   time of the last click and within half the slop of it lands exactly
+//!   on it, so tremor doesn't break the OS double-click. Only a double
+//!   and a triple click: spam clicks don't stay glued to the first one.
+//! - **Pin time** (`pin_max_s > 0`, window panels): the press pin lets go
+//!   after that long even inside the slop, so a held drag follows the
+//!   laser at once instead of waiting for it to leave the slop.
 
 pub const PRESS: f32 = 0.75;
 pub const RELEASE: f32 = 0.35;
@@ -34,6 +38,13 @@ pub const SCROLL_SPEED: f32 = 900.0;
 /// pull. While held, the pointer stays pinned at the press point until
 /// the laser leaves this radius; then it's a genuine drag.
 pub const DRAG_SLOP: f32 = 24.0;
+/// Window panels: a press pinned this long is a hold or a drag, not a
+/// click, so the cursor follows the laser again (tester: the slop is
+/// 64-160 screen px on a monitor panel; drags waited for it, then jumped).
+pub const WINDOW_PIN_S: f32 = 0.25;
+/// Double-click assist snaps at most this many clicks in a row onto the
+/// first (a triple click selects a paragraph); spam clicks go where aimed.
+const SNAP_CHAIN: u8 = 2;
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Hand {
@@ -97,6 +108,13 @@ pub struct LaserInput {
     consumed: bool,
     /// Last click (release) position + time, for double-click assist.
     last_click: Option<(egui::Pos2, f32)>,
+    /// Snapped presses since the last unsnapped one.
+    snaps: u8,
+    /// Clock time of the current press.
+    press_t: f32,
+    /// The press pin lets go after this long (s); 0 = only by leaving
+    /// the slop. Window panels: [`WINDOW_PIN_S`].
+    pub pin_max_s: f32,
 }
 
 impl LaserInput {
@@ -169,7 +187,9 @@ impl LaserInput {
         // Stabilise: while held and within the slop, report the anchor.
         let hit = hit.map(|pos| match self.press_anchor {
             Some(a) if self.pressed && !self.dragging => {
-                if pos.distance(a) > self.slop() {
+                // A long-press that's still deciding keeps its pin.
+                let held = self.pin_max_s > 0.0 && self.deferred.is_none() && self.clock - self.press_t >= self.pin_max_s;
+                if held || pos.distance(a) > self.slop() {
                     self.dragging = true;
                     pos
                 } else {
@@ -202,13 +222,19 @@ impl LaserInput {
             // held elsewhere and swept onto the panel must not click.
             if pressed_now == Some(s.hand) && !self.pressed && hit.is_some() {
                 // Double-click assist: snap onto the previous click.
-                if let (Some(p), Some((at, t))) = (self.last_pos, self.last_click) {
-                    if self.clock - t <= self.double_click_s && p.distance(at) <= self.slop() {
-                        self.last_pos = Some(at);
-                        out.events.push(egui::Event::PointerMoved(at));
-                    }
+                let snap = match (self.last_pos, self.last_click) {
+                    (Some(p), Some((at, t))) if self.snaps < SNAP_CHAIN && self.clock - t <= self.double_click_s && p.distance(at) <= self.slop() * 0.5 => Some(at),
+                    _ => None,
+                };
+                if let Some(at) = snap {
+                    self.last_pos = Some(at);
+                    out.events.push(egui::Event::PointerMoved(at));
+                    self.snaps += 1;
+                } else {
+                    self.snaps = 0;
                 }
                 self.pressed = true;
+                self.press_t = self.clock;
                 self.press_anchor = self.last_pos;
                 self.dragging = false;
                 self.consumed = false;
@@ -383,12 +409,50 @@ mod tests {
             [a, b].concat()
         };
         assert_eq!(tap(&mut l, 40.0, 0.02)[0].2, egui::pos2(40.0, 40.0));
-        // 15 pt off, 0.1 s later: lands on the first click.
-        assert!(tap(&mut l, 55.0, 0.1).iter().all(|e| e.2 == egui::pos2(40.0, 40.0)));
+        // 10 pt off, 0.1 s later: lands on the first click.
+        assert!(tap(&mut l, 50.0, 0.1).iter().all(|e| e.2 == egui::pos2(40.0, 40.0)));
         // Too late: lands where aimed.
-        assert_eq!(tap(&mut l, 55.0, 1.0)[0].2, egui::pos2(55.0, 40.0));
+        assert_eq!(tap(&mut l, 50.0, 1.0)[0].2, egui::pos2(50.0, 40.0));
         // Too far: lands where aimed.
         assert_eq!(tap(&mut l, 120.0, 0.05)[0].2, egui::pos2(120.0, 40.0));
+    }
+
+    /// Tester: spam clicks kept jumping back onto the first click. A
+    /// double and a triple snap; the fourth lands where aimed.
+    #[test]
+    fn spam_clicks_snap_only_for_a_double_and_triple() {
+        let mut l = LaserInput { double_click_s: 0.4, ..Default::default() };
+        let tap = |l: &mut LaserInput, x: f32| {
+            l.update(&[s(Hand::Right, Some((x, 40.0)), 0.0)], 0.05);
+            let a = button_events(&l.update(&[s(Hand::Right, Some((x, 40.0)), 0.9)], 0.02));
+            l.update(&[s(Hand::Right, Some((x, 40.0)), 0.0)], 0.02);
+            a[0].2.x
+        };
+        assert_eq!([tap(&mut l, 40.0), tap(&mut l, 45.0), tap(&mut l, 48.0), tap(&mut l, 50.0)], [40.0, 40.0, 40.0, 50.0]);
+    }
+
+    /// Tester: on a monitor panel the slop is 64-160 screen px, so a drag
+    /// stood still until the laser left it, then jumped. With a pin time
+    /// the cursor follows once the press is held; a quick click stays put.
+    #[test]
+    fn a_held_press_on_a_window_follows_the_laser() {
+        let mut l = LaserInput { pin_max_s: WINDOW_PIN_S, ..Default::default() };
+        l.update(&[s(Hand::Right, Some((100.0, 100.0)), 0.0)], 0.011);
+        l.update(&[s(Hand::Right, Some((100.0, 100.0)), 0.9)], 0.011);
+        // Quick tremor: pinned.
+        let f = l.update(&[s(Hand::Right, Some((110.0, 100.0)), 0.9)], 0.1);
+        assert_eq!(f.cursor, Some((egui::pos2(100.0, 100.0), true)));
+        // Held past the pin time, still inside the slop: follows.
+        let f = l.update(&[s(Hand::Right, Some((112.0, 100.0)), 0.9)], 0.2);
+        assert_eq!(f.cursor, Some((egui::pos2(112.0, 100.0), true)));
+        let f = l.update(&[s(Hand::Right, Some((115.0, 100.0)), 0.9)], 0.011);
+        assert_eq!(f.cursor, Some((egui::pos2(115.0, 100.0), true)));
+        // Our own panels keep the pin (egui turns 6 pt into a drag).
+        let mut l = LaserInput::default();
+        l.update(&[s(Hand::Right, Some((100.0, 100.0)), 0.0)], 0.011);
+        l.update(&[s(Hand::Right, Some((100.0, 100.0)), 0.9)], 0.011);
+        let f = l.update(&[s(Hand::Right, Some((112.0, 100.0)), 0.9)], 1.0);
+        assert_eq!(f.cursor, Some((egui::pos2(100.0, 100.0), true)));
     }
 
     #[test]

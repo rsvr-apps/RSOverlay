@@ -2944,6 +2944,9 @@ mod imp {
             }
 
             // Pointer settings (Settings › Pointer) on every panel's laser.
+            for w in wins.iter_mut() {
+                w.panel.laser.pin_max_s = rsoverlay_ui::laser::WINDOW_PIN_S;
+            }
             for p in [&mut wrist.laser, &mut dash.laser].into_iter().chain(wins.iter_mut().map(|w| &mut w.panel.laser)) {
                 // The ray is already steadied (RayStabilizer): smoothing
                 // here again would put clicks off the drawn cursor.

@@ -593,7 +593,10 @@ impl MouseYield {
         if let (Some(a), Some(p)) = (actual, self.prev) {
             // Still where it was (our move not applied yet), or at one of
             // our recent targets: not you.
-            let ours = self.sent.iter().flatten().any(|&(s, t)| now - t <= MOUSE_OURS_S && !far(a, s));
+            // Our latest target counts at any age (tester, beta.42: the
+            // cursor reached it 0.7 s late on a busy PC, 0 px off).
+            let latest = self.sent[(self.next + self.sent.len() - 1) % self.sent.len()].is_some_and(|(s, _)| !far(a, s));
+            let ours = latest || self.sent.iter().flatten().any(|&(s, t)| now - t <= MOUSE_OURS_S && !far(a, s));
             if far(a, p) && !ours {
                 self.yield_until = now + MOUSE_YIELD_S;
                 yielded = Some(a);
@@ -1969,6 +1972,20 @@ mod sim {
         // Long after, a jump to an old target is you again.
         assert_eq!(m.observe(Some((140, 100)), 2.0), Some((140, 100)));
         assert!(!m.may_hover(2.0));
+    }
+
+    /// Tester (beta.42 log): the cursor reached our last move 0.7 s late,
+    /// exactly on it. Still ours: no 2 s freeze.
+    #[test]
+    fn a_late_arrival_at_our_last_move_is_ours() {
+        let mut m = MouseYield::default();
+        m.observe(Some((100, 100)), 0.0);
+        m.moved((400, 300));
+        assert_eq!(m.observe(Some((100, 100)), 0.3), None);
+        assert_eq!(m.observe(Some((400, 300)), 0.7), None);
+        assert!(m.may_hover(0.7));
+        // The PC mouse elsewhere is still you.
+        assert_eq!(m.observe(Some((900, 500)), 3.0), Some((900, 500)));
     }
 
     /// Tester (beta.25 log: hundreds of "moved without the laser"): a
