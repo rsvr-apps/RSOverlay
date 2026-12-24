@@ -222,13 +222,29 @@ pub(crate) fn view_frame(hmd: &Affine3A) -> Affine3A {
     Affine3A::from_cols(Vec3A::Y.cross(z), Vec3A::Y, z, hmd.translation)
 }
 
+/// Head tilted back further than this is lying flat, for the keyboard.
+const FLAT_DEG: f32 = 60.0;
+
+/// The frame the keyboard is placed in. Like [`view_frame`], but it only
+/// follows your head when you lie flat: leaning back or looking up,
+/// "ahead and low" along your gaze is at eye level or above it (owner:
+/// "the keyboard should be below me").
+pub(crate) fn keyboard_frame(hmd: &Affine3A) -> Affine3A {
+    if hmd.matrix3.y_axis.y < FLAT_DEG.to_radians().cos() {
+        return view_frame(hmd);
+    }
+    let fwd = -hmd.matrix3.z_axis;
+    let z = -Vec3A::new(fwd.x, 0.0, fwd.z).try_normalize().unwrap_or(Vec3A::NEG_Z);
+    Affine3A::from_cols(Vec3A::Y.cross(z), Vec3A::Y, z, hmd.translation)
+}
+
 /// Recenter that keeps your layout: the rigid move that puts the
 /// world-docked `panels` around you the way they sit around the spot they
 /// face. Their distances, sizes and arrangement don't change (tester:
 /// gathering them into one row lost the layout). `view`: [`view_frame`]
 /// now, so lying down the layout goes up where you look, not over your
-/// chest (tester). `layout_eye_y`: eye height the layout was made at, so
-/// sitting down or standing up moves it with you. `fallback_m`: how far
+/// chest (tester). `layout_eye_y`: the height that ends up at your eyes
+/// (the main panel's own, so it lands at eye level). `fallback_m`: how far
 /// ahead a lone panel (or a flat wall of them, which faces no single spot)
 /// lands. `anchor`: the panel that ends up straight ahead (your main
 /// monitor; tester: "main monitor to the center, second to the right");
@@ -2483,6 +2499,32 @@ mod layout_recenter_tests {
         let q = layout_recenter(&[p], &view, 0.95, 1.6, None) * p;
         assert!(close(q.translation, Vec3A::new(0.0, 1.4, -0.95)), "{:?}", q.translation);
         assert!(close(q.matrix3.z_axis, Vec3A::Z));
+    }
+
+    #[test]
+    fn the_keyboard_stays_below_your_eyes_unless_you_lie_flat() {
+        let eye = glam::Vec3::new(1.0, 1.5, 2.0);
+        let spot = glam::Vec3::new(0.0, -0.40, -0.45);
+        // Looking down, ahead, up, leaning back: 40 cm under your eyes.
+        for d in [-60.0f32, 0.0, 30.0, 40.0, 55.0] {
+            let h = Affine3A::from_rotation_translation(Quat::from_rotation_y(0.7) * Quat::from_rotation_x(d.to_radians()), eye);
+            let p = keyboard_frame(&h).transform_point3(spot);
+            assert!((p.y - 1.1).abs() < 1e-3, "head {d}: {p:?}");
+        }
+        // Flat on your back: still where you look.
+        let h = Affine3A::from_rotation_translation(Quat::from_rotation_x(85f32.to_radians()), eye);
+        assert!(keyboard_frame(&h).abs_diff_eq(view_frame(&h), 1e-5));
+    }
+
+    #[test]
+    fn the_main_panel_ends_up_at_eye_level() {
+        // Hung 60 cm too low; the second one 20 cm above it.
+        let main = face(Vec3A::new(0.0, 1.0, -1.2), Vec3A::new(0.0, 1.0, 0.0));
+        let second = face(Vec3A::new(1.0, 1.2, -0.8), Vec3A::new(0.0, 1.2, 0.0));
+        let view = view_frame(&Affine3A::from_translation(glam::Vec3::new(0.0, 1.6, 0.0)));
+        let d = layout_recenter(&[second, main], &view, 0.95, main.translation.y, Some(1));
+        assert!(((d * main).translation.y - 1.6).abs() < 1e-3);
+        assert!(((d * second).translation.y - 1.8).abs() < 1e-3);
     }
 
     #[test]

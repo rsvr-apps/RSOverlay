@@ -708,7 +708,7 @@ mod imp {
     /// Where the keyboard opens: ahead and low, its face tilted up toward
     /// the wearer.
     fn keyboard_summon_pose(hmd: &HmdMatrix34_t) -> Affine3A {
-        view_frame(&to_affine(hmd))
+        keyboard_frame(&to_affine(hmd))
             * Affine3A::from_translation(glam::Vec3::new(0.0, KB_DROP_M, -KB_DISTANCE_M))
             * Affine3A::from_rotation_x(KB_TILT_DEG.to_radians())
     }
@@ -3130,7 +3130,11 @@ mod imp {
                 });
                 let d = match same {
                     Some((prev, _)) => view * prev.inverse(),
-                    None => layout_recenter(&poses, &view, DASH_DISTANCE_M + 0.25, layout_eye_y.unwrap_or(eye_y), anchor),
+                    // The main one lands at eye level, the rest around it.
+                    None => {
+                        let level = anchor.map_or(eye_y, |i| poses[i].translation.y);
+                        layout_recenter(&poses, &view, DASH_DISTANCE_M + 0.25, level, anchor)
+                    }
                 };
                 layout_eye_y = Some(eye_y);
                 for &k in &world {
