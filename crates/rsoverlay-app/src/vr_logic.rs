@@ -2504,12 +2504,12 @@ mod layout_recenter_tests {
     #[test]
     fn the_keyboard_stays_below_your_eyes_unless_you_lie_flat() {
         let eye = glam::Vec3::new(1.0, 1.5, 2.0);
-        let spot = glam::Vec3::new(0.0, -0.40, -0.45);
-        // Looking down, ahead, up, leaning back: 40 cm under your eyes.
+        let spot = glam::Vec3::new(0.0, -0.75, -0.80);
+        // Looking down, ahead, up, leaning back: 75 cm under your eyes.
         for d in [-60.0f32, 0.0, 30.0, 40.0, 55.0] {
             let h = Affine3A::from_rotation_translation(Quat::from_rotation_y(0.7) * Quat::from_rotation_x(d.to_radians()), eye);
             let p = keyboard_frame(&h).transform_point3(spot);
-            assert!((p.y - 1.1).abs() < 1e-3, "head {d}: {p:?}");
+            assert!((p.y - 0.75).abs() < 1e-3, "head {d}: {p:?}");
         }
         // Flat on your back: still where you look.
         let h = Affine3A::from_rotation_translation(Quat::from_rotation_x(85f32.to_radians()), eye);

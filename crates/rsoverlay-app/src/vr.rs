@@ -202,9 +202,10 @@ mod imp {
     fn kb_factor(base_tex: (u32, u32)) -> f32 {
         base_tex.0 as f32 / KB_TEX.0 as f32
     }
-    const KB_DISTANCE_M: f32 = 0.45;
-    const KB_DROP_M: f32 = -0.40;
-    const KB_TILT_DEG: f32 = -40.0;
+    // Owner's own spot, measured: 45 cm ahead was too close.
+    const KB_DISTANCE_M: f32 = 0.80;
+    const KB_DROP_M: f32 = -0.75;
+    const KB_TILT_DEG: f32 = -43.0;
 
     /// XSO-style manipulation while gripping a panel.
     /// Stick Y: push/pull, exponential (×e per second at full deflection
