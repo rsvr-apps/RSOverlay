@@ -315,7 +315,6 @@ Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add
 Look at your right wrist to begin
 Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.
 Macros
-Make page, toast and highlight transitions instant
 Make this panel big enough to read its text from where you are (up to 90° of your view)
 Master
 Media
@@ -408,6 +407,7 @@ Outline where typing goes
 Output
 PC performance
 Page
+Page and highlight transitions are instant, notifications only fade
 Panel resolution
 Panels fade out when you look at them from further off-axis than this
 Paper

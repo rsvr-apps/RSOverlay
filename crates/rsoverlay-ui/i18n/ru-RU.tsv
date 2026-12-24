@@ -269,7 +269,7 @@ Local build: update checks are off (only release builds update).	Локальн�
 Long-press for right click	Долгое нажатие — правый клик
 Long-press time	Время долгого нажатия
 Macros	Макросы
-Make page, toast and highlight transitions instant	Сделать переходы страниц, тостов и подсветки мгновенными
+Page and highlight transitions are instant, notifications only fade	Переходы страниц и подсветки мгновенные, уведомления только плавно проявляются и исчезают
 Make this panel big enough to read its text from where you are (up to 90° of your view)	Увеличить эту панель, чтобы текст читался с вашего места (до 90° поля зрения)
 Master	Общая
 Media	Медиа

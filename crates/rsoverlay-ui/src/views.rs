@@ -289,10 +289,27 @@ struct Toast {
     height: f32,
 }
 
-/// Slide distance for toast enter/exit, px.
-const TOAST_SLIDE: f32 = 320.0;
-/// Toasts start sliding out this long before they expire.
-const TOAST_EXIT: Duration = Duration::from_millis(220);
+/// A toast fades in while rising this far (pt)...
+const TOAST_RISE: f32 = 22.0;
+/// ...over this long (s).
+const TOAST_ENTER: f32 = 0.32;
+/// Toasts start fading out this long before they expire (s), drifting up
+/// this far (pt).
+const TOAST_EXIT: f32 = 0.30;
+const TOAST_LIFT: f32 = 8.0;
+
+/// A toast's (opacity, vertical offset) `age` s after it arrived with
+/// `left` s to go. It used to slide 320 pt sideways, which on the VR toast
+/// panel left more than half the card visible when it appeared and when it
+/// vanished: a pop. Reduce motion keeps the fade and drops the movement.
+fn toast_motion(age: f32, left: f32, reduced: bool) -> (f32, f32) {
+    let enter = crate::motion::ease_out(age / TOAST_ENTER);
+    // Smoothstep: the fade-out starts gently instead of dropping at once.
+    let t = (left / TOAST_EXIT).clamp(0.0, 1.0);
+    let stay = t * t * (3.0 - 2.0 * t);
+    let dy = if reduced { 0.0 } else { (1.0 - enter) * TOAST_RISE - (1.0 - stay) * TOAST_LIFT };
+    (enter * stay, dy)
+}
 
 /// One entry in the scrollable notification history. Tracks the arrival
 /// time so we can render a relative "5m ago" timestamp rather than
@@ -1645,9 +1662,9 @@ impl DevView {
             None => {}
         }
         let now = Instant::now();
-        while matches!(self.toasts.front(), Some(t) if t.expires < now) {
-            self.toasts.pop_front();
-        }
+        // Any of them, not just the oldest: a short one behind a long one
+        // has faded out and mustn't keep an empty gap.
+        self.toasts.retain(|t| t.expires >= now);
         self.maybe_refresh_media();
         // Manual messages win the single outbound slot; the bridge only
         // ticks when it's free, so its pacing state never records a
@@ -1830,34 +1847,28 @@ impl DevView {
 }
 
 impl DevView {
-    /// Toasts: each in its own Area so it can slide independently.
+    /// Toasts: each in its own Area so it can move independently.
     /// Stacked from `top`, anchored at `anchor` offset by `x`.
     fn paint_toasts(&mut self, ctx: &egui::Context, accent: egui::Color32, top: f32, anchor: egui::Align2, x: f32, width: f32) {
         let now = Instant::now();
-    // Toasts: each in its own Area so it can slide independently.
-    // Enter from the right, exit to the right in the last 220 ms,
-    // and survivors glide up into the gap a departing toast leaves.
+    // Fade in rising, fade out at the end (`toast_motion`), and
+    // survivors glide up into the gap a departing toast leaves.
     // Stacked below the header so they never cover the clock.
     let t_now = ctx.input(|i| i.time);
     let mut y = top;
     for t in self.toasts.iter_mut() {
         let born = *t.born.get_or_insert(t_now);
-        let enter = crate::motion::progress(ctx, born, crate::motion::MEDIUM);
-        let left = t.expires.saturating_duration_since(now);
-        let exit = if left < TOAST_EXIT {
+        let (age, left) = ((t_now - born) as f32, t.expires.saturating_duration_since(now).as_secs_f32());
+        if age < TOAST_ENTER || left < TOAST_EXIT {
             ctx.request_repaint();
-            crate::motion::ease_out(1.0 - left.as_secs_f32() / TOAST_EXIT.as_secs_f32())
-        } else {
-            0.0
-        };
-        let exit = if crate::motion::reduced() { 0.0 } else { exit };
-        let slide = (1.0 - enter + exit) * TOAST_SLIDE;
+        }
+        let (alpha, dy) = toast_motion(age, left, crate::motion::reduced());
         let id = egui::Id::new(("toast", t.seq));
         let ty = crate::motion::value(ctx, id.with("y"), y, crate::motion::MEDIUM);
         let resp = egui::Area::new(id)
-            .anchor(anchor, egui::vec2(x + slide, ty))
+            .anchor(anchor, egui::vec2(x, ty + dy))
             .interactable(false)
-            .show(ctx, |ui| toast_card(ui, &t.n, accent, width));
+            .show(ctx, |ui| toast_card(ui, &t.n, accent, width, alpha));
         t.height = resp.response.rect.height();
         y += t.height + 8.0;
     }
@@ -2189,7 +2200,7 @@ fn accessibility_card(ui: &mut egui::Ui, steady: &mut f32, scale: &mut f32, lase
         })
         .response
         .on_hover_text(tr("Size of the laser cursor and beam"));
-        ui.checkbox(reduce_motion, tr("Reduce motion")).on_hover_text(tr("Make page, toast and highlight transitions instant"));
+        ui.checkbox(reduce_motion, tr("Reduce motion")).on_hover_text(tr("Page and highlight transitions are instant, notifications only fade"));
         ui.label(egui::RichText::new(tr("Moving/resizing a panel always shows an accent outline + size readout, with a haptic tick on grab and release."))
             .size(theme::SIZE_CAPTION + 1.0).color(theme::fg_muted()));
     });
@@ -4119,21 +4130,23 @@ fn paint_splash(ctx: &egui::Context, age: f32, accent: egui::Color32, wrist_side
         });
 }
 
-fn toast_card(ui: &mut egui::Ui, n: &Notification, accent: egui::Color32, width: f32) {
-    theme::pill().show(ui, |ui| {
+fn toast_card(ui: &mut egui::Ui, n: &Notification, accent: egui::Color32, width: f32, alpha: f32) {
+    let fade = |c: egui::Color32| c.gamma_multiply(alpha);
+    let frame = theme::pill().fill(fade(theme::bg_card())).stroke(egui::Stroke::new(1.0_f32, fade(theme::stroke_card())));
+    frame.show(ui, |ui| {
         ui.set_width(width);
         ui.horizontal(|ui| {
-            ui.add(icon(icons::BELL, 26.0, accent));
+            ui.add(icon(icons::BELL, 26.0, fade(accent)));
             ui.add_space(8.0);
             ui.vertical(|ui| {
                 if !n.title.is_empty() {
-                    ui.label(theme::card_title(&n.title));
+                    ui.label(theme::card_title(&n.title).color(fade(theme::fg_primary())));
                 }
                 if !n.content.is_empty() {
-                    ui.label(theme::body(&n.content));
+                    ui.label(theme::body(&n.content).color(fade(theme::fg_primary())));
                 }
                 if !n.source_app.is_empty() {
-                    ui.label(theme::caption(&n.source_app));
+                    ui.label(theme::caption(&n.source_app).color(fade(theme::fg_muted())));
                 }
             });
         });
@@ -4291,6 +4304,24 @@ mod history_tests {
 
     fn note(title: &str) -> Notification {
         Notification { title: title.into(), source_app: "VRCX".into(), ..Default::default() }
+    }
+
+    #[test]
+    fn a_toast_fades_in_and_out_instead_of_popping() {
+        for reduced in [false, true] {
+            // Invisible when it appears and when it's removed.
+            assert_eq!(toast_motion(0.0, 5.0, reduced).0, 0.0);
+            assert_eq!(toast_motion(5.0, 0.0, reduced).0, 0.0);
+            // Settled in between: solid and in place.
+            assert_eq!(toast_motion(1.0, 3.0, reduced), (1.0, 0.0));
+            // No jumps at 90 Hz.
+            let at = |i: i32| toast_motion(i as f32 / 90.0, 1.0 - i as f32 / 90.0, reduced);
+            for i in 0..90 {
+                let (a, b) = (at(i), at(i + 1));
+                assert!((a.0 - b.0).abs() < 0.12 && (a.1 - b.1).abs() < 3.0, "jump at frame {i}: {a:?} -> {b:?}");
+                assert!(!reduced || a.1 == 0.0, "Reduce motion moves nothing");
+            }
+        }
     }
 
     #[test]

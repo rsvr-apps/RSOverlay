@@ -269,7 +269,7 @@ Local build: update checks are off (only release builds update).	Versión local:
 Long-press for right click	Pulsación larga para clic derecho
 Long-press time	Duración de la pulsación larga
 Macros	Macros
-Make page, toast and highlight transitions instant	Hace instantáneas las transiciones de página, aviso y resaltado
+Page and highlight transitions are instant, notifications only fade	Las transiciones de página y resaltado son instantáneas; las notificaciones solo se funden
 Make this panel big enough to read its text from where you are (up to 90° of your view)	Agranda este panel lo bastante para leer su texto desde donde estás (hasta 90° de tu vista)
 Master	General
 Media	Multimedia

@@ -269,7 +269,7 @@ Local build: update checks are off (only release builds update).	本地构建：
 Long-press for right click	长按触发右键
 Long-press time	长按时间
 Macros	宏
-Make page, toast and highlight transitions instant	让页面、弹出通知和高亮的过渡立即完成
+Page and highlight transitions are instant, notifications only fade	页面和高亮的过渡立即完成，通知仅淡入淡出
 Make this panel big enough to read its text from where you are (up to 90° of your view)	把此面板放大到在你当前位置就能看清文字（最多占视野 90°）
 Master	主音量
 Media	媒体

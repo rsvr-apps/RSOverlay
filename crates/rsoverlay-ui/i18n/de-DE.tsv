@@ -269,7 +269,7 @@ Local build: update checks are off (only release builds update).	Lokaler Build: 
 Long-press for right click	Lange drücken für Rechtsklick
 Long-press time	Haltedauer
 Macros	Makros
-Make page, toast and highlight transitions instant	Übergänge von Seiten, Hinweisen und Hervorhebungen sofort ausführen
+Page and highlight transitions are instant, notifications only fade	Seiten- und Hervorhebungsübergänge erfolgen sofort, Benachrichtigungen blenden nur ein und aus
 Make this panel big enough to read its text from where you are (up to 90° of your view)	Mach dieses Panel groß genug, um den Text von deinem Standort aus zu lesen (bis zu 90° deines Sichtfelds)
 Master	Master
 Media	Medien

@@ -269,7 +269,7 @@ Local build: update checks are off (only release builds update).	ローカルビ
 Long-press for right click	長押しで右クリック
 Long-press time	長押しの時間
 Macros	マクロ
-Make page, toast and highlight transitions instant	ページ、トースト、ハイライトの切り替えを即時にします
+Page and highlight transitions are instant, notifications only fade	ページとハイライトの切り替えは即時になり、通知はフェードのみになります
 Make this panel big enough to read its text from where you are (up to 90° of your view)	今いる場所から文字が読めるよう、このパネルを大きくします（視野の最大90°まで）
 Master	マスター
 Media	メディア

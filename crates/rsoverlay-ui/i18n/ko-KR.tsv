@@ -269,7 +269,7 @@ Local build: update checks are off (only release builds update).	로컬 빌드: 
 Long-press for right click	길게 눌러 오른쪽 클릭
 Long-press time	길게 누르는 시간
 Macros	매크로
-Make page, toast and highlight transitions instant	페이지, 토스트, 강조 전환을 즉시 처리해요
+Page and highlight transitions are instant, notifications only fade	페이지와 강조 전환은 즉시 처리되고 알림은 페이드만 돼요
 Make this panel big enough to read its text from where you are (up to 90° of your view)	지금 있는 곳에서 글자가 읽힐 만큼 이 패널을 크게 만들어요(시야의 최대 90°)
 Master	마스터
 Media	미디어

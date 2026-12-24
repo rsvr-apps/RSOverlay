@@ -83,6 +83,11 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
     if std::env::var_os("RSO_WAITING_PANEL").is_some() {
         waiting_panel(&gpu, &dir.join("waiting-panel.png"))?;
     }
+    // RSO_TOAST_FRAMES=1: a notification arriving and leaving on the VR
+    // toast panel, one picture every 50 ms.
+    if std::env::var_os("RSO_TOAST_FRAMES").is_some() {
+        toast_frames(&gpu, dir)?;
+    }
     let points = egui::vec2(SIZE.0 as f32, SIZE.1 as f32) / PPP;
     let mut time = 0.0;
     for index in 0.. {
@@ -117,6 +122,32 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
 }
 
 /// A window panel waiting for its window ("Waiting for Discord to open").
+fn toast_frames(gpu: &GpuCtx, dir: &Path) -> Result<()> {
+    const W: (u32, u32) = (1200, 800);
+    let mut dev = DevView::default();
+    dev.toasts_external = true;
+    dev.push_notification(rsoverlay_notify::Notification { title: "World invite".into(), content: "A friend invited you to a world".into(), source_app: "VRCX".into(), timeout: 1.0, ..Default::default() });
+    let mut panel: Option<EguiPanel> = None;
+    let t0 = std::time::Instant::now();
+    for i in 0..22 {
+        let target = OverlayTarget::new(gpu, W.0, W.1);
+        let panel = panel.get_or_insert_with(|| {
+            let mut p = EguiPanel::new(&gpu.device, target.format, W.0, W.1);
+            p.set_pixels_per_point(2.0);
+            p
+        });
+        std::thread::sleep(std::time::Duration::from_millis(50 * i).saturating_sub(t0.elapsed()));
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 400.0))),
+            time: Some(t0.elapsed().as_secs_f64()),
+            ..Default::default()
+        };
+        panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| dev.toasts_ui(ctx));
+        crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("toast-{i:02}.png")))?;
+    }
+    Ok(())
+}
+
 fn waiting_panel(gpu: &GpuCtx, path: &Path) -> Result<()> {
     const W: (u32, u32) = (1920, 1200);
     const SCALE: f32 = 1.5;

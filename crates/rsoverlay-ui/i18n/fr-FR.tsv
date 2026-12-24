@@ -269,7 +269,7 @@ Local build: update checks are off (only release builds update).	Version locale 
 Long-press for right click	Appui long pour clic droit
 Long-press time	Durée d'appui long
 Macros	Macros
-Make page, toast and highlight transitions instant	Rendre instantanées les transitions de page, de toast et de surbrillance
+Page and highlight transitions are instant, notifications only fade	Les transitions de page et de surbrillance sont instantanées, les notifications apparaissent en fondu
 Make this panel big enough to read its text from where you are (up to 90° of your view)	Agrandir ce panneau pour lire son texte depuis où vous êtes (jusqu'à 90° de votre champ de vision)
 Master	Principal
 Media	Médias
