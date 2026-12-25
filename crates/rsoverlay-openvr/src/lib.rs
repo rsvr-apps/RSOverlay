@@ -662,7 +662,7 @@ impl System<'_> {
         let (w, _h) = self.sys.get_recommended_render_target_size().ok()?;
         let (l, r, _top, _bottom) = self.sys.get_projection_raw(osys::EVREye::Eye_Left).ok()?;
         let span = r - l;
-        (w > 0 && span.is_finite() && span > 0.1).then(|| w as f32 / span)
+        (w > 0 && span.is_finite() && span > 0.1).then_some(w as f32 / span)
     }
 
     /// The headset's pose in raw, uncalibrated space (playspace offsets and
