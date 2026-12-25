@@ -386,7 +386,7 @@ fn in_front_by(a: &SimOverlay, b: &SimOverlay, eye: Vec3A) -> Option<f32> {
             }
         }
     }
-    (n > 0).then(|| sum / n as f32)
+    (n > 0).then_some(sum / n as f32)
 }
 
 /// Draw layers for the windows (same order as `wins`), farthest = 0.
