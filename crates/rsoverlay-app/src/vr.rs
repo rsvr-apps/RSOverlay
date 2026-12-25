@@ -1386,6 +1386,8 @@ mod imp {
         // Monitor labels ("Q27G4", not "Monitor 0") before any window opens.
         crate::mirror_source::refresh_monitor_names();
         let mut wins: Vec<WinOverlay> = Vec::new();
+        // Draw layer of each window overlay, as last sent to SteamVR.
+        let mut win_layers: std::collections::HashMap<rsoverlay_openvr::VROverlayHandle_t, u32> = Default::default();
         let layouts_path = rsoverlay_core::layouts::Layouts::path();
         dev_view.layouts = rsoverlay_core::layouts::Layouts::load(&layouts_path);
         // The favourite layout loads once controllers/HMD are tracked.
@@ -1997,6 +1999,26 @@ mod imp {
             }
 
             prof.mark("fade");
+            // ── Which window is in front: drawn on top, and first in line
+            // for the laser. Sent only when it changes (IPC per call).
+            win_layers.retain(|h, _| wins.iter().any(|w| w.panel.handle == *h));
+            if let Some(eye) = hmd.as_ref().map(|h| to_affine(h).translation) {
+                let shown: Vec<usize> = (0..wins.len()).filter(|&k| wins[k].panel.visible).collect();
+                let quads: Vec<SimOverlay> = shown
+                    .iter()
+                    .map(|&k| {
+                        let (width, height) = wins[k].size_m();
+                        SimOverlay { pose: win_world(&wins[k], hmd.as_ref(), &controllers), width, aspect: height / width.max(1e-6) }
+                    })
+                    .collect();
+                let prev: Vec<u32> = shown.iter().map(|&k| win_layers.get(&wins[k].panel.handle).copied().unwrap_or(WINDOW_LAYER_MAX)).collect();
+                for (&k, l) in shown.iter().zip(window_order(&quads, &prev, eye)) {
+                    let h = wins[k].panel.handle;
+                    if win_layers.get(&h) != Some(&l) && overlay.set_sort_order(h, l).is_ok() {
+                        win_layers.insert(h, l);
+                    }
+                }
+            }
             // ── Laser routing: each hand's ray goes to the nearest panel.
             // Panels: 0 = wrist (never the left hand — it wears it),
             // 1 = dashboard, 2.. = window overlays.
@@ -2021,6 +2043,7 @@ mod imp {
                         k => (wins[k - WIN0].panel.handle, wins[k - WIN0].panel.interactive(), wins[k - WIN0].panel.points),
                     }
                 };
+                let win_layer = |i: usize| i.checked_sub(WIN0).and_then(|k| win_layers.get(&wins[k].panel.handle)).copied().unwrap_or(0);
                 let mut best: Option<(usize, [f32; 2], f32)> = None;
                 for i in 0..n {
                     let (h, visible, _) = target(i);
@@ -2055,7 +2078,7 @@ mod imp {
                         hit_allowed(drawn, (p.x, p.y))
                     });
                     if let Some((uv, d)) = hit {
-                        if best.is_none_or(|b| hit_beats((i, d), (b.0, b.2))) {
+                        if best.is_none_or(|b| hit_beats((i, d, win_layer(i)), (b.0, b.2, win_layer(b.0)))) {
                             best = Some((i, uv, d));
                         }
                     }
@@ -5149,10 +5172,10 @@ mod imp {
         #[test]
         fn laser_hits_the_panel_drawn_on_top() {
             // Keyboard (drawn over windows) wins even when a window is nearer.
-            assert!(hit_beats((2, 1.2), (WIN0, 0.8)));
-            assert!(!hit_beats((WIN0, 0.8), (2, 1.2)));
+            assert!(hit_beats((2, 1.2, 0), (WIN0, 0.8, 5)));
+            assert!(!hit_beats((WIN0, 0.8, 5), (2, 1.2, 0)));
             // Same layer: nearest wins.
-            assert!(hit_beats((WIN0, 0.5), (WIN0 + 1, 0.9)));
+            assert!(hit_beats((WIN0, 0.5, 0), (WIN0 + 1, 0.9, 1)));
         }
 
         #[test]

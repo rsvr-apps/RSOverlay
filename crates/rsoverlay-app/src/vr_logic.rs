@@ -335,21 +335,87 @@ impl Glide {
 /// SteamVR draws overlays by sort order, not depth. Each panel gets
 /// an explicit layer (higher = drawn on top), and the laser picks the
 /// top layer where panels overlap, so it hits what you see.
-/// Windows 0, dashboard 10, keyboard 20, wrist 30 (toasts 60,
-/// beams 100).
+/// Windows 0.. (front to back, see [`window_order`]), dashboard 40,
+/// keyboard 45, wrist 50 (toasts 60, beams 100).
 pub(crate) fn layer(panel: usize) -> u32 {
     match panel {
-        0 => 30,
-        1 => 10,
-        2 => 20,
+        0 => 50,
+        1 => 40,
+        2 => 45,
         _ => 0,
     }
 }
 
-/// Does hit `a` (panel, distance) beat `b`? Top layer first, then
-/// nearest.
-pub(crate) fn hit_beats(a: (usize, f32), b: (usize, f32)) -> bool {
-    (layer(a.0), -a.1) > (layer(b.0), -b.1)
+/// The highest layer a window can get (stays under the dashboard).
+pub(crate) const WINDOW_LAYER_MAX: u32 = 39;
+
+/// Windows closer together than this (m) count as equally near: the one
+/// already drawn on top stays on top, so they don't flicker.
+const SAME_DEPTH_M: f32 = 0.01;
+
+/// Does hit `a` (panel, distance, window layer) beat `b`? Top layer
+/// first; between two windows the nearest, or the one drawn on top when
+/// they're equally near.
+pub(crate) fn hit_beats(a: (usize, f32, u32), b: (usize, f32, u32)) -> bool {
+    let (la, lb) = (layer(a.0), layer(b.0));
+    if la != lb {
+        la > lb
+    } else if (a.1 - b.1).abs() < SAME_DEPTH_M && a.2 != b.2 {
+        a.2 > b.2
+    } else {
+        a.1 < b.1
+    }
+}
+
+/// How much nearer to `eye` window `a` is than `b` (m, > 0 = `a` is in
+/// front) where they overlap in your view; None = they don't overlap.
+fn in_front_by(a: &SimOverlay, b: &SimOverlay, eye: Vec3A) -> Option<f32> {
+    const AT: [f32; 5] = [-0.49, -0.25, 0.0, 0.25, 0.49];
+    let (mut sum, mut n) = (0.0, 0u32);
+    // Look at a grid of points on each window: does the other cross that
+    // line of sight, and nearer or farther?
+    for (on, other, sign) in [(a, b, 1.0), (b, a, -1.0)] {
+        for u in AT {
+            for v in AT {
+                let p = on.pose.transform_point3a(Vec3A::new(u * on.width, v * on.width * on.aspect, 0.0));
+                let d = (p - eye).length();
+                if let Some((_, t)) = other.intersect(eye, (p - eye).normalize_or_zero()) {
+                    sum += sign * (t - d);
+                    n += 1;
+                }
+            }
+        }
+    }
+    (n > 0).then(|| sum / n as f32)
+}
+
+/// Draw layers for the windows (same order as `wins`), farthest = 0.
+/// Left alone, SteamVR sorts equal layers by the distance to each
+/// window's centre, so a big window straight ahead covered a smaller one
+/// that is in front of it but off to the side, while the laser took the
+/// nearer one (tester: "the one behind has priority"). `prev` = last
+/// frame's layers, kept for windows at the same depth.
+pub(crate) fn window_order(wins: &[SimOverlay], prev: &[u32], eye: Vec3A) -> Vec<u32> {
+    let centre = |i: usize| (wins[i].pose.translation - eye).length();
+    // Is `i` drawn before (under) `j`? Only matters where they overlap.
+    let under = |i: usize, j: usize| match in_front_by(&wins[i], &wins[j], eye) {
+        Some(d) if d.abs() >= SAME_DEPTH_M => d < 0.0,
+        Some(_) => (prev[i], i) < (prev[j], j),
+        None => true,
+    };
+    let mut left: Vec<usize> = (0..wins.len()).collect();
+    left.sort_by(|&a, &b| (prev[a], a).cmp(&(prev[b], b)));
+    let mut out = vec![0; wins.len()];
+    for rank in 0..wins.len() as u32 {
+        // Next up: one that is under everything left. Windows that cross
+        // each other in a ring have none: then the farthest.
+        let k = (0..left.len())
+            .find(|&k| left.iter().all(|&j| j == left[k] || under(left[k], j)))
+            .or_else(|| (0..left.len()).max_by(|&x, &y| centre(left[x]).total_cmp(&centre(left[y]))))
+            .unwrap_or(0);
+        out[left.remove(k)] = rank.min(WINDOW_LAYER_MAX);
+    }
+    out
 }
 
 pub(crate) fn stick(v: f32) -> f32 {
@@ -1384,7 +1450,7 @@ pub(crate) fn pick(panels: &[(usize, SimOverlay, bool)], origin: Vec3A, dir: Vec
             continue;
         }
         if let Some((uv, d)) = o.intersect(origin, dir) {
-            if best.is_none_or(|b| hit_beats((i, d), (b.0, b.2))) {
+            if best.is_none_or(|b| hit_beats((i, d, 0), (b.0, b.2, 0))) {
                 best = Some((i, uv, d));
             }
         }
@@ -1671,8 +1737,37 @@ mod sim {
 
     #[test]
     fn wrist_is_drawn_over_everything() {
-        assert!(hit_beats((WRIST, 2.0), (KEYBOARD, 0.5)));
-        assert!(hit_beats((KEYBOARD, 2.0), (WINDOW, 0.5)));
+        assert!(hit_beats((WRIST, 2.0, 0), (KEYBOARD, 0.5, 0)));
+        assert!(hit_beats((KEYBOARD, 2.0, 0), (WINDOW, 0.5, 9)));
+    }
+
+    /// A window in front is drawn in front and gets the laser, wherever
+    /// the windows' centres are (tester: the back one had priority).
+    #[test]
+    fn the_window_in_front_is_on_top() {
+        let flat = |x: f32, y: f32, z: f32, width: f32| SimOverlay { pose: Affine3A::from_translation(glam::Vec3::new(x, y, z)), width, aspect: 0.5625 };
+        let monitor = flat(0.0, 1.6, -1.0, 2.0);
+        let small = flat(0.7, 1.3, -0.9, 0.5);
+        // The case SteamVR's own sorting gets wrong.
+        assert!((small.pose.translation - EYE).length() > (monitor.pose.translation - EYE).length());
+        assert_eq!(window_order(&[monitor, small], &[0, 0], EYE), [0, 1]);
+        assert_eq!(window_order(&[small, monitor], &[0, 1], EYE), [1, 0]);
+        // The laser agrees.
+        let (o, d) = ray_at(Vec3A::new(0.2, 1.1, -0.3), Vec3A::new(0.7, 1.3, -0.9));
+        assert_eq!(pick(&[(WINDOW, monitor, true), (WINDOW + 1, small, true)], o, d).map(|p| p.0), Some(WINDOW + 1));
+        // Pushed behind the monitor: under it.
+        assert_eq!(window_order(&[monitor, flat(0.7, 1.3, -1.2, 0.5)], &[0, 1], EYE), [1, 0]);
+        // Same depth: whoever was on top stays, and the laser follows.
+        let twin = flat(0.1, 1.6, -1.002, 2.0);
+        assert_eq!(window_order(&[monitor, twin], &[0, 1], EYE), [0, 1]);
+        assert_eq!(window_order(&[monitor, twin], &[1, 0], EYE), [1, 0]);
+        assert!(hit_beats((WINDOW + 1, 1.002, 1), (WINDOW, 1.0, 0)));
+        assert!(!hit_beats((WINDOW + 1, 1.2, 1), (WINDOW, 1.0, 0)));
+        // A stack of many: back to front, never over the dashboard.
+        let stack: Vec<_> = (0..45).map(|i| flat(0.0, 1.6, -3.0 + i as f32 * 0.05, 0.6)).collect();
+        let order = window_order(&stack, &[0; 45], EYE);
+        assert!(order.windows(2).all(|w| w[0] <= w[1]) && order[44] < layer(1), "{order:?}");
+        assert!(window_order(&[], &[], EYE).is_empty());
     }
 
     /// Carrying a panel with the controller: upright + facing you by
