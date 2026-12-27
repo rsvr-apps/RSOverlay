@@ -390,6 +390,8 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             ui.painter().add(egui::Shape::mesh(m));
         }
         if show_clock {
+        let clock_r = egui::Rect::from_min_size(r3.min, egui::vec2(r3.width(), top_h)).shrink(6.0);
+        hover_fx(ui, clock_r, "clock", if d.background.is_some() { 0.45 } else { 1.0 });
         let clock_w = if show_views { r3.width() / 2.0 - 16.0 } else { r3.width() - 20.0 };
         edits.push((egui::Rect::from_min_size(r3.min + egui::vec2(8.0, 6.0), egui::vec2(clock_w, 76.0)), compact::CLOCK));
         let now = Local::now();
@@ -415,6 +417,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             // through), solid on plain black.
             let card = if d.background.is_some() { theme::scrim(95) } else { theme::bg_card() };
             ui.painter().rect_filled(m, theme::RADIUS_CONTROL, card);
+            hover_fx(ui, m, "media", if d.background.is_some() { 0.45 } else { 1.0 });
             edits.push((m, compact::MEDIA));
             let text_r = egui::Rect::from_min_max(m.min + egui::vec2(14.0, 6.0), egui::pos2(m.right() - 246.0, m.bottom() - 6.0));
             let tp = ui.painter_at(text_r);
@@ -483,6 +486,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             for (j, b) in line.iter().enumerate() {
                 let i = row_i * per_row + j;
                 let c = egui::Rect::from_min_size(egui::pos2(r5.left() + j as f32 * tw, r5.top()), egui::vec2(tw, r5.height())).shrink(6.0);
+                hover_fx(ui, c.expand(2.0), ("battery", i), 1.0);
                 let col = if b.is_low(20) { theme::DANGER } else { accent };
                 let icon_r = egui::Rect::from_center_size(egui::pos2(c.left() + 18.0, c.center().y - 4.0), egui::vec2(28.0, 22.0));
                 crate::battery::paint_device_icon(ui, b, icon_r, col);
@@ -534,6 +538,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             let cw = r6.width() / line.len() as f32;
             for (i, (bit, text, src, tint)) in line.iter().cloned().enumerate() {
                 let c = egui::Rect::from_min_size(egui::pos2(r6.left() + i as f32 * cw, r6.top()), egui::vec2(cw, r6.height())).shrink(5.0);
+                hover_fx(ui, c, ("chip", bit), 1.0);
                 if d.editing {
                     edits.push((c, bit));
                 } else if compact::SESSION.contains(&bit) {
@@ -542,10 +547,6 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
                     }
                 } else if bit == compact::ALERTS {
                     let resp = ui.interact(c, ui.id().with("wrist-alerts"), egui::Sense::click()).on_hover_text(tr("Open notifications"));
-                    let hover = motion::toggle(ui.ctx(), resp.id, resp.hovered(), motion::FAST);
-                    if hover > 0.0 {
-                        ui.painter().rect_filled(c, theme::RADIUS_CONTROL, theme::bg_raised().gamma_multiply(hover));
-                    }
                     if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                         act.open_page = Some(Page::Notifications);
                     }
@@ -698,6 +699,17 @@ fn hold_to_reset(ui: &mut egui::Ui, c: egui::Rect, bit: u32, accent: egui::Color
         ui.data_mut(|d| d.remove::<f64>(key));
     }
     false
+}
+
+/// The buttons' hover fill for the things you only read (batteries,
+/// chips, clock, song), drawn under their content. `strength` < 1 lets
+/// an album cover show through. Off while Edit covers the wrist.
+fn hover_fx(ui: &egui::Ui, r: egui::Rect, key: impl std::hash::Hash, strength: f32) {
+    let id = ui.id().with(("wrist-hover", key));
+    let hover = motion::toggle(ui.ctx(), id, ui.rect_contains_pointer(r), motion::FAST);
+    if hover > 0.0 {
+        ui.painter().rect_filled(r, theme::RADIUS_CONTROL, theme::bg_raised().gamma_multiply(hover * strength));
+    }
 }
 
 /// One status chip: (bit, text, icon, icon tint).
@@ -1033,6 +1045,53 @@ mod tests {
                 assert!(same_slot || overlap.width() <= 0.0 || overlap.height() <= 0.0, "{ta:?} {a:?} overlaps {tb:?} {b:?}");
             }
         }
+    }
+
+    /// Pointing at a battery, a chip, the clock or the song lights up that
+    /// one thing (owner: only the buttons did).
+    #[test]
+    fn everything_on_the_wrist_lights_up_under_the_laser() {
+        let batteries: Vec<BatteryReading> = (0..3).map(|i| BatteryReading { id: i, label: "Tracker".into(), fraction: 0.8, ..Default::default() }).collect();
+        let mut d = data(None, 0);
+        d.batteries = &batteries;
+        d.title = Some("Song");
+        d.compact = compact::BATTERY | compact::CLOCK | compact::MEDIA | compact::PERF | compact::RAM;
+        let ctx = egui::Context::default();
+        theme::install(&ctx);
+        crate::icons::install_loaders(&ctx);
+        let mut time = 0.0;
+        // Shapes after the pointer has rested at `at` for a while.
+        let mut settle = |at: egui::Pos2| {
+            let mut shapes = Vec::new();
+            for _ in 0..4 {
+                time += 0.3;
+                let raw = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 520.0))),
+                    time: Some(time),
+                    events: vec![egui::Event::PointerMoved(at)],
+                    ..Default::default()
+                };
+                shapes = ctx.run(raw, |ctx| { show(ctx, &d); }).shapes;
+            }
+            shapes
+        };
+        let fills = |shapes: &[egui::epaint::ClippedShape]| -> Vec<egui::Rect> {
+            shapes.iter().filter_map(|s| match &s.shape {
+                egui::Shape::Rect(r) if r.fill == theme::bg_raised() => Some(r.rect),
+                _ => None,
+            }).collect()
+        };
+        let away = settle(egui::pos2(599.0, 519.0));
+        let texts: Vec<egui::Pos2> = away.iter().filter_map(|s| match &s.shape {
+            egui::Shape::Text(t) if ["80%", "RAM", "CPU", "Song"].iter().any(|w| t.galley.job.text.contains(w)) => Some(t.galley.rect.translate(t.pos.to_vec2()).center()),
+            _ => None,
+        }).collect();
+        assert_eq!(texts.len(), 6, "3 batteries, 2 chips, the song");
+        for at in texts {
+            assert!(!fills(&away).iter().any(|r| r.contains(at)), "dark when not pointed at");
+            assert_eq!(fills(&settle(at)).iter().filter(|r| r.contains(at)).count(), 1, "lit at {at:?}");
+        }
+        assert_eq!(fills(&settle(egui::pos2(599.0, 519.0))).len(), fills(&away).len(), "dark again");
     }
 
     /// Tester: hiding things on the full toolbar did nothing. The full
