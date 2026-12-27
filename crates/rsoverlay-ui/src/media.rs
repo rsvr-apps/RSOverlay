@@ -33,6 +33,27 @@ fn log_art(key: &str, art: Option<&ArtLook>, attempt: u32) {
     }
 }
 
+/// Ask the player for the cover again, `polls` (0.5 s each) into a song?
+/// Players (Apple Music) publish the title before the cover: at first
+/// there is none, or a stand-in (the playlist's picture, the last song's
+/// cover), sometimes for long. None yet: every 2 s for as long as it
+/// takes (a one-minute cap still left songs coverless, owner). Got one:
+/// every 2 s for the first 30 s, then every 10 s, in case it was a
+/// stand-in (owner: no album cover on the wrist).
+fn art_due(polls: u32, have: bool) -> bool {
+    polls.is_multiple_of(if have && polls > 60 { 20 } else { 4 })
+}
+
+/// Is `new` a different picture? A failed lookup never drops the one we
+/// have, and the same picture isn't uploaded again.
+fn art_changed(old: Option<&ArtLook>, new: Option<&ArtLook>) -> bool {
+    match (old, new) {
+        (_, None) => false,
+        (None, Some(_)) => true,
+        (Some(o), Some(n)) => o.cover != n.cover,
+    }
+}
+
 impl MediaWorker {
     pub fn spawn() -> Self {
         let shared = std::sync::Arc::new(WorkerShared::default());
@@ -66,16 +87,16 @@ impl MediaWorker {
                     art_retry = 0;
                     art = if art_for.is_empty() { None } else { art_look() };
                     log_art(&art_for, art.as_ref(), 0);
-                } else if art.is_none() && !art_for.is_empty() {
-                    // Players (Apple Music) publish the title before the
-                    // cover, sometimes long before: ask again every 2 s for
-                    // as long as the song has none (one cheap call; a
-                    // one-minute cap still left songs coverless, owner).
+                } else if !art_for.is_empty() {
                     art_retry += 1;
-                    if art_retry.is_multiple_of(4) {
-                        art = art_look();
-                        if art.is_some() || art_retry == 4 || art_retry.is_multiple_of(120) {
-                            log_art(&art_for, art.as_ref(), art_retry / 4);
+                    if art_due(art_retry, art.is_some()) {
+                        let new = art_look();
+                        let changed = art_changed(art.as_ref(), new.as_ref());
+                        if changed || (art.is_none() && (art_retry == 4 || art_retry.is_multiple_of(120))) {
+                            log_art(&art_for, new.as_ref(), art_retry / 4);
+                        }
+                        if changed {
+                            art = new;
                         }
                     }
                 }
@@ -431,6 +452,23 @@ mod tests {
         assert_eq!((at(266).r(), at(266).b()), (230, 40), "orange stays orange");
         // Small art is kept as is.
         assert_eq!(cover_image(&px[..64 * 64 * 4], 64, 64, true, 320).unwrap().size, [64, 64]);
+    }
+
+    /// Apple Music gave the playlist's picture first and the song's cover
+    /// later; the first one stayed on the wrist for the whole song.
+    #[test]
+    fn a_stand_in_cover_is_replaced_by_the_real_one() {
+        let look = |edge: usize, v: u8| ArtLook { accent: None, cover: std::sync::Arc::new(egui::ColorImage::new([edge, edge], egui::Color32::from_gray(v))) };
+        let (stand_in, real) = (look(30, 9), look(26, 90));
+        assert!(art_changed(None, Some(&stand_in)));
+        assert!(art_changed(Some(&stand_in), Some(&real)));
+        assert!(art_changed(Some(&stand_in), Some(&look(30, 90))), "same size, other picture");
+        assert!(!art_changed(Some(&real), Some(&look(26, 90))), "same picture: keep the texture");
+        assert!(!art_changed(Some(&real), None), "a failed lookup keeps it");
+        // Checked early and often, then rarely, but never given up.
+        let due = |have: bool, r: std::ops::RangeInclusive<u32>| r.filter(|&p| art_due(p, have)).count();
+        assert_eq!((due(true, 1..=60), due(true, 61..=180)), (15, 6));
+        assert_eq!(due(false, 1..=180), 45);
     }
 
     #[test]
