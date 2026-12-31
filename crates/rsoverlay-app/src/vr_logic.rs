@@ -238,6 +238,19 @@ pub(crate) fn keyboard_frame(hmd: &Affine3A) -> Affine3A {
     Affine3A::from_cols(Vec3A::Y.cross(z), Vec3A::Y, z, hmd.translation)
 }
 
+/// A layout leaning further than this was put up lying down.
+const LAYOUT_TILT_DEG: f32 = 25.0;
+
+/// The turn that stands a layout upright again after a recenter lying
+/// down tilted all of it; none if it is upright. One window leaning by
+/// itself doesn't count: the `anchor` and the layout as a whole must.
+pub(crate) fn layout_untilt(panels: &[Affine3A], anchor: Option<usize>) -> Option<Quat> {
+    let up = panels.iter().map(|p| p.matrix3.y_axis.normalize_or_zero()).sum::<Vec3A>().try_normalize()?;
+    let anchor_up = anchor.and_then(|k| panels.get(k)).map_or(up, |p| p.matrix3.y_axis.normalize_or_zero());
+    let limit = LAYOUT_TILT_DEG.to_radians().cos();
+    (up.y < limit && anchor_up.y < limit).then(|| Quat::from_rotation_arc(up.into(), glam::Vec3::Y))
+}
+
 /// Recenter that keeps your layout: the rigid move that puts the
 /// world-docked `panels` around you the way they sit around the spot they
 /// face. Their distances, sizes and arrangement don't change (tester:
@@ -253,6 +266,16 @@ pub(crate) fn layout_recenter(panels: &[Affine3A], view: &Affine3A, fallback_m: 
     use glam::{Mat2, Vec2};
     if panels.is_empty() {
         return Affine3A::IDENTITY;
+    }
+    // Tilted by an earlier recenter lying down: stand it up first, around
+    // the anchor so its height stays, or it would keep that tilt forever.
+    if let Some(q) = layout_untilt(panels, anchor) {
+        let pivot = panels[anchor.filter(|&k| k < panels.len()).unwrap_or(0)].translation;
+        let stand = Affine3A::from_translation(pivot.into()) * Affine3A::from_quat(q) * Affine3A::from_translation((-pivot).into());
+        let upright: Vec<Affine3A> = panels.iter().map(|p| stand * *p).collect();
+        if layout_untilt(&upright, anchor).is_none() {
+            return layout_recenter(&upright, view, fallback_m, layout_eye_y, anchor) * stand;
+        }
     }
     let flat = |v: Vec3A| Vec2::new(v.x, v.z);
     let centroid = panels.iter().map(|p| flat(p.translation)).sum::<Vec2>() / panels.len() as f32;
@@ -2660,6 +2683,47 @@ mod layout_recenter_tests {
         // Seen from your eyes, still as it was.
         let rel = (view.inverse() * m).translation;
         assert!(close(rel, Vec3A::new(0.0, -0.1, -1.2)), "{rel:?}");
+    }
+
+    /// Owner: in VR sitting up, "the windows were like if I was laying
+    /// down", and Recenter didn't fix it.
+    #[test]
+    fn sitting_up_again_stands_the_layout_up() {
+        let eye = Vec3A::new(0.0, 1.6, 0.0);
+        let main = face(Vec3A::new(0.0, 1.5, -1.2), eye);
+        let second = face(Vec3A::new(1.0, 1.5, -0.8), eye);
+        let up = view_frame(&Affine3A::from_translation(glam::Vec3::new(2.0, 1.6, 1.0)));
+        let eye = glam::Vec3::new(0.0, 0.6, 0.0);
+        for lying in [
+            Quat::from_rotation_x(90f32.to_radians()),
+            Quat::from_rotation_y(1.0) * Quat::from_rotation_x(50f32.to_radians()),
+            Quat::from_rotation_z(80f32.to_radians()),
+        ] {
+            let bed = view_frame(&Affine3A::from_rotation_translation(lying, eye));
+            let d = layout_recenter(&[second, main], &bed, 0.95, 1.5, Some(1));
+            let tilted = [d * second, d * main];
+            assert!(layout_untilt(&tilted, Some(1)).is_some());
+            // The recenter that tilted it is forgotten (moved a window, or
+            // a restart): only the windows themselves tell.
+            let d = layout_recenter(&tilted, &up, 0.95, tilted[1].translation.y, Some(1));
+            let (s, m) = (up.inverse() * (d * tilted[0]), up.inverse() * (d * tilted[1]));
+            assert!(m.matrix3.y_axis.y > 0.97 && s.matrix3.y_axis.y > 0.97, "{lying}: upright: {m:?} {s:?}");
+            assert!(m.translation.x.abs() < 1e-2 && m.translation.y.abs() < 1e-2 && m.translation.z < -0.8, "{lying}: ahead: {:?}", m.translation);
+            assert!(s.translation.x > 0.5 && s.translation.y.abs() < 0.2, "{lying}: right of it: {:?}", s.translation);
+            // Lying down once more doesn't tilt it twice.
+            let d = layout_recenter(&tilted, &bed, 0.95, tilted[1].translation.y, Some(1));
+            let m = bed.inverse() * (d * tilted[1]);
+            assert!(m.matrix3.z_axis.z > 0.97 && m.translation.z < -0.8, "{lying}: {m:?}");
+        }
+    }
+
+    #[test]
+    fn one_leaning_window_is_not_a_tilted_layout() {
+        let eye = Vec3A::new(0.0, 1.6, 0.0);
+        let main = face(Vec3A::new(0.0, 1.5, -1.2), eye);
+        let low = face(Vec3A::new(0.5, 0.7, -0.5), eye);
+        assert!(layout_untilt(&[low, main], Some(1)).is_none());
+        assert!(layout_untilt(&[], None).is_none());
     }
 }
 

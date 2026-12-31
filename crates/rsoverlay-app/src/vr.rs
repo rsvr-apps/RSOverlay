@@ -1506,6 +1506,8 @@ mod imp {
         let mut layout_eye_y: Option<f32> = None;
         // Your eye height this frame (standing space).
         let mut eye_now: Option<f32> = None;
+        // A tilted last session was reopened: bring it to your view.
+        let mut recenter_loaded = false;
         // The view at the last recenter and where it put each window.
         let mut last_recenter: Option<(Affine3A, Vec<(u32, Affine3A)>)> = None;
         // Keyboard favourites: the list the keyboard shows, and an applied
@@ -3078,6 +3080,7 @@ mod imp {
             }
             act.toggle_dashboard |= joy_edge[0];
             act.recenter |= joy_edge[1];
+            act.recenter |= std::mem::take(&mut recenter_loaded);
             act.toggle_keyboard ^= joy_edge[2];
             pad_prev = pad_now;
             toggle_dash |= act.toggle_dashboard;
@@ -3161,6 +3164,8 @@ mod imp {
                     }
                 };
                 layout_eye_y = Some(eye_y);
+                let up_y = view.matrix3.y_axis.y.clamp(-1.0, 1.0);
+                info!("recenter: {} windows, view leaning {:.0} deg, eyes at {eye_y:.2} m", world.len(), up_y.acos().to_degrees());
                 for &k in &world {
                     let p = d * wins[k].world;
                     let _ = overlay.set_transform_absolute(wins[k].panel.handle, &from_affine(&p));
@@ -4344,6 +4349,12 @@ mod imp {
                 // A docked partner whose window isn't open any more.
                 prune_groups(&mut wins);
                 info!("layout {what} loaded ({} panels)", wins.len());
+                // Closed lying down, opened sitting up: the windows would
+                // hang over you, tilted (owner). A saved slot stays as saved.
+                if load_slot.is_none() {
+                    let world: Vec<Affine3A> = wins.iter().filter(|w| w.attach == Attach::World).map(|w| w.world).collect();
+                    recenter_loaded = layout_untilt(&world, None).is_some();
+                }
             }
 
             prof.mark("layouts");
