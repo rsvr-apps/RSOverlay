@@ -67,10 +67,15 @@ const CITY_S: f64 = 600.0;
 /// Its smaller fireworks.
 const CITY_SHOW_S: f64 = 15.0;
 
+/// Midnight at the start of the year the list is about.
+fn new_year_start(utc: NaiveDateTime) -> NaiveDateTime {
+    let year = if utc.month() == 12 { utc.year() + 1 } else { utc.year() };
+    NaiveDate::from_ymd_opt(year, 1, 1).and_then(|d| d.and_hms_opt(0, 0, 0)).unwrap_or(utc)
+}
+
 /// Seconds from `utc` until each city's New Year (negative: since).
 fn cities(utc: NaiveDateTime) -> impl Iterator<Item = (&'static str, i64, f64)> {
-    let year = if utc.month() == 12 { utc.year() + 1 } else { utc.year() };
-    let start = NaiveDate::from_ymd_opt(year, 1, 1).and_then(|d| d.and_hms_opt(0, 0, 0)).unwrap_or(utc);
+    let start = new_year_start(utc);
     CITIES.iter().map(move |&(name, offset)| {
         let left = start - chrono::Duration::minutes(offset) - utc;
         (name, offset, left.num_milliseconds() as f64 / 1000.0)
@@ -126,7 +131,7 @@ pub fn show(ui: &mut egui::Ui, area: Rect, now: chrono::DateTime<chrono::Local>)
     }
     // The laser on it lists every city.
     let hover = ui.interact(area, ui.id().with("new-year"), egui::Sense::hover());
-    hover.on_hover_ui(|ui| city_list(ui, utc));
+    hover.on_hover_ui(|ui| city_list(ui, utc, own));
     let ctx = ui.ctx();
     let p = ui.painter();
     let (right, w) = (area.right(), area.width());
@@ -169,25 +174,49 @@ pub fn show(ui: &mut egui::Ui, area: Rect, now: chrono::DateTime<chrono::Local>)
             }
         }
         World::Next { city, left } => {
-            // Rounded up, so it never says 0 minutes.
-            let m = (left / 60.0).ceil() as u64;
-            let time = if m >= 60 { format!("{}h {:02}m", m / 60, m % 60) } else { format!("{m}m") };
-            text_right(p, at(y), &tf("Next: {0} · {1}", &[&tr(city), &time]), theme::SIZE_BODY, w, theme::fg_muted());
+            text_right(p, at(y), &tf("Next: {0} · {1}", &[&tr(city), &time_left(left)]), theme::SIZE_BODY, w, theme::fg_muted());
             // Be there on time for the city's own moment.
             ctx.request_repaint_after(Duration::from_secs_f64(left.clamp(0.02, 60.0)));
         }
     }
 }
 
-/// Every city: the time there, gold once it has the New Year.
-fn city_list(ui: &mut egui::Ui, utc: NaiveDateTime) {
-    egui::Grid::new("new-year-cities").num_columns(2).spacing(egui::vec2(24.0, 4.0)).show(ui, |ui| {
+/// "4h 09m", rounded up so it never says 0 minutes.
+fn time_left(left: f64) -> String {
+    let m = (left / 60.0).ceil() as u64;
+    if m >= 60 { format!("{}h {:02}m", m / 60, m % 60) } else { format!("{m}m") }
+}
+
+/// When the New Year gets to a city on your clock (UTC offsets in
+/// minutes: `city`'s and your `own`).
+fn your_time(utc: NaiveDateTime, own: i64, city: i64) -> NaiveDateTime {
+    new_year_start(utc) + chrono::Duration::minutes(own - city)
+}
+
+/// Every city: when the New Year gets there on your clock and how long
+/// that is from now, or the new year in gold once it has. (It used to show
+/// the time there now, which read as the time of its New Year.)
+fn city_list(ui: &mut egui::Ui, utc: NaiveDateTime, own: i64) {
+    ui.label(egui::RichText::new(tr("New Year, in your time")).color(theme::fg_primary()));
+    ui.add_space(4.0);
+    egui::Grid::new("new-year-cities").num_columns(3).spacing(egui::vec2(24.0, 4.0)).show(ui, |ui| {
+        let mut next = true;
         for (name, offset, left) in cities(utc) {
-            let color = if left <= 0.0 { gold() } else { theme::fg_muted() };
+            let there = left <= 0.0;
+            // The next one stands out.
+            let color = if there {
+                gold()
+            } else if std::mem::take(&mut next) {
+                theme::fg_primary()
+            } else {
+                theme::fg_muted()
+            };
+            let at = your_time(utc, own, offset);
+            let at = if crate::locale::uses_24h_clock() { at.format("%H:%M") } else { at.format("%-I:%M %p") };
+            let when = if there { (new_year_start(utc).year()).to_string() } else { time_left(left) };
             ui.label(egui::RichText::new(tr(name)).color(color));
-            let there = utc + chrono::Duration::minutes(offset);
-            let time = if crate::locale::uses_24h_clock() { there.format("%H:%M") } else { there.format("%-I:%M %p") };
-            ui.label(egui::RichText::new(format!("{time}  {}", there.year())).monospace().color(color));
+            ui.label(egui::RichText::new(at.to_string()).monospace().color(color));
+            ui.label(egui::RichText::new(when).monospace().color(color));
             ui.end_row();
         }
     });
@@ -307,6 +336,20 @@ mod tests {
         assert_eq!(world(at(2027, 1, 1, 10, 0, 0), prague), Some(World::There { city: "Honolulu", since: 0.0 }));
         assert_eq!(world(at(2027, 1, 1, 10, 10, 0), prague), None);
         assert_eq!(world(at(2027, 6, 1, 0, 0, 0), prague), None);
+    }
+
+    /// Owner: London showed the time there now, not when it's New Year.
+    #[test]
+    fn the_list_shows_each_new_year_on_your_clock() {
+        let list = |utc: NaiveDateTime, own: i64| -> Vec<(&str, String)> { cities(utc).map(|(c, offset, _)| (c, your_time(utc, own, offset).format("%d %H:%M").to_string())).collect() };
+        let prague = list(at(2026, 12, 31, 6, 49, 17), 60);
+        for want in [("Auckland", "31 12:00"), ("Tokyo", "31 16:00"), ("Delhi", "31 19:30"), ("Berlin", "01 00:00"), ("London", "01 01:00"), ("New York", "01 06:00"), ("Honolulu", "01 11:00")] {
+            assert!(prague.contains(&(want.0, want.1.to_string())), "{want:?} in {prague:?}");
+        }
+        // The same all day, and after midnight.
+        assert_eq!(prague, list(at(2027, 1, 1, 3, 0, 0), 60));
+        assert_eq!(time_left(15043.0), "4h 11m");
+        assert_eq!(time_left(20.0), "1m");
     }
 
     #[test]

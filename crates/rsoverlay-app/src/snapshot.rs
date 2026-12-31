@@ -247,12 +247,12 @@ fn new_year(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
     panel.set_pixels_per_point(2.0);
     let t0 = std::time::Instant::now();
     for (name, ms) in [("day", -40_000_000), ("finale", -7_400), ("greeting-1", 1_500), ("greeting-2", 6_300), ("later", 90_000), ("tokyo", -28_800_000 + 4_000), ("next-day", 7_300_000), ("ordinary", 90_000_000)] {
-        // Two frames: the first loads the glyphs.
-        for _ in 0..2 {
+        // The first frame loads the glyphs; then the animations settle.
+        for i in 0..3 {
             rsoverlay_ui::newyear::pretend(ms);
             let raw = egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))),
-                time: Some(t0.elapsed().as_secs_f64()),
+                time: Some(t0.elapsed().as_secs_f64() + f64::from(i) * 0.5),
                 ..Default::default()
             };
             panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
@@ -260,6 +260,21 @@ fn new_year(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
             });
         }
         crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("new-year-{name}.png")))?;
+    }
+    // RSO_NEW_YEAR_CLIP: midnight as frames at 20 fps, for a clip.
+    if std::env::var_os("RSO_NEW_YEAR_CLIP").is_some() {
+        for i in 0..200_i64 {
+            rsoverlay_ui::newyear::pretend(-4_000 + i * 50);
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))),
+                time: Some(50.0 + i as f64 * 0.05),
+                ..Default::default()
+            };
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
+                dev.wrist_ui(ctx);
+            });
+            crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("clip-{i:03}.png")))?;
+        }
     }
     // The laser resting (with a tremor) on the countdown and on a button.
     for (name, at) in [("tip-cities", egui::pos2(460.0, 150.0)), ("tip-button", egui::pos2(450.0, 45.0))] {

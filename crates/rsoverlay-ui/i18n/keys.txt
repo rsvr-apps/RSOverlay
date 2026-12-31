@@ -372,6 +372,7 @@ Name
 Native Rust — no browser engine
 New
 New Year in
+New Year, in your time
 New York
 New token
 New version
