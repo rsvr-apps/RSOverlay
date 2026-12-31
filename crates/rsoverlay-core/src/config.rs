@@ -378,6 +378,10 @@ pub struct VrState {
     /// default.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub dash_width: Option<f32>,
+    /// Dashboard shape after stretching an edge, texels before the
+    /// resolution setting. `None` = default.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dash_shape: Option<[u32; 2]>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kb_width: Option<f32>,
 }

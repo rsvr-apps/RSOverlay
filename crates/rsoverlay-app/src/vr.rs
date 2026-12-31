@@ -266,9 +266,18 @@ mod imp {
         scale: f32,
         /// Settings > VR panels > Resolution: texels multiplier.
         render_k: f32,
-        /// The texture replaced by the last resolution change, kept alive
+        /// Textures replaced by a resolution or shape change, kept alive
         /// a few frames so the compositor never samples a freed one.
-        retired: Option<(wgpu::Texture, u32)>,
+        retired: Vec<(wgpu::Texture, u32)>,
+        /// While an edge is stretched: the size of the texture, bigger
+        /// than the `tex` part of it that's drawn and shown.
+        canvas: Option<(u32, u32)>,
+        /// The part of the texture SteamVR was last told to show.
+        applied_part: (f32, f32),
+        /// Width and pose (device it rides, transform) to apply together
+        /// with the next picture, so the panel never shows an old picture
+        /// in its new shape.
+        pending: Option<(Option<u32>, HmdMatrix34_t)>,
         /// Inside the view-angle cone this frame.
         in_view: bool,
         last_render: f64,
@@ -331,7 +340,10 @@ mod imp {
                 base_ppp: ppp,
                 scale: 1.0,
                 render_k: 1.0,
-                retired: None,
+                retired: Vec::new(),
+                canvas: None,
+                applied_part: (1.0, 1.0),
+                pending: None,
                 in_view: true,
                 last_render: f64::NEG_INFINITY,
                 hits: Vec::new(),
@@ -377,12 +389,53 @@ mod imp {
             }
         }
 
+        /// One step of an edge being stretched: like [`Self::set_base_tex`],
+        /// but drawn into one big texture made when the drag starts, so it
+        /// can happen every frame. `pose` follows with the next picture.
+        /// Ends with [`Self::end_stretch`].
+        #[allow(clippy::too_many_arguments)]
+        fn stretch(&mut self, gpu: &GpuCtx, h: EdgeHandle, limits: &StretchLimits, base: (u32, u32), width_m: f32, device: Option<u32>, pose: HmdMatrix34_t) {
+            let k = self.render_k;
+            if self.canvas.is_none() {
+                let size = stretch_canvas(h, self.tex, self.base_ppp, k, limits);
+                match build_shared_overlay_texture(gpu, size.0, size.1) {
+                    Ok((t, view, raw)) => {
+                        self.retired.push((std::mem::replace(&mut self._tex, t), 0));
+                        self.view = view;
+                        self.raw = raw;
+                        self.canvas = Some(size);
+                    }
+                    Err(e) => warn!("stretch texture {size:?}: {e:#}"),
+                }
+            }
+            self.base_tex = base;
+            self.width_m = width_m;
+            self.pending = Some((device, pose));
+            let tex = ((base.0 as f32 * k).round() as u32, (base.1 as f32 * k).round() as u32);
+            if self.canvas.is_some_and(|c| tex.0 <= c.0 && tex.1 <= c.1) {
+                self.tex = tex;
+                self.egui.resize(tex.0, tex.1);
+                self.apply_ppp();
+                self.last_render = f64::NEG_INFINITY;
+            } else {
+                self.rebuild(gpu, k);
+            }
+        }
+
+        /// The drag is over: back to a texture of just the right size.
+        fn end_stretch(&mut self, gpu: &GpuCtx) {
+            if self.canvas.is_some() {
+                self.rebuild(gpu, self.render_k);
+            }
+        }
+
         fn rebuild(&mut self, gpu: &GpuCtx, k: f32) {
             let tex = ((self.base_tex.0 as f32 * k).round() as u32, (self.base_tex.1 as f32 * k).round() as u32);
             match build_shared_overlay_texture(gpu, tex.0, tex.1) {
                 Ok((t, view, raw)) => {
                     let old = std::mem::replace(&mut self._tex, t);
-                    self.retired = Some((old, 0));
+                    self.retired.push((old, 0));
+                    self.canvas = None;
                     self.view = view;
                     self.raw = raw;
                     self.tex = tex;
@@ -458,14 +511,26 @@ mod imp {
                 .map(|r| [r.min.x, r.min.y, r.width(), r.height()])
                 .collect();
             after_draw(gpu, &self._tex, &self.raw);
-            self.resubmit(overlay);
-            // The compositor has had several frames on the new texture.
-            if let Some((_, n)) = &mut self.retired {
-                *n += 1;
-                if *n > 8 {
-                    self.retired = None;
+            let part = self.canvas.map_or((1.0, 1.0), |c| (self.tex.0 as f32 / c.0 as f32, self.tex.1 as f32 / c.1 as f32));
+            if part != self.applied_part {
+                match overlay.set_texture_part(self.handle, part.0, part.1) {
+                    Ok(()) => self.applied_part = part,
+                    Err(e) => warn!("panel shape: {e:#}"),
                 }
             }
+            if let Some((device, pose)) = self.pending.take() {
+                let _ = overlay.set_width(self.handle, self.width_m);
+                let _ = match device {
+                    Some(dev) => overlay.set_transform_device_relative(self.handle, dev, &pose),
+                    None => overlay.set_transform_absolute(self.handle, &pose),
+                };
+            }
+            self.resubmit(overlay);
+            // The compositor has had several frames on the new texture.
+            self.retired.retain_mut(|(_, n)| {
+                *n += 1;
+                *n <= 8
+            });
         }
 
         /// Draw a panel that's drawn once and kept (beams), settled (see
@@ -846,8 +911,9 @@ mod imp {
     type EdgeFound = (usize, EdgeHandle, (f32, f32), f32, Affine3A, (f32, f32));
 
     /// An in-progress edge resize: the trigger is held on a panel's
-    /// handle. The opposite rim point stays put, the handle follows the
-    /// laser, the aspect is kept.
+    /// handle. The opposite rim point stays put and the handle follows
+    /// the laser. The shape is kept, except on the edges of the dashboard
+    /// and widgets, which stretch.
     struct EdgeDrag {
         hand: Hand,
         /// The panel's key: a window's stable id, or [`DASH_KEY`] / [`KB_KEY`].
@@ -1006,6 +1072,7 @@ mod imp {
                     opacity: (w.opacity < 1.0).then_some(w.opacity),
                     pinned: w.pinned,
                     curvature: (w.curvature > 0.0).then_some(w.curvature),
+                    shape: (w.widgets.is_some() && w.panel.base_tex != WID_TEX).then_some([w.panel.base_tex.0, w.panel.base_tex.1]),
                     smooth: w.smooth,
                     no_snap: w.no_snap,
                     crop: (!w.crop.is_full()).then(|| w.crop.to_array()),
@@ -1381,6 +1448,8 @@ mod imp {
         // Resize handles on window edges: the drag, what each hand's laser
         // is on (window seq + handle, for the hover tick), trigger edges.
         let mut edge_drag: Option<EdgeDrag> = None;
+        // Points the wrist's rows need (0 = not drawn yet).
+        let mut wrist_content_h = 0.0_f32;
         let mut edge_hover: [Option<(u32, EdgeHandle)>; 2] = [None, None];
         let mut prev_edge_down = [false; 2];
         // Monitor labels ("Q27G4", not "Monitor 0") before any window opens.
@@ -1481,6 +1550,9 @@ mod imp {
             kb.set_base_tex(&gpu, kb_shape(&keyboard));
             kb.set_width(&overlay, KB_WIDTH_M * kb_factor(kb.base_tex));
             keyboard.vrchat = st.kb_vrchat;
+            if let Some(s) = st.dash_shape {
+                dash.set_base_tex(&gpu, saved_shape(s, DASH_PPP, &DASH_STRETCH));
+            }
             if let Some(w) = st.dash_width {
                 dash.set_width(&overlay, w.clamp(DASH_WIDTH_RANGE.0, DASH_WIDTH_RANGE.1));
             }
@@ -2202,16 +2274,42 @@ mod imp {
                         continue;
                     };
                     let mut shown_w = size.0;
+                    // The dashboard and widgets are our own pages: an edge
+                    // stretches them so more fits. Everything else (and
+                    // every corner) scales.
+                    let limits = match i {
+                        _ if edge_handle_is_corner(d.handle) => None,
+                        1 => Some(&DASH_STRETCH),
+                        2 => None,
+                        _ => wins[i - WIN0].widgets.is_some().then_some(&WIDGET_STRETCH),
+                    };
                     if let Some(l) = local {
-                        let target = (l.0 - d.off.0 * size.0, l.1 - d.off.1 * size.0);
+                        // Stretching changes the width under the grab
+                        // offset, so that stays in the starting metres.
+                        let unit = if limits.is_some() { d.size0.0 } else { size.0 };
+                        let target = (l.0 - d.off.0 * unit, l.1 - d.off.1 * unit);
                         let range = match i {
                             1 => DASH_WIDTH_RANGE,
                             2 => (KB_WIDTH_RANGE.0 * kb_factor(kb.base_tex), KB_WIDTH_RANGE.1 * kb_factor(kb.base_tex)),
                             _ => PANEL_WIDTH,
                         };
-                        let new_w = edge_resize_width(d.handle, size, target, range);
+                        let (new_w, np) = if let Some(limits) = limits {
+                            let panel = if i == 1 { &dash } else { &wins[i - WIN0].panel };
+                            let s = edge_stretch(&pose, d.handle, panel.base_tex, panel.base_ppp, size.0, target, range, limits);
+                            if s.tex != panel.base_tex {
+                                // Riding the head or a hand: the pose from there.
+                                let rel = if i == 1 { dash_rel } else { wins[i - WIN0].rel };
+                                let on = rel.and_then(|(dev, _)| device_pose(dev, hmd.as_ref(), &controllers).map(|dp| (dev, dp.inverse() * s.pose)));
+                                let (device, at) = on.map_or((None, s.pose), |(dev, p)| (Some(dev), p));
+                                let panel = if i == 1 { &mut dash } else { &mut wins[i - WIN0].panel };
+                                panel.stretch(&gpu, d.handle, limits, s.tex, s.width_m, device, from_affine(&at));
+                            }
+                            (s.width_m, s.pose)
+                        } else {
+                            let new_w = edge_resize_width(d.handle, size, target, range);
+                            (new_w, edge_resized_pose(&pose, d.handle, size, new_w / size.0))
+                        };
                         shown_w = new_w;
-                        let np = edge_resized_pose(&pose, d.handle, size, new_w / size.0);
                         match i {
                             1 => {
                                 dash.set_width(&overlay, new_w);
@@ -2221,12 +2319,15 @@ mod imp {
                                         if let Some(dp) = device_pose(dev, hmd.as_ref(), &controllers) {
                                             let rel = dp.inverse() * np;
                                             dash_rel = Some((dev, rel));
-                                            let _ = overlay.set_transform_device_relative(dash.handle, dev, &from_affine(&rel));
+                                            if limits.is_none() {
+                                                let _ = overlay.set_transform_device_relative(dash.handle, dev, &from_affine(&rel));
+                                            }
                                         }
                                     }
-                                    None => {
+                                    None if limits.is_none() => {
                                         let _ = overlay.set_transform_absolute(dash.handle, &from_affine(&np));
                                     }
+                                    None => {}
                                 }
                             }
                             2 => {
@@ -2243,12 +2344,16 @@ mod imp {
                                         if let Some(dp) = device_pose(dev, hmd.as_ref(), &controllers) {
                                             let rel = dp.inverse() * np;
                                             w.rel = Some((dev, rel));
-                                            let _ = overlay.set_transform_device_relative(w.panel.handle, dev, &from_affine(&rel));
+                                            if limits.is_none() {
+                                                let _ = overlay.set_transform_device_relative(w.panel.handle, dev, &from_affine(&rel));
+                                            }
                                         }
                                     }
                                     None => {
                                         w.world = np;
-                                        let _ = overlay.set_transform_absolute(w.panel.handle, &from_affine(&np));
+                                        if limits.is_none() {
+                                            let _ = overlay.set_transform_absolute(w.panel.handle, &from_affine(&np));
+                                        }
                                     }
                                 }
                                 let nsize = w.size_m();
@@ -2263,7 +2368,8 @@ mod imp {
                         }
                     }
                     edge_ui[i] = Some((d.handle, true));
-                    edge_hud = Some((i, rsoverlay_ui::shell::GrabHud { width_m: shown_w, dist_m: 0.0, resizing: true }));
+                    let height_m = limits.map(|_| if i == 1 { dash.size_m().1 } else { wins[i - WIN0].size_m().1 });
+                    edge_hud = Some((i, rsoverlay_ui::shell::GrabHud { width_m: shown_w, height_m, dist_m: 0.0, resizing: true }));
                     // No clicks anywhere while the handle is held.
                     for list in samples.iter_mut() {
                         for sm in list.iter_mut().filter(|sm| sm.hand == lhand) {
@@ -2353,6 +2459,12 @@ mod imp {
                             }
                         }
                     }
+                }
+            }
+            if edge_drag.is_none() {
+                dash.end_stretch(&gpu);
+                for w in &mut wins {
+                    w.panel.end_stretch(&gpu);
                 }
             }
             // The handle overlay: outside the hovered / dragged panel's
@@ -2612,7 +2724,7 @@ mod imp {
                             }
                         }
                         let width = width.clamp(PANEL_WIDTH.0, PANEL_WIDTH.1);
-                        hud = Some((g.panel, rsoverlay_ui::shell::GrabHud { width_m: width, dist_m: g.dist, resizing }));
+                        hud = Some((g.panel, rsoverlay_ui::shell::GrabHud { width_m: width, height_m: None, dist_m: g.dist, resizing }));
                         let hit = Vec3A::from(c.origin) + Vec3A::from(c.dir) * g.dist;
                         // Orient first (from the grab point), then hang the
                         // panel off it by the scaled grab offset.
@@ -2985,7 +3097,7 @@ mod imp {
 
             // Accessibility text size.
             let scale = dev_view.vr_ui_scale.clamp(0.8, 1.6);
-            wrist.apply_scale(scale);
+            wrist.apply_scale(wrist_fit(scale, WRIST_TEX.1 as f32 / WRIST_PPP, wrist_content_h));
             dash.apply_scale(scale);
             kb.apply_scale(scale);
             let k = dev_view.vr_render_scale;
@@ -3063,6 +3175,7 @@ mod imp {
                 let accent = dev_view.effective_accent();
                 wrist.render(&gpu, &overlay, time, dt, wf.events, |ctx| {
                     act = dev_view.wrist_ui(ctx);
+                    wrist_content_h = act.content_h;
                     if let Some((0, h)) = hud {
                         rsoverlay_ui::shell::paint_grab_hud(ctx, h, accent);
                     }
@@ -4314,6 +4427,9 @@ mod imp {
                     };
                     match opened {
                         Some(Ok(mut w)) => {
+                            if let (Some(s), true) = (p.shape, w.widgets.is_some()) {
+                                w.panel.set_base_tex(&gpu, saved_shape(s, WID_PPP, &WIDGET_STRETCH));
+                            }
                             apply_saved(&overlay, &mut w, p, attach, dev, pose, world);
                             w.group = p.group.filter(|_| attach == Attach::World).map(|g| group_base + 1 + g);
                             // The real window goes back to its saved spot;
@@ -4405,6 +4521,7 @@ mod imp {
                 kb_vrchat: keyboard.vrchat,
                 dash_pinned: dev_view.dash_pinned,
                 dash_pose: dash_pose.filter(|_| dev_view.dash_pinned && dash_rel.is_none()).map(|p| from_affine(&p).m),
+                dash_shape: (dash.base_tex != DASH_TEX).then_some([dash.base_tex.0, dash.base_tex.1]),
                 dash_width: ((dash.width_m - DASH_WIDTH_M).abs() > 1e-3).then_some(dash.width_m),
                 kb_width: ((kb.width_m / kb_factor(kb.base_tex) - KB_WIDTH_M).abs() > 1e-3).then_some(kb.width_m / kb_factor(kb.base_tex)),
             };

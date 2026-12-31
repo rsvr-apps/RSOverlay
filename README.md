@@ -139,7 +139,8 @@ Build from source:
   size/distance readout while you do it
 - Resize handle: point at a window's edge or corner, a handle appears, hold
   the trigger and drag. It scales about the opposite corner (aspect kept,
-  clicks never reach the window). Settings › VR panels › Resize handles on window edges
+  clicks never reach the window). On the dashboard and widgets, an edge
+  stretches that side instead, so more fits at the same text size. Settings › VR panels › Resize handles on window edges
 - Every panel (windows, widgets, the dashboard) docks to world, head, left
   or right hand, and has a close button
 - Snap windows edge to edge into a wall that moves together

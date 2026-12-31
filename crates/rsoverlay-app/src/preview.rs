@@ -1760,6 +1760,7 @@ mod config_roundtrip_tests {
             dash_pinned: true,
             dash_pose: Some([[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 1.5], [0.0, 0.0, 1.0, -0.8]]),
             dash_width: Some(0.9),
+            dash_shape: Some([2048, 1600]),
             kb_width: Some(0.6),
         };
         c.notifications = rsoverlay_core::config::NotificationsCfg {

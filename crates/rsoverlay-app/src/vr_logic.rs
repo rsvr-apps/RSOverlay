@@ -578,6 +578,17 @@ pub(crate) fn toolbar_visible(autohide: bool, now: f64, last_seen: f64) -> bool 
     !autohide || now - last_seen < TOOLBAR_LINGER_S
 }
 
+/// Zoom for the wrist: the user's text size, less when the rows shown
+/// need more than the panel's `base_h` points (many trackers, every chip
+/// on, big text), so the last ones are never cut off.
+pub(crate) fn wrist_fit(scale: f32, base_h: f32, content_h: f32) -> f32 {
+    if content_h > 0.0 {
+        scale.min(base_h / content_h).max(0.4)
+    } else {
+        scale
+    }
+}
+
 /// Window panel texture multiplier range (on the 1920-texel base):
 /// up to 4800 texels, enough for a 4K monitor at 1:1.
 pub(crate) const RENDER_K: (f32, f32) = (1.0, 2.5);
@@ -1433,6 +1444,62 @@ pub(crate) fn edge_resized_pose(pose: &Affine3A, h: EdgeHandle, size: (f32, f32)
     Affine3A { translation: pose.transform_point3a(centre), ..*pose }
 }
 
+/// How small and big stretching may make a panel, in points: smaller
+/// cuts off its bars, bigger makes a texture the GPU may refuse at the
+/// highest resolution setting.
+pub(crate) struct StretchLimits {
+    pub min: (f32, f32),
+    pub max: (f32, f32),
+}
+pub(crate) const DASH_STRETCH: StretchLimits = StretchLimits { min: (640.0, 400.0), max: (1600.0, 1600.0) };
+pub(crate) const WIDGET_STRETCH: StretchLimits = StretchLimits { min: (360.0, 260.0), max: (1200.0, 1500.0) };
+/// Stretching goes in steps this big (texels): about a millimetre.
+const STRETCH_STEP: f32 = 2.0;
+
+/// A stretched panel: its base texture, width in metres and pose.
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub(crate) struct Stretched {
+    pub tex: (u32, u32),
+    pub width_m: f32,
+    pub pose: Affine3A,
+}
+
+/// Drag an edge handle to `target`: only that side moves and the text
+/// keeps its size, so the panel fits more instead of showing it bigger.
+/// `tex` is the base texture of a panel `width_m` wide, `ppp` its texels
+/// per point.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn edge_stretch(pose: &Affine3A, h: EdgeHandle, tex: (u32, u32), ppp: f32, width_m: f32, target: (f32, f32), width_range: (f32, f32), limits: &StretchLimits) -> Stretched {
+    let m_per_tex = width_m / tex.0.max(1) as f32;
+    let snap = |metres: f32, min: f32, max: f32| ((metres / m_per_tex).clamp(min, max.max(min)) / STRETCH_STEP).round() * STRETCH_STEP;
+    let size = (width_m, tex.1 as f32 * m_per_tex);
+    let (hx, hy) = (f32::from(h.hx), f32::from(h.hy));
+    let (mut w, mut t) = (tex.0 as f32, tex.1 as f32);
+    if h.hx != 0 {
+        w = snap(hx * target.0 + size.0 / 2.0, (limits.min.0 * ppp).max(width_range.0 / m_per_tex), (limits.max.0 * ppp).min(width_range.1 / m_per_tex));
+    }
+    if h.hy != 0 {
+        t = snap(hy * target.1 + size.1 / 2.0, limits.min.1 * ppp, limits.max.1 * ppp);
+    }
+    // The opposite edge stays where it is.
+    let shift = Vec3A::new(hx * (w * m_per_tex - size.0) / 2.0, hy * (t * m_per_tex - size.1) / 2.0, 0.0);
+    Stretched { tex: (w as u32, t as u32), width_m: w * m_per_tex, pose: Affine3A { translation: pose.transform_point3a(shift), ..*pose } }
+}
+
+/// The texture to draw into while an edge is stretched: as big as the
+/// panel can get in that direction, so it's made once and not for every
+/// step. `tex` is the panel's texture now, `k` the resolution setting.
+pub(crate) fn stretch_canvas(h: EdgeHandle, tex: (u32, u32), ppp: f32, k: f32, limits: &StretchLimits) -> (u32, u32) {
+    let most = |v: u32, max: f32| v.max((max * ppp * k).ceil() as u32);
+    (if h.hx != 0 { most(tex.0, limits.max.0) } else { tex.0 }, if h.hy != 0 { most(tex.1, limits.max.1) } else { tex.1 })
+}
+
+/// A saved shape, made usable (an edited or damaged file).
+pub(crate) fn saved_shape(shape: [u32; 2], ppp: f32, limits: &StretchLimits) -> (u32, u32) {
+    let fit = |v: u32, min: f32, max: f32| (v as f32).clamp(min * ppp, max * ppp) as u32;
+    (fit(shape[0], limits.min.0, limits.max.0), fit(shape[1], limits.min.1, limits.max.1))
+}
+
 /// A stand-in for a SteamVR overlay (tests): a flat quad `width` metres
 /// wide (`aspect` = height / width) at `pose`, its face along +Z.
 /// Also used live as our own hit test for the wrist (see vr.rs).
@@ -1619,6 +1686,67 @@ mod sim {
         // The keyboard has its own, tighter limits.
         assert_eq!(edge_resize_width(br, size, (-cx, -cy), KB_WIDTH_RANGE), KB_WIDTH_RANGE.0);
         assert_eq!(edge_resize_width(br, size, (cx + 5.0, cy - 5.0), KB_WIDTH_RANGE), KB_WIDTH_RANGE.1);
+    }
+
+    #[test]
+    fn a_full_wrist_zooms_out_until_it_fits() {
+        assert_eq!(wrist_fit(1.0, 650.0, 0.0), 1.0, "nothing drawn yet");
+        assert_eq!(wrist_fit(1.0, 650.0, 400.0), 1.0);
+        for (scale, need) in [(1.0, 730.0), (1.5, 600.0), (0.8, 900.0)] {
+            let z = wrist_fit(scale, 650.0, need);
+            assert!(z <= scale && 650.0 / z >= need - 0.01, "{scale} {need}: {z}");
+        }
+    }
+
+    #[test]
+    fn stretching_the_bottom_edge_only_makes_it_taller() {
+        let pose = Affine3A::from_translation(glam::Vec3::new(0.2, 1.5, -0.7)) * Affine3A::from_rotation_y(0.6);
+        let (tex, w) = ((2048, 1280), 0.85);
+        let h = w * 1280.0 / 2048.0;
+        let bottom = EdgeHandle { hx: 0, hy: -1 };
+        let s = edge_stretch(&pose, bottom, tex, 2.0, w, (0.3, -h / 2.0 - 0.2), DASH_WIDTH_RANGE, &DASH_STRETCH);
+        assert_eq!((s.tex.0, s.width_m), (2048, w), "the width doesn't change");
+        let nh = s.width_m * s.tex.1 as f32 / s.tex.0 as f32;
+        assert!((nh - h - 0.2).abs() < 0.003, "20 cm taller: {h} -> {nh}");
+        // The top edge stays put in the room.
+        let top = |p: &Affine3A, h: f32| p.transform_point3a(Vec3A::new(0.0, h / 2.0, 0.0));
+        assert!((top(&pose, h) - top(&s.pose, nh)).length() < 1e-5);
+        // Held still, nothing creeps.
+        let again = edge_stretch(&s.pose, bottom, s.tex, 2.0, s.width_m, (0.3, -nh / 2.0), DASH_WIDTH_RANGE, &DASH_STRETCH);
+        assert_eq!(again.tex, s.tex);
+        assert!((again.pose.translation - s.pose.translation).length() < 1e-5);
+    }
+
+    #[test]
+    fn stretching_a_side_keeps_the_height_and_text_size() {
+        let left = EdgeHandle { hx: -1, hy: 0 };
+        let s = edge_stretch(&Affine3A::IDENTITY, left, (1200, 1000), 2.0, 0.34, (-0.27, 0.0), (0.15, 4.0), &WIDGET_STRETCH);
+        assert_eq!(s.tex.1, 1000);
+        assert!((s.width_m - 0.44).abs() < 0.002, "{}", s.width_m);
+        assert!((s.width_m / s.tex.0 as f32 - 0.34 / 1200.0).abs() < 1e-7, "same metres per texel");
+        let right = |p: &Affine3A, w: f32| p.translation.x + w / 2.0;
+        assert!((right(&s.pose, s.width_m) - 0.17).abs() < 1e-5);
+    }
+
+    #[test]
+    fn stretching_stops_at_the_limits() {
+        for (h, lim, tex) in [(EdgeHandle { hx: 0, hy: 1 }, &DASH_STRETCH, (2048, 1280)), (EdgeHandle { hx: 1, hy: 0 }, &WIDGET_STRETCH, (1200, 1000))] {
+            let at = |d: f32| edge_stretch(&Affine3A::IDENTITY, h, tex, 2.0, 0.6, (d, d), (0.15, 4.0), lim).tex;
+            let (big, small) = (at(9.0), at(-9.0));
+            let side = |t: (u32, u32), l: (f32, f32)| if h.hx != 0 { (t.0 as f32, l.0 * 2.0) } else { (t.1 as f32, l.1 * 2.0) };
+            assert_eq!(side(big, lim.max).0, side(big, lim.max).1);
+            assert_eq!(side(small, lim.min).0, side(small, lim.min).1);
+            // Whatever the drag reaches fits the texture made for it.
+            for k in [RENDER_K.0, 1.3, RENDER_K.1] {
+                let c = stretch_canvas(h, ((tex.0 as f32 * k).round() as u32, (tex.1 as f32 * k).round() as u32), 2.0, k, lim);
+                assert!(c.0 >= (big.0 as f32 * k).round() as u32 && c.1 >= (big.1 as f32 * k).round() as u32, "{c:?} {big:?} {k}");
+                assert!(c.0.max(c.1) <= 8192);
+            }
+            // The sharpest resolution setting still fits a GPU texture.
+            assert!(big.0.max(big.1) as f32 * RENDER_K.1 <= 8192.0);
+        }
+        assert_eq!(saved_shape([0, 999_999], 2.0, &DASH_STRETCH), (1280, 3200));
+        assert_eq!(saved_shape([2048, 1600], 2.0, &DASH_STRETCH), (2048, 1600));
     }
 
     #[test]

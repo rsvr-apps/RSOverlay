@@ -117,6 +117,7 @@ mod tests {
         c.vr_state.wrist_width = Some(0.3);
         c.vr_state.dash_pose = Some([[1.0; 4]; 3]);
         c.vr_state.dash_width = Some(0.9);
+        c.vr_state.dash_shape = Some([2048, 1600]);
         c.vr_state.kb_width = Some(0.6);
         c.notify.token = Some("secret".into());
         c.notifications.muted_apps = vec!["x".into()];
@@ -141,7 +142,7 @@ mod tests {
         let synced = SCHEMA.synced_fields(&Value::try_from(full()).unwrap());
         for bad in [
             "render", "notify", "preview", "placement", "updates", "imports", "tutorial", "sync",
-            "vr_state.wrist_pose", "vr_state.dash_pose", "vr_state.dash_width", "vr_state.kb_width", "vr_state.dash_pinned",
+            "vr_state.wrist_pose", "vr_state.dash_pose", "vr_state.dash_width", "vr_state.dash_shape", "vr_state.kb_width", "vr_state.dash_pinned",
             "appearance.wrist_background", "appearance.battery_hidden",
             "vr.run_as_admin", "vr.render_scale", "vr.background_fps", "vr.voice_model",
             "vr.voice_mic", "vr.voice_compute", "vr.sound_pack", "vr.hidden_apps",

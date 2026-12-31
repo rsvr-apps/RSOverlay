@@ -121,6 +121,8 @@ pub const SIZE_PRESETS: [(u32, u32); 4] = [(1280, 720), (1600, 900), (1920, 1080
 pub const MIN_CONTENT_OPACITY: f32 = 0.1;
 
 pub const TOOLBAR_H: f32 = 52.0;
+/// How far an auto-hiding toolbar slides, points.
+const TOOLBAR_SLIDE: f32 = 16.0;
 
 #[allow(clippy::too_many_arguments)]
 pub fn show(
@@ -244,14 +246,19 @@ fn show_inner(
             crop: crop.map(|c| !c.crop.is_full()),
         });
         // Auto-hidden toolbars leave their strip empty (no layout jump).
+        let shown = crate::motion::ease_out(crate::motion::toggle(ui.ctx(), ui.id().with("toolbar-shown"), show_toolbar, crate::motion::MEDIUM));
         if let Some(cv) = crop.filter(|c| c.editing) {
             // Crop mode swaps the toolbar for its own bar, always shown.
             (out.crop_reset, out.crop_done) = crop_bar(ui, bar, !cv.crop.is_full(), accent);
-        } else if show_toolbar {
+        } else if shown > 0.0 {
+            let from = crate::motion::mark(ui);
             let t = toolbar(ui, bar, title, icon, attach, linked, pinned, menu, Some(&mut op), accent);
             (out.attach, out.close, out.unlink, out.toggle_pin, out.resize, out.toggle_smooth, out.readable, out.toggle_tilt, out.toggle_snap, out.switch) =
                 (t.attach, t.close, t.unlink, t.toggle_pin, t.resize, t.toggle_smooth, t.readable, t.toggle_tilt, t.toggle_snap, t.switch);
             out.crop_start = t.crop;
+            // Slides out from under the window as it fades in, and back.
+            let away = if crate::motion::reduced() { 0.0 } else { (1.0 - shown) * TOOLBAR_SLIDE };
+            crate::motion::restyle(ui, from, crate::motion::mark(ui), shown, egui::vec2(0.0, -away));
         }
         if (op - opacity).abs() > f32::EPSILON {
             out.opacity = Some(op);

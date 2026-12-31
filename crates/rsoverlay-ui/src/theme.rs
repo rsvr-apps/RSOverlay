@@ -630,10 +630,6 @@ fn apply_style(ctx: &egui::Context) {
         w.expansion = 0.0;
     }
     style.visuals.widgets.inactive.fg_stroke.color = fg_primary();
-    // Tooltips name every icon. A laser never holds perfectly still, so
-    // "only when still" would mean "never" in VR.
-    style.interaction.show_tooltips_only_when_still = false;
-    style.interaction.tooltip_delay = 0.25;
     // VR hit targets: lasers jitter, so every control gets real height.
     style.spacing.interact_size.y = density().control_height();
     // Sliders fill up to the handle (in the accent): many ranges don't

@@ -509,6 +509,7 @@ Resetting bindings also forgets the imported ones.
 Resize handles on window edges
 Resize the real window
 Resizing · {0} cm wide
+Resizing · {0} × {1} cm
 Resolution
 Restart as admin now
 Restart now

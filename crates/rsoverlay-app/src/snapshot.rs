@@ -93,6 +93,10 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
     if std::env::var_os("RSO_NEW_YEAR").is_some() {
         new_year(&gpu, &mut dev, dir)?;
     }
+    // RSO_DASH_SHAPES=1: the VR dashboard as it opens and stretched.
+    if std::env::var_os("RSO_DASH_SHAPES").is_some() {
+        dash_shapes(&gpu, &mut dev, dir)?;
+    }
     // RSO_VRCHAT_STATUS=1: the VRChat card and wrist chip, fine and not.
     if std::env::var_os("RSO_VRCHAT_STATUS").is_some() {
         vrchat_status(&gpu, &mut dev, dir)?;
@@ -127,6 +131,56 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
         crate::preview::save_surface_as_png(&gpu, &target.texture, SIZE.0, SIZE.1, &path)?;
         info!("wrote {}", path.display());
     }
+    Ok(())
+}
+
+/// The VR dashboard at its default shape, taller and wider.
+fn dash_shapes(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
+    let docked = std::mem::replace(&mut dev.dock_layout, true);
+    for (name, w, h) in [("default", 2048, 1280), ("taller", 2048, 2200), ("wider", 2800, 1280)] {
+        let target = OverlayTarget::new(gpu, w, h);
+        let mut panel = EguiPanel::new(&gpu.device, target.format, w, h);
+        panel.set_pixels_per_point(2.0);
+        for i in 0..8 {
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w as f32, h as f32) / 2.0)),
+                time: Some(f64::from(i) * 0.5),
+                ..Default::default()
+            };
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| dev.ui_with(ctx, None));
+        }
+        crate::preview::save_surface_as_png(gpu, &target.texture, w, h, &dir.join(format!("dash-{name}.png")))?;
+    }
+    // Stretching: every step drawn into the top-left of one big texture,
+    // against a new texture per step.
+    let big = OverlayTarget::new(gpu, 2048, 3200);
+    for fresh in [true, false] {
+        let mut panel = EguiPanel::new(&gpu.device, big.format, 2048, 1280);
+        panel.set_pixels_per_point(2.0);
+        let mut ms = Vec::new();
+        for i in 0..60_u32 {
+            let h = 1282 + i * 10;
+            let t = std::time::Instant::now();
+            let own = fresh.then(|| OverlayTarget::new(gpu, 2048, h));
+            let target = own.as_ref().unwrap_or(&big);
+            panel.resize(2048, h);
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1024.0, h as f32 / 2.0))),
+                time: Some(100.0 + f64::from(i) / 90.0),
+                ..Default::default()
+            };
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| dev.ui_with(ctx, None));
+            gpu.device.poll(wgpu::Maintain::Wait);
+            ms.push(t.elapsed().as_secs_f64() * 1000.0);
+            if i == 59 {
+                let name = if fresh { "own" } else { "big" };
+                crate::preview::save_surface_as_png(gpu, &target.texture, 2048, h, &dir.join(format!("stretch-{name}.png")))?;
+            }
+        }
+        ms.sort_by(f64::total_cmp);
+        info!("stretch step, fresh texture {fresh}: median {:.1} ms, worst {:.1} ms", ms[30], ms[59]);
+    }
+    dev.dock_layout = docked;
     Ok(())
 }
 
@@ -207,6 +261,71 @@ fn new_year(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
         }
         crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("new-year-{name}.png")))?;
     }
+    // The laser resting (with a tremor) on the countdown and on a button.
+    for (name, at) in [("tip-cities", egui::pos2(460.0, 150.0)), ("tip-button", egui::pos2(450.0, 45.0))] {
+        for i in 0..60 {
+            rsoverlay_ui::newyear::pretend(-28_000_000);
+            let wobble = egui::vec2((i as f32).sin(), (i as f32 * 0.7).cos()) * 4.0;
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))),
+                time: Some(100.0 + t0.elapsed().as_secs_f64() + f64::from(i) / 60.0),
+                events: vec![egui::Event::PointerMoved(at + wobble)],
+                ..Default::default()
+            };
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
+                dev.wrist_ui(ctx);
+            });
+        }
+        crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("new-year-{name}.png")))?;
+    }
+    // More open with every chip on: zoomed out so all of it fits.
+    let before = std::mem::replace(&mut dev.wrist_expanded, true);
+    let mut zoom = 1.0;
+    for i in 0..4 {
+        panel.set_pixels_per_point(2.0 * zoom);
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0) / zoom)),
+            time: Some(300.0 + f64::from(i)),
+            ..Default::default()
+        };
+        let mut need = 0.0;
+        panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| need = dev.wrist_ui(ctx).content_h);
+        zoom = crate::vr_logic::wrist_fit(1.0, 650.0, need);
+        info!("wrist with More open needs {need} points, zoom {zoom}");
+    }
+    // RSO_MOTION: opening More, frame by frame, then a window toolbar.
+    if std::env::var_os("RSO_MOTION").is_some() {
+        let mut shot = |dev: &mut DevView, t: f64, name: &str| -> Result<()> {
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0) / zoom)),
+                time: Some(t),
+                ..Default::default()
+            };
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
+                dev.wrist_ui(ctx);
+            });
+            crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("motion-{name}.png")))?;
+            Ok(())
+        };
+        dev.wrist_expanded = false;
+        for i in 0..5 {
+            shot(dev, 400.0 + f64::from(i), "more-0")?;
+        }
+        dev.wrist_expanded = true;
+        for (i, at) in [0.0, 0.03, 0.06, 0.1, 0.15, 0.4].into_iter().enumerate() {
+            shot(dev, 410.0 + at, &format!("more-{}", i + 1))?;
+        }
+        for (i, (at, on)) in [(0.0, false), (1.0, false), (2.0, true), (2.04, true), (2.09, true), (2.4, true)].into_iter().enumerate() {
+            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))), time: Some(500.0 + at), ..Default::default() };
+            panel.set_pixels_per_point(2.0);
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
+                rsoverlay_ui::window_panel::show_waiting(ctx, "Notes", rsoverlay_ui::window_panel::Attach::World, None, false, Some(false), on, egui::Color32::from_rgb(240, 140, 165));
+            });
+            crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("motion-bar-{i}.png")))?;
+        }
+    }
+    dev.wrist_expanded = before;
+    crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join("new-year-more.png"))?;
     Ok(())
 }
 

@@ -407,6 +407,8 @@ pub fn short_device_label(label: &str) -> &'static str {
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct GrabHud {
     pub width_m: f32,
+    /// Shown too while an edge is stretched.
+    pub height_m: Option<f32>,
     pub dist_m: f32,
     /// Size is changing this frame (stick X or two-hand).
     pub resizing: bool,
@@ -416,7 +418,9 @@ pub fn paint_grab_hud(ctx: &egui::Context, hud: GrabHud, accent: egui::Color32) 
     let p = ctx.layer_painter(egui::LayerId::new(egui::Order::Foreground, egui::Id::new("grab-hud")));
     let r = ctx.screen_rect().shrink(5.0);
     p.rect_stroke(r, theme::RADIUS_CARD + 4.0, egui::Stroke::new(3.0_f32, accent));
-    let text = if hud.resizing {
+    let text = if let Some(h) = hud.height_m {
+        tf("Resizing · {0} × {1} cm", &[&format!("{:.0}", hud.width_m * 100.0), &format!("{:.0}", h * 100.0)])
+    } else if hud.resizing {
         tf("Resizing · {0} cm wide", &[&format!("{:.0}", hud.width_m * 100.0)])
     } else {
         tf("Moving · {0} cm wide · {1} m away", &[&format!("{:.0}", hud.width_m * 100.0), &format!("{:.1}", hud.dist_m)])

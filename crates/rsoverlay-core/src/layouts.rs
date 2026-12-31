@@ -51,6 +51,10 @@ pub struct LayoutPanel {
     /// Overlay curvature (0 = flat), e.g. the Big screen.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub curvature: Option<f32>,
+    /// A stretched widget panel's shape, texels before the resolution
+    /// setting. Absent = the default shape.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shape: Option<[u32; 2]>,
     /// Where the real window sat on the desktop (windows only): loading
     /// the layout puts it back there at that size.
     #[serde(skip_serializing_if = "Option::is_none")]

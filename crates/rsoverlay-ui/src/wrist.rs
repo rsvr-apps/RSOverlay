@@ -175,6 +175,9 @@ pub struct MicShown<'a> {
 
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct WristAction {
+    /// Height everything shown needs, points (the panel zooms out when
+    /// it has less).
+    pub content_h: f32,
     pub toggle_dashboard: bool,
     pub toggle_keyboard: bool,
     /// Show the dashboard on this page.
@@ -214,23 +217,59 @@ pub const VOLUME_STEP: f32 = 0.05;
 const CHIPS_PER_ROW: usize = 3;
 /// The cable counter goes red from this many turns either way.
 const TWIST_WARN_TURNS: f32 = 2.0;
+/// Animation key of the More button (the actions use their index).
+const MORE_KEY: usize = compact::ACTIONS;
 /// Battery devices per wrist row.
 const DEVICES_PER_ROW: usize = 3;
+
+/// A new row fades in while dropping this far (pt)...
+const ROW_DROP: f32 = 14.0;
+/// ...each one this much after the row above it (s).
+const ROW_STAGGER: f32 = 0.03;
+
+/// The wrist's rows, stacked top to bottom. Rows glide when the ones
+/// above change, and new ones drop in.
+struct Rows {
+    full: egui::Rect,
+    y: f32,
+    /// (first shape, opacity, offset) of each row.
+    drawn: Vec<(usize, f32, f32)>,
+    /// New rows so far this frame.
+    new: usize,
+}
+
+impl Rows {
+    fn next(&mut self, ui: &egui::Ui, key: impl std::hash::Hash, h: f32, inset: f32) -> egui::Rect {
+        let (y, age) = motion::glide(ui.ctx(), ui.id().with(("wrist-row", key)), self.y, motion::MEDIUM);
+        let mut alpha = 1.0;
+        if age < 1.0 {
+            alpha = motion::fade_in(ui.ctx(), age, self.new as f32 * ROW_STAGGER);
+            self.new += 1;
+        }
+        self.drawn.push((motion::mark(ui), alpha, (alpha - 1.0) * ROW_DROP));
+        self.y += h + ROW_GAP;
+        egui::Rect::from_min_size(egui::pos2(self.full.left() + inset, y), egui::vec2(self.full.width() - 2.0 * inset, h))
+    }
+
+    /// Everything is drawn: fade and shift the new rows.
+    fn finish(&self, ui: &egui::Ui) {
+        let end = motion::mark(ui);
+        for (i, &(from, alpha, dy)) in self.drawn.iter().enumerate() {
+            let to = self.drawn.get(i + 1).map_or(end, |n| n.0);
+            motion::restyle(ui, from, to, alpha, egui::vec2(0.0, dy));
+        }
+    }
+}
 
 pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
     let mut act = WristAction::default();
     let accent = d.accent;
     egui::CentralPanel::default().frame(egui::Frame::none()).show(ctx, |ui| {
         let full = ui.max_rect().shrink(4.0);
-        let mut y = full.top();
-        let row = |y: &mut f32, h: f32, inset: f32| {
-            let r = egui::Rect::from_min_size(egui::pos2(full.left() + inset, *y), egui::vec2(full.width() - 2.0 * inset, h));
-            *y += h + ROW_GAP;
-            r
-        };
+        let mut rows = Rows { full, y: full.top(), drawn: Vec::new(), new: 0 };
 
         // 1 · Actions.
-        let r1 = row(&mut y, 80.0, 0.0);
+        let r1 = rows.next(ui, "actions", 80.0, 0.0);
         slab(ui, r1, accent);
         let actions: [(egui::ImageSource<'static>, &str, &str, bool); compact::ACTIONS] = [
             (icons::PLUS, tr("Add"), tr("Add a window or monitor"), false),
@@ -278,7 +317,18 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         } else {
             (icons::MORE, tr("More"), tr("Show more options"))
         };
-        if labelled_button(ui, more.shrink(6.0), more_src, 24.0, d.expanded || d.editing, more_label, more_tip, accent) {
+        // Buttons slide to their new places when others come and go, and
+        // new ones fade in, left to right. Compact, full and Edit order
+        // them differently: sliding there, they'd run through each other,
+        // so each view fades in its own.
+        let view = (d.expanded, d.editing);
+        let slide = |ui: &egui::Ui, key: (usize, (bool, bool)), delay: f32, c: egui::Rect| {
+            let (x, age) = motion::glide(ui.ctx(), ui.id().with(("wrist-button", key)), c.center().x, motion::MEDIUM);
+            let alpha = if age < 1.0 { motion::fade_in(ui.ctx(), age, delay) } else { 1.0 };
+            (egui::Rect::from_center_size(egui::pos2(x, c.center().y), c.size()), alpha)
+        };
+        let more_drawn = slide(ui, (MORE_KEY, (false, false)), 0.0, more).0;
+        if labelled_button(ui, more_drawn.shrink(6.0), more_src, 24.0, d.expanded || d.editing, more_label, more_tip, accent) {
             if d.editing {
                 act.toggle_edit = true;
             } else {
@@ -293,8 +343,11 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         } else if show_edit && labelled_button(ui, target, icons::EDIT, 24.0, false, tr("Edit"), tr("Choose what this toolbar shows"), accent) {
             act.toggle_edit = true;
         }
+        let mut faded: Vec<(usize, f32)> = Vec::new();
         for (slot, (i, (src, label, tip, on))) in shown.into_iter().enumerate() {
             let c = egui::Rect::from_min_size(egui::pos2(r1.left() + slot as f32 * cell, r1.top()), egui::vec2(cell, r1.height()));
+            let (c, alpha) = slide(ui, (i, view), slot as f32 * 0.012, c);
+            faded.push((motion::mark(ui), alpha));
             if d.editing {
                 paint_labelled(ui, c.shrink(6.0), src, 24.0, label, theme::fg_primary(), theme::fg_primary());
                 edits.push((c.shrink(6.0), compact::action_bit(i)));
@@ -323,9 +376,14 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             }
         }
 
+        let end = motion::mark(ui);
+        for (k, &(from, alpha)) in faded.iter().enumerate() {
+            motion::restyle(ui, from, faded.get(k + 1).map_or(end, |n| n.0), alpha, egui::Vec2::ZERO);
+        }
+
         // 2 · Layouts.
         if has(compact::LAYOUTS) {
-        let r2 = row(&mut y, 64.0, full.width() * 0.08);
+        let r2 = rows.next(ui, "layouts", 64.0, full.width() * 0.08);
         slab(ui, r2, accent);
         edits.push((r2, compact::LAYOUTS));
         let half = r2.width() * 0.40;
@@ -374,7 +432,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         let top_h = if show_clock || show_views { 108.0 } else { 8.0 };
         let media_h = if title.is_some() { 56.0 } else { 0.0 };
         if show_clock || show_views || title.is_some() {
-        let r3 = row(&mut y, top_h + media_h, full.width() * 0.12);
+        let r3 = rows.next(ui, "clock", top_h + media_h, full.width() * 0.12);
         slab(ui, r3, accent);
         if let Some((img, dim)) = d.background {
             let r = r3.shrink(1.0);
@@ -477,7 +535,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
 
         // 4 · Devices.
         if d.editing && d.batteries.is_empty() {
-            let r5 = row(&mut y, 52.0, full.width() * 0.16);
+            let r5 = rows.next(ui, ("devices", 0_usize), 52.0, full.width() * 0.16);
             slab(ui, r5, accent);
             ui.painter().text(r5.center(), egui::Align2::CENTER_CENTER, tr("Batteries · show when devices report them"),
                 egui::FontId::proportional(theme::SIZE_BODY), theme::fg_muted());
@@ -488,7 +546,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             let per_row = DEVICES_PER_ROW.min(d.batteries.len());
             for (row_i, line) in d.batteries.chunks(per_row).enumerate() {
             let inset = if per_row >= 3 { 0.06 } else { 0.16 };
-            let r5 = row(&mut y, 52.0, full.width() * inset);
+            let r5 = rows.next(ui, ("devices", row_i), 52.0, full.width() * inset);
             slab(ui, r5, accent);
             edits.push((r5, compact::BATTERY));
             let tw = r5.width() / per_row as f32;
@@ -496,6 +554,9 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
                 let i = row_i * per_row + j;
                 let c = egui::Rect::from_min_size(egui::pos2(r5.left() + j as f32 * tw, r5.top()), egui::vec2(tw, r5.height())).shrink(6.0);
                 hover_fx(ui, c.expand(2.0), ("battery", i), 1.0);
+                if !d.editing {
+                    ui.interact(c, ui.id().with(("wrist-battery", i)), egui::Sense::hover()).on_hover_text(format!("{} · {}", tr(&b.label), b.level_text()));
+                }
                 let col = if b.is_low(20) { theme::DANGER } else { accent };
                 let icon_r = egui::Rect::from_center_size(egui::pos2(c.left() + 18.0, c.center().y - 4.0), egui::vec2(28.0, 22.0));
                 crate::battery::paint_device_icon(ui, b, icon_r, col);
@@ -541,8 +602,8 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             .map(|&(bit, _)| chip_content(bit, d, accent))
             .collect();
         // Up to three chips per row (wider rows of 48 pt each).
-        for line in chips.chunks(CHIPS_PER_ROW) {
-            let r6 = row(&mut y, 48.0, full.width() * 0.06);
+        for (line_i, line) in chips.chunks(CHIPS_PER_ROW).enumerate() {
+            let r6 = rows.next(ui, ("chips", line_i), 48.0, full.width() * 0.06);
             slab(ui, r6, accent);
             let cw = r6.width() / line.len() as f32;
             for (i, (bit, text, src, tint)) in line.iter().cloned().enumerate() {
@@ -564,6 +625,8 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
                     if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                         act.open_page = Some(Page::Notifications);
                     }
+                } else if let Some((_, name)) = compact::CHIPS.iter().find(|(b, _)| *b == bit) {
+                    ui.interact(c, ui.id().with(("wrist-chip", bit)), egui::Sense::hover()).on_hover_text(tr(name));
                 }
                 icon(src, 18.0, tint).paint_at(ui, egui::Rect::from_center_size(egui::pos2(c.left() + 18.0, c.center().y), egui::vec2(18.0, 18.0)));
                 // Two-line chips (frames) use the smaller size.
@@ -573,6 +636,8 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
             }
         }
 
+        rows.finish(ui);
+        act.content_h = rows.y - ROW_GAP + 4.0 - ui.max_rect().top();
         if d.editing {
             // The mask being edited, in compact-bit layout: the full
             // toolbar's buttons come from `buttons`, its sections from
@@ -822,13 +887,14 @@ fn labelled_button(
 ) -> bool {
     let resp = ui.interact(r, ui.id().with(tip), egui::Sense::click()).on_hover_text(tip);
     let hover = motion::toggle(ui.ctx(), resp.id, resp.hovered(), motion::FAST);
-    if hover > 0.0 || on {
-        let fill = if on { theme::bg_raised() } else { theme::bg_raised().gamma_multiply(hover) };
-        ui.painter().rect_filled(r, theme::RADIUS_CONTROL, fill);
+    let lit = motion::toggle(ui.ctx(), resp.id.with("on"), on, motion::MEDIUM);
+    let fill = hover.max(lit);
+    if fill > 0.0 {
+        ui.painter().rect_filled(r, theme::RADIUS_CONTROL, theme::bg_raised().gamma_multiply(fill));
     }
-    let icon_tint = if on { accent } else { motion::mix(theme::fg_muted(), theme::fg_primary(), hover) };
-    let text_tint = motion::mix(theme::fg_muted(), theme::fg_primary(), hover.max(if on { 1.0 } else { 0.0 }));
-    paint_labelled(ui, r, src, size, label, icon_tint, text_tint);
+    let icon_tint = motion::mix(motion::mix(theme::fg_muted(), theme::fg_primary(), hover), accent, lit);
+    let text_tint = motion::mix(theme::fg_muted(), theme::fg_primary(), fill);
+    paint_labelled_lifted(ui, r, src, size, label, icon_tint, text_tint, icon_lift(ui, &resp, hover));
     resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
 }
 
@@ -855,11 +921,29 @@ fn mic_button(ui: &mut egui::Ui, r: egui::Rect, mic: Option<MicShown>, accent: e
     }
     let tint = if m.muted { theme::DANGER } else { motion::mix(theme::fg_muted(), theme::fg_primary(), hover) };
     let _ = accent;
-    paint_labelled(ui, r, src, 24.0, label, tint, if m.muted { theme::fg_primary() } else { motion::mix(theme::fg_muted(), theme::fg_primary(), hover) });
+    let lift = icon_lift(ui, &resp, hover);
+    paint_labelled_lifted(ui, r, src, 24.0, label, tint, if m.muted { theme::fg_primary() } else { motion::mix(theme::fg_muted(), theme::fg_primary(), hover) }, lift);
     resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
 }
 
+/// How far a button's icon sits above its place: up while pointed at,
+/// down while pressed. (Moved, not scaled: another size would mean
+/// drawing the SVG again every frame.)
+fn icon_lift(ui: &egui::Ui, resp: &egui::Response, hover: f32) -> f32 {
+    if motion::reduced() {
+        return 0.0;
+    }
+    let press = motion::toggle(ui.ctx(), resp.id.with("press"), resp.is_pointer_button_down_on(), 0.06);
+    2.5 * motion::ease_out(hover) - 4.5 * press
+}
+
 fn paint_labelled(ui: &egui::Ui, r: egui::Rect, src: egui::ImageSource<'static>, size: f32, label: &str, icon_tint: egui::Color32, text_tint: egui::Color32) {
+    paint_labelled_lifted(ui, r, src, size, label, icon_tint, text_tint, 0.0);
+}
+
+/// [`paint_labelled`] with the icon `lift` points above its place.
+#[allow(clippy::too_many_arguments)]
+fn paint_labelled_lifted(ui: &egui::Ui, r: egui::Rect, src: egui::ImageSource<'static>, size: f32, label: &str, icon_tint: egui::Color32, text_tint: egui::Color32, lift: f32) {
     let mut text = (theme::SIZE_CAPTION).min(r.height() * 0.24);
     // Narrow cells (many buttons in a row): shrink the label to fit, so
     // neighbours never run together.
@@ -870,7 +954,7 @@ fn paint_labelled(ui: &egui::Ui, r: egui::Rect, src: egui::ImageSource<'static>,
     let gap = 4.0;
     let block = size + gap + text;
     let top = r.center().y - block / 2.0;
-    icon(src, size, icon_tint).paint_at(ui, egui::Rect::from_center_size(egui::pos2(r.center().x, top + size / 2.0), egui::vec2(size, size)));
+    icon(src, size, icon_tint).paint_at(ui, egui::Rect::from_center_size(egui::pos2(r.center().x, top + size / 2.0 - lift), egui::vec2(size, size)));
     ui.painter().text(egui::pos2(r.center().x, top + size + gap), egui::Align2::CENTER_TOP, label, egui::FontId::proportional(text), text_tint);
 }
 
@@ -1153,6 +1237,32 @@ mod tests {
         let (mut one, mut h) = (1u16 << 3, 0u32);
         flip_full(&mut one, &mut h, compact::action_bit(3));
         assert_eq!(one, 1 << 3, "the last button stays");
+    }
+
+    /// More: rows drop in over a moment, then sit still; the space the
+    /// wrist asks for doesn't wobble meanwhile.
+    #[test]
+    fn opening_more_animates_and_settles() {
+        let ctx = egui::Context::default();
+        theme::install(&ctx);
+        crate::icons::install_loaders(&ctx);
+        let mut d = data(None, 0);
+        let mut frame = |t: f64, expanded: bool| {
+            d.expanded = expanded;
+            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))), time: Some(t), ..Default::default() };
+            let mut h = 0.0;
+            let out = ctx.run(raw, |ctx| h = show(ctx, &d).content_h);
+            (h, format!("{:?}", out.shapes))
+        };
+        for i in 0..5 {
+            frame(1.0 + f64::from(i), false);
+        }
+        let (need, start) = frame(10.0, true);
+        let (_, mid) = frame(10.08, true);
+        let (after, end) = frame(11.0, true);
+        assert!(start != mid && mid != end, "moves");
+        assert_eq!(need, after);
+        assert_eq!(end, frame(11.1, true).1, "settles");
     }
 
     /// Tester: "can't hit done" after pressing Edit. Click across the

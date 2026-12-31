@@ -291,6 +291,14 @@ impl Overlay<'_> {
         self.ov.hide_overlay(handle).map_err(OpenVrError::from_vr("HideOverlay"))
     }
 
+    /// Show only the top-left `u` x `v` (0..=1) of the overlay's texture;
+    /// the overlay takes that part's shape.
+    pub fn set_texture_part(&self, handle: VROverlayHandle_t, u: f32, v: f32) -> Result<(), OpenVrError> {
+        self.ov
+            .set_overlay_texture_bounds(handle, &osys::VRTextureBounds_t { uMin: 0.0, vMin: 0.0, uMax: u, vMax: v })
+            .map_err(OpenVrError::from_vr("SetOverlayTextureBounds"))
+    }
+
     /// Block / unblock the game's controller input while this overlay is
     /// visible (`MakeOverlaysInteractiveIfVisible`).
     pub fn set_input_capture(&self, handle: VROverlayHandle_t, on: bool) -> Result<(), OpenVrError> {

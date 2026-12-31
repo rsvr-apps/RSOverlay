@@ -32,6 +32,7 @@ pub mod swipe;
 mod sysfonts;
 pub mod system;
 pub mod theme;
+pub mod tooltips;
 pub mod tutorial;
 pub mod updates;
 pub mod views;
@@ -109,7 +110,10 @@ impl EguiPanel {
         build_ui: F,
     ) -> std::time::Duration {
         theme::sync(&self.ctx);
-        let output = self.ctx.run(raw_input, build_ui);
+        let output = self.ctx.run(raw_input, |ctx| {
+            tooltips::begin_frame(ctx);
+            build_ui(ctx);
+        });
         let repaint_in = output.viewport_output.get(&egui::ViewportId::ROOT).map_or(std::time::Duration::MAX, |v| v.repaint_delay);
         let clipped = self.ctx.tessellate(output.shapes, output.pixels_per_point);
         let desc = ScreenDescriptor {
