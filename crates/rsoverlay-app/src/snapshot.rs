@@ -101,6 +101,11 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
     if std::env::var_os("RSO_VRCHAT_STATUS").is_some() {
         vrchat_status(&gpu, &mut dev, dir)?;
     }
+    // RSO_NOTES_PICS=1: pictures for the release notes: the wrist lighting
+    // up under the laser, the startup logo, the colour themes, the spacings.
+    if std::env::var_os("RSO_NOTES_PICS").is_some() {
+        notes_pics(&gpu, &mut dev, dir)?;
+    }
     let points = egui::vec2(SIZE.0 as f32, SIZE.1 as f32) / PPP;
     let mut time = 0.0;
     for index in 0.. {
@@ -131,6 +136,65 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
         crate::preview::save_surface_as_png(&gpu, &target.texture, SIZE.0, SIZE.1, &path)?;
         info!("wrote {}", path.display());
     }
+    Ok(())
+}
+
+fn notes_pics(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
+    use rsoverlay_ui::theme;
+    let shoot = |w: u32, h: u32, name: &str, frames: u32, draw: &mut dyn FnMut(&egui::Context, u32), moves: &dyn Fn(u32) -> Option<egui::Pos2>, each: bool| -> Result<()> {
+        let target = OverlayTarget::new(gpu, w, h);
+        let mut panel = EguiPanel::new(&gpu.device, target.format, w, h);
+        panel.set_pixels_per_point(2.0);
+        for i in 0..frames {
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w as f32, h as f32) / 2.0)),
+                time: Some(f64::from(i) / 20.0),
+                events: moves(i).map(egui::Event::PointerMoved).into_iter().collect(),
+                ..Default::default()
+            };
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| draw(ctx, i));
+            if each || i + 1 == frames {
+                let file = if each { format!("{name}-{i:03}.png") } else { format!("{name}.png") };
+                crate::preview::save_surface_as_png(gpu, &target.texture, w, h, &dir.join(file))?;
+            }
+        }
+        Ok(())
+    };
+    let toasts = std::mem::replace(&mut dev.toasts_external, true);
+    let docked = std::mem::replace(&mut dev.dock_layout, true);
+    // Public pictures: nothing about this PC's own apps, devices or load.
+    let own = (std::mem::take(&mut dev.show_volume), std::mem::take(&mut dev.show_system), std::mem::take(&mut dev.show_vrchat));
+    // An ordinary day, the laser sweeping over the clock and the batteries,
+    // never resting long enough for a tooltip.
+    let day = |_: u32| rsoverlay_ui::newyear::pretend(90_030_000);
+    shoot(1200, 1300, "wrist-hover", 48, &mut |ctx, i| {
+        day(i);
+        dev.wrist_ui(ctx);
+    }, &|i| {
+        let stops = [egui::pos2(150.0, 110.0), egui::pos2(95.0, 278.0), egui::pos2(270.0, 278.0), egui::pos2(445.0, 278.0)];
+        (i >= 5).then(|| {
+            let t = (i - 5) as f32 / 10.0;
+            let (n, f) = ((t as usize).min(3), (t.fract() * 3.0).min(1.0));
+            let from = if n == 0 { stops[0] } else { stops[n - 1] };
+            from + (stops[n] - from) * f
+        })
+    }, true)?;
+    let accent = theme::parse_hex("#E88FA2").unwrap_or(egui::Color32::WHITE);
+    shoot(1200, 800, "splash", 8, &mut |ctx, _| dev.splash_preview(ctx, accent, 1.5), &|_| None, false)?;
+    let saved = theme::saved_key();
+    for name in ["Midnight", "Paper", "High contrast"] {
+        theme::apply_saved(&format!("custom:{name}"));
+        shoot(2048, 1280, &format!("theme-{}", name.replace(' ', "-")), 30, &mut |ctx, _| dev.ui_with(ctx, None), &|_| None, false)?;
+    }
+    theme::apply_saved(&saved);
+    for key in ["compact", "roomy"] {
+        theme::set_density(theme::Density::from_key(key));
+        shoot(2048, 1280, &format!("spacing-{key}"), 30, &mut |ctx, _| dev.ui_with(ctx, None), &|_| None, false)?;
+    }
+    theme::set_density(theme::Density::from_key("comfortable"));
+    (dev.show_volume, dev.show_system, dev.show_vrchat) = own;
+    dev.dock_layout = docked;
+    dev.toasts_external = toasts;
     Ok(())
 }
 
@@ -394,7 +458,7 @@ fn toast_frames(gpu: &GpuCtx, dir: &Path) -> Result<()> {
     dev.push_notification(rsoverlay_notify::Notification { title: "World invite".into(), content: "A friend invited you to a world".into(), source_app: "VRCX".into(), timeout: 1.0, ..Default::default() });
     let mut panel: Option<EguiPanel> = None;
     let t0 = std::time::Instant::now();
-    for i in 0..22 {
+    for i in 0..34 {
         let target = OverlayTarget::new(gpu, W.0, W.1);
         let panel = panel.get_or_insert_with(|| {
             let mut p = EguiPanel::new(&gpu.device, target.format, W.0, W.1);
