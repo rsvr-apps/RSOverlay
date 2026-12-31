@@ -24,6 +24,7 @@ Accurate
 Add
 Add a window or monitor
 Add window
+Adelaide
 Administrator
 Aim your controller's laser at this card and pull the trigger. That's a click, and it's how everything here works.
 Alerts
@@ -32,6 +33,7 @@ All releases
 All servers are working
 Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.
 Also press Discord's mute key
+Anchorage
 Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.
 Appearance
 Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.
@@ -49,8 +51,11 @@ Automatic
 Automatic ({0})
 Available from inside VR
 Average load
+Azores
 Back
 Background
+Baker Island
+Bangkok
 Batteries
 Batteries · show when devices report them
 Battery
@@ -65,6 +70,7 @@ Block game input while pointing
 Brightness
 Bring a window in
 Bring your settings and controller bindings over from the overlay you used before: Settings > Import settings.
+Brisbane
 Budget
 Built-in
 Built-in colour theme
@@ -76,9 +82,11 @@ CPU {0} · GPU {1} ms
 Cable
 Cable turns
 Cable turns --
+Cairo
 Cancel
 Capture a window or monitor
 Chat
+Chatham Islands
 Check again
 Check for updates automatically
 Check now
@@ -128,6 +136,7 @@ Dark
 Darken
 Darkens everything you see, games and the dashboard too, on top of your headset's own brightness (it doesn't change the screen's brightness itself). It stays after RSOverlay closes; set it back to 100 % to undo.
 Darkens the image so the clock stays easy to read
+Darwin
 Dashboard
 Date
 Deafen
@@ -139,12 +148,14 @@ Delete
 Delete a look first (12 at most)
 Delete this look
 Delhi
+Denver
 Desktop
 Desktop and window capture
 Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share.
 Devices
 Devices ({0} hidden)
 Devices using the old token are refused from the next start
+Dhaka
 Dim filter
 Discord
 Discord and Deafen buttons on the wrist toolbar. They press the keys you set for "Toggle Mute" and "Toggle Deafen" in Discord (User Settings > Keybinds), so they only change Discord, not your Windows mic. Each button shows once its key is set. RSOverlay can't see Discord's state, so the buttons don't light up.
@@ -173,6 +184,7 @@ Dubai
 Edit
 Editing the compact wrist — tap to edit the full toolbar
 Editing the full toolbar — tap to edit the compact wrist
+Eucla
 Every key press buzzes the controller, no sound
 FPS
 Fade all RSOverlay panels out while SteamVR's own dashboard is up
@@ -227,6 +239,7 @@ Grab this panel and drop it onto another widget to merge them into tabs
 Grid
 HMD
 HMD-locked
+Halifax
 Happy New Year!
 Happy New Year, {0}!
 Haptics only (silent)
@@ -283,6 +296,9 @@ Joystick
 Joystick and HOTAS shortcuts
 Joystick shortcuts
 KEYBOARD
+Kabul
+Karachi
+Kathmandu
 Keep my audio devices
 Keep smooth when not looking
 Keep that panel as it is; picks open new panels again
@@ -293,6 +309,7 @@ Key presses
 Keyboard
 Keyboard and voice
 Keyboard layout
+Kiritimati
 L hand
 LISTENING {0}s · press the mic again when you're done
 Language
@@ -331,6 +348,7 @@ Macros
 Maintenance
 Maintenance right now
 Make this panel big enough to read its text from where you are (up to 90° of your view)
+Marquesas Islands
 Master
 Media
 Media theme
@@ -403,6 +421,7 @@ Notifications · {0} unread
 Now playing
 Number of open windows
 Numpad
+Nuuk
 OSC /avatar/parameters/{0}/HMD, {1}/LeftHand, {2}/Charging/HMD ... (float 0-1 / bool)
 Off
 Off. Turn it on to see how each session went, and what slowed it down.
@@ -429,6 +448,7 @@ Output
 PC performance
 Page
 Page and highlight transitions are instant, notifications only fade
+Pago Pago
 Panel resolution
 Panels fade out when you look at them from further off-axis than this
 Paper
@@ -592,6 +612,7 @@ Sound volume
 Sounds + haptics
 Spacing
 Split
+St. John's
 Standard
 Start the cable turns, distance walked and dropped / reprojected frame counts from zero (on the wrist, hold one of those chips)
 Start these counts from zero
@@ -611,6 +632,7 @@ SteamVR's bindings screen for RSOverlay. Opens in VR.
 SteamVR's bindings screen for RSOverlay: change which buttons click, grab, scroll and open the wrist. Opens in VR.
 SteamVR's counts for the game since the start: {0}% dropped, {1}% reprojected of {2} frames shown
 Strong
+Suva
 Swipe
 Swipe typing
 Switch to this look
@@ -626,6 +648,7 @@ Takes the edge off a slight tremor
 Tap a text box and the keyboard opens, or press Keyboard on your wrist. The mic key on it types what you say.
 Tap again to reset bindings
 Tap again to reset everything
+Tehran
 Test
 Test build
 The content keeps its height: a wider window makes a wider panel
@@ -761,6 +784,7 @@ Wrist opacity
 Wrist size
 Wrist toolbar
 Wrist toolbar buttons
+Yangon
 You can also drag a window's corner. Its bar docks it to a hand, your head or the room.
 You're set
 You're up to date.

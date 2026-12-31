@@ -54,13 +54,20 @@ pub fn phase(now: NaiveDateTime) -> Option<Phase> {
     (since < GREETING_S).then_some(Phase::Greeting { since, year: now.year() })
 }
 
-/// Cities the New Year is followed through, with their UTC offset on
-/// 1 January in minutes (summer time in the south), earliest first.
-const CITIES: [(&str, i64); 14] = [
-    ("Auckland", 780), ("Sydney", 660), ("Tokyo", 540), ("Beijing", 480), // i18n: keys
-    ("Delhi", 330), ("Dubai", 240), ("Moscow", 180), ("Berlin", 60), // i18n: keys
-    ("London", 0), ("São Paulo", -180), ("New York", -300), ("Chicago", -360), // i18n: keys
-    ("Los Angeles", -480), ("Honolulu", -600), // i18n: keys
+/// A place in every time zone in use, with its UTC offset on 1 January in
+/// minutes (summer time in the south), earliest first. Checked against
+/// Windows' own list: 38 different offsets that day.
+const CITIES: [(&str, i64); 38] = [
+    ("Kiritimati", 840), ("Chatham Islands", 825), ("Auckland", 780), ("Suva", 720), // i18n: keys
+    ("Sydney", 660), ("Adelaide", 630), ("Brisbane", 600), ("Darwin", 570), // i18n: keys
+    ("Tokyo", 540), ("Eucla", 525), ("Beijing", 480), ("Bangkok", 420), // i18n: keys
+    ("Yangon", 390), ("Dhaka", 360), ("Kathmandu", 345), ("Delhi", 330), // i18n: keys
+    ("Karachi", 300), ("Kabul", 270), ("Dubai", 240), ("Tehran", 210), // i18n: keys
+    ("Moscow", 180), ("Cairo", 120), ("Berlin", 60), ("London", 0), // i18n: keys
+    ("Azores", -60), ("Nuuk", -120), ("São Paulo", -180), ("St. John's", -210), // i18n: keys
+    ("Halifax", -240), ("New York", -300), ("Chicago", -360), ("Denver", -420), // i18n: keys
+    ("Los Angeles", -480), ("Anchorage", -540), ("Marquesas Islands", -570), ("Honolulu", -600), // i18n: keys
+    ("Pago Pago", -660), ("Baker Island", -720), // i18n: keys
 ];
 /// How long a city is congratulated.
 const CITY_S: f64 = 600.0;
@@ -199,25 +206,36 @@ fn your_time(utc: NaiveDateTime, own: i64, city: i64) -> NaiveDateTime {
 fn city_list(ui: &mut egui::Ui, utc: NaiveDateTime, own: i64) {
     ui.label(egui::RichText::new(tr("New Year, in your time")).color(theme::fg_primary()));
     ui.add_space(4.0);
-    egui::Grid::new("new-year-cities").num_columns(3).spacing(egui::vec2(24.0, 4.0)).show(ui, |ui| {
-        let mut next = true;
-        for (name, offset, left) in cities(utc) {
-            let there = left <= 0.0;
-            // The next one stands out.
-            let color = if there {
-                gold()
-            } else if std::mem::take(&mut next) {
-                theme::fg_primary()
-            } else {
-                theme::fg_muted()
-            };
-            let at = your_time(utc, own, offset);
-            let at = if crate::locale::uses_24h_clock() { at.format("%H:%M") } else { at.format("%-I:%M %p") };
-            let when = if there { (new_year_start(utc).year()).to_string() } else { time_left(left) };
-            ui.label(egui::RichText::new(tr(name)).color(color));
-            ui.label(egui::RichText::new(at.to_string()).monospace().color(color));
-            ui.label(egui::RichText::new(when).monospace().color(color));
-            ui.end_row();
+    let all: Vec<_> = cities(utc).collect();
+    // The next one stands out.
+    let next = all.iter().position(|c| c.2 > 0.0);
+    // Two columns, read downwards: one would be taller than the wrist.
+    let rows = all.len().div_ceil(2);
+    ui.horizontal_top(|ui| {
+        for (part, half) in all.chunks(rows).enumerate() {
+            if part > 0 {
+                ui.add_space(20.0);
+            }
+            egui::Grid::new(("new-year-cities", part)).num_columns(3).min_row_height(0.0).spacing(egui::vec2(12.0, 5.0)).show(ui, |ui| {
+                for (i, &(name, offset, left)) in half.iter().enumerate() {
+                    let there = left <= 0.0;
+                    let color = if there {
+                        gold()
+                    } else if next == Some(part * rows + i) {
+                        theme::fg_primary()
+                    } else {
+                        theme::fg_muted()
+                    };
+                    let at = your_time(utc, own, offset);
+                    let at = if crate::locale::uses_24h_clock() { at.format("%H:%M") } else { at.format("%-I:%M %p") };
+                    let when = if there { (new_year_start(utc).year()).to_string() } else { time_left(left) };
+                    let cell = |text: String| egui::RichText::new(text).size(13.0).color(color);
+                    ui.add(egui::Label::new(cell(tr(name).to_string())).wrap(false));
+                    ui.add(egui::Label::new(cell(at.to_string()).monospace()).wrap(false));
+                    ui.add(egui::Label::new(cell(when).monospace()).wrap(false));
+                    ui.end_row();
+                }
+            });
         }
     });
 }
@@ -325,16 +343,20 @@ mod tests {
     #[test]
     fn follows_the_new_year_around_the_world() {
         let prague = 60;
-        // 31 December, 06:20 in Prague: Auckland is first.
-        assert_eq!(world(at(2026, 12, 31, 5, 20, 0), prague), Some(World::Next { city: "Auckland", left: 20400.0 }));
+        // 31 December, 06:20 in Prague: Kiritimati is first.
+        assert_eq!(world(at(2026, 12, 31, 5, 20, 0), prague), Some(World::Next { city: "Kiritimati", left: 16800.0 }));
         assert_eq!(world(at(2026, 12, 31, 11, 0, 5), prague), Some(World::There { city: "Auckland", since: 5.0 }));
-        assert_eq!(world(at(2026, 12, 31, 11, 10, 0), prague), Some(World::Next { city: "Sydney", left: 6600.0 }));
+        assert_eq!(world(at(2026, 12, 31, 11, 10, 0), prague), Some(World::Next { city: "Suva", left: 3000.0 }));
         // Prague's own midnight is the big countdown's: London is next.
         assert_eq!(world(at(2026, 12, 31, 23, 0, 0), prague), Some(World::Next { city: "London", left: 3600.0 }));
         // Past midnight UTC the Americas are still to come.
-        assert_eq!(world(at(2027, 1, 1, 4, 0, 0), prague), Some(World::Next { city: "New York", left: 3600.0 }));
+        assert_eq!(world(at(2027, 1, 1, 4, 10, 0), prague), Some(World::Next { city: "New York", left: 3000.0 }));
         assert_eq!(world(at(2027, 1, 1, 10, 0, 0), prague), Some(World::There { city: "Honolulu", since: 0.0 }));
-        assert_eq!(world(at(2027, 1, 1, 10, 10, 0), prague), None);
+        // Quarter and half hours count too.
+        assert_eq!(world(at(2026, 12, 31, 18, 15, 0), prague), Some(World::There { city: "Kathmandu", since: 0.0 }));
+        // Baker Island is the last place on Earth.
+        assert_eq!(world(at(2027, 1, 1, 11, 10, 0), prague), Some(World::Next { city: "Baker Island", left: 3000.0 }));
+        assert_eq!(world(at(2027, 1, 1, 12, 10, 0), prague), None);
         assert_eq!(world(at(2027, 6, 1, 0, 0, 0), prague), None);
     }
 
@@ -343,7 +365,7 @@ mod tests {
     fn the_list_shows_each_new_year_on_your_clock() {
         let list = |utc: NaiveDateTime, own: i64| -> Vec<(&str, String)> { cities(utc).map(|(c, offset, _)| (c, your_time(utc, own, offset).format("%d %H:%M").to_string())).collect() };
         let prague = list(at(2026, 12, 31, 6, 49, 17), 60);
-        for want in [("Auckland", "31 12:00"), ("Tokyo", "31 16:00"), ("Delhi", "31 19:30"), ("Berlin", "01 00:00"), ("London", "01 01:00"), ("New York", "01 06:00"), ("Honolulu", "01 11:00")] {
+        for want in [("Auckland", "31 12:00"), ("Tokyo", "31 16:00"), ("Delhi", "31 19:30"), ("Kiritimati", "31 11:00"), ("St. John's", "01 04:30"), ("Baker Island", "01 13:00"), ("Berlin", "01 00:00"), ("London", "01 01:00"), ("New York", "01 06:00"), ("Honolulu", "01 11:00")] {
             assert!(prague.contains(&(want.0, want.1.to_string())), "{want:?} in {prague:?}");
         }
         // The same all day, and after midnight.
