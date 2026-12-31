@@ -106,6 +106,7 @@ fn static_entries() -> Vec<Entry> {
         card("Notification history", "Notifications", "alerts toasts clear", Notifications, "Notifications"),
         card("Battery", "Home", "controller headset charge warn osc avatar", Home, "Battery"),
         card("PC performance", "Home", "cpu core gpu ram vram fps frame time reprojection lag stutter performance", Home, "PC performance"),
+        card("VRChat status", "Home", "vrchat server servers down outage online login api region status", Home, "VRChat status"),
     ]);
     v
 }
@@ -121,7 +122,7 @@ pub fn index(windows: &[CaptureSource], widgets: bool) -> Vec<Entry> {
     }));
     if widgets {
         use WidgetKind::*;
-        v.extend([NowPlaying, System, Volume, Battery, Macros, Chat, Notifications].map(|k| Entry {
+        v.extend([NowPlaying, System, Volume, Battery, Macros, Chat, Notifications, VrchatStatus].map(|k| Entry {
             title: crate::i18n::tf("{0} widget", &[&crate::i18n::tr(k.label())]),
             hint: "Pop out", // i18n: keys
             keywords: "widget float dock",
@@ -203,7 +204,7 @@ mod tests {
             if let Target::Card(_, cap) = e.target {
                 assert!(
                     ["Appearance", "Night light", "VR", "VR panels", "Keyboard", "Gamepad", "Joystick", "Updates", "Import settings", "Help", "Pointer", "Window input", "Wrist look", "Wrist toolbar", "Accessibility", "Administrator", "Reset", "Placement", "Audio devices", "RSOverlay performance", "Performance log",
-                        "Volume", "Microphone", "Now playing", "VRChat chatbox", "Macros", "Notifications", "Battery", "PC performance", "DJ layout"]
+                        "Volume", "Microphone", "Now playing", "VRChat chatbox", "Macros", "Notifications", "Battery", "PC performance", "VRChat status", "DJ layout"]
                         .contains(&cap),
                     "{cap}"
                 );

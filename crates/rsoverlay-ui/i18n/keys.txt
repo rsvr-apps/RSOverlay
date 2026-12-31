@@ -29,6 +29,7 @@ Aim your controller's laser at this card and pull the trigger. That's a click, a
 Alerts
 All monitors
 All releases
+All servers are working
 Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.
 Also press Discord's mute key
 Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.
@@ -40,6 +41,7 @@ Apps that send notifications show up here.
 Apps you hid from this list: show them again to open or unhide one
 Asks GitHub at startup and every few hours (one anonymous request).
 Attach rsoverlay.log when you report a problem
+Auckland
 Audio
 Audio devices
 Auto-hide window toolbars
@@ -52,6 +54,8 @@ Background
 Batteries
 Batteries · show when devices report them
 Battery
+Beijing
+Berlin
 Best
 Big screen
 Bindings reset. Restart RSOverlay to finish.
@@ -80,6 +84,7 @@ Check for updates automatically
 Check now
 Checking and installing…
 Checking…
+Chicago
 Choose what this toolbar shows
 Clear
 Clear accent, placement, card toggles back to defaults
@@ -133,6 +138,7 @@ Default sharpness
 Delete
 Delete a look first (12 at most)
 Delete this look
+Delhi
 Desktop
 Desktop and window capture
 Desktop and window capture isn't available here. It needs a desktop session with the XDG desktop portal (GNOME, KDE, ...) and PipeWire, or an X11 session; the Steam Frame headset itself has no desktop to share.
@@ -153,6 +159,7 @@ Dock to {0}
 Docked to the panels beside it — they move together. Unlink to move this one alone.
 Done
 Double-click delay
+Down
 Downloading {0} / {1} MB
 Downloading {0} MB
 Downloads the new version in the background, checks its SHA-256 and swaps it in. It starts the next time RSOverlay starts; nothing restarts on its own.
@@ -162,6 +169,7 @@ Drop PNG or JPG images here, then Refresh
 Drop a window beside another and their edges join: they move together until you Unlink. Off: windows never snap or link. Already linked windows stay linked until you Unlink them.
 Dropped frames
 Dropped frames --
+Dubai
 Edit
 Editing the compact wrist — tap to edit the full toolbar
 Editing the full toolbar — tap to edit the compact wrist
@@ -219,6 +227,8 @@ Grab this panel and drop it onto another widget to merge them into tabs
 Grid
 HMD
 HMD-locked
+Happy New Year!
+Happy New Year, {0}!
 Haptics only (silent)
 Head
 Head movement along the floor, small jitter ignored
@@ -249,6 +259,7 @@ Hold the trigger still to right-click. Moving first still drags; letting go earl
 Hold to reset the session stats (cable turns, distance, frames)
 Hold {0} on a panel to carry it. Push the {1} up or down to bring it closer or further, left or right to resize.
 Home
+Honolulu
 How big the wrist toolbar is. In VR you can also grab it and push the stick left / right.
 How far you have physically turned since the start, so you know which way to untwist the headset cable
 How far you pull the trigger to click. Full click = only the trigger's own click (Index). Lower = lighter clicks.
@@ -308,13 +319,17 @@ Load this slot at startup
 Loading audio devices
 Loading this layout slot also applies this favourite. A slot goes with one favourite.
 Local build: update checks are off (only release builds update).
+London
 Long-press for right click
 Long-press time
 Look at your left wrist to begin
 Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.
 Look at your right wrist to begin
 Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.
+Los Angeles
 Macros
+Maintenance
+Maintenance right now
 Make this panel big enough to read its text from where you are (up to 90° of your view)
 Master
 Media
@@ -334,6 +349,7 @@ Mode
 Model
 Monitor {0}
 More
+Moscow
 Mouse follows the laser
 Move and resize
 Moving · {0} cm wide · {1} m away
@@ -355,11 +371,14 @@ My theme
 Name
 Native Rust — no browser engine
 New
+New Year in
+New York
 New token
 New version
 Next
 Next slot
 Next track
+Next: {0} · {1}
 Night light
 No alerts
 No devices found
@@ -397,6 +416,7 @@ Open logs
 Open notifications
 Open or close the dashboard
 Open sounds folder
+Open status page
 Open the dashboard by double-pressing {0} on your left controller, or with Dashboard on your wrist. Settings has the rest.
 Open the dashboard with Dashboard on your wrist. Settings has the rest.
 Open themes folder
@@ -448,6 +468,7 @@ Previous
 Previous settings saved as {0}
 Previous slot
 Previous track
+Problems
 Pull this tab out into its own panel
 Push-to-mute: the mic is live except while you hold the Mic binding. Clicking the wrist button keeps it muted until you click again. When RSOverlay closes, the mic goes back to how it was before.
 Push-to-talk: the mic is muted except while you hold the Mic binding. Clicking the wrist button leaves it open until you click again. When RSOverlay closes, the mic goes back to how it was before.
@@ -527,6 +548,7 @@ Sharper text for high-resolution headsets (more GPU memory)
 Sharpest text, e.g. Bigscreen Beyond or Pimax (about 4× the GPU memory)
 Show / hide cards
 Show RSOverlay on my Discord profile
+Show VRChat's server status
 Show all
 Show another window here
 Show each device with the icon from your own SteamVR install (Index, Quest, Vive, trackers…). Off: RSOverlay's own icons.
@@ -559,6 +581,7 @@ Snap off: this window never joins other windows. Click to let it snap edge to ed
 Snap on: this window joins other windows edge to edge when you drop it beside them. Click to keep it apart.
 Snap windows together
 Soft (default)
+Some servers have problems
 Song and artist, visible to everyone who can see your profile
 Sound on mute / unmute
 Sound pack
@@ -590,8 +613,10 @@ Swipe
 Swipe typing
 Switch to this look
 Switching back to {0} failed: {1}
+Sydney
 Sync settings between your Steam Frame and PC
 System
+São Paulo
 TRK
 TYPING INTO RSOVERLAY
 TYPING INTO {0}
@@ -628,6 +653,7 @@ Tilt the laser up/down to match how you hold your controller
 Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)
 To change them, pick another device in the Volume card or in Windows' sound settings.
 Token
+Tokyo
 Touch input
 Touch input for windows
 Tracker
@@ -665,8 +691,17 @@ VRAM
 VRAM --
 VRAM {0}/{1} GB
 VRChat
+VRChat --
+VRChat OK
 VRChat chatbox
+VRChat down
+VRChat is down
+VRChat issues
 VRChat message… (Enter sends)
+VRChat status
+VRChat upkeep
+VRChat's status page doesn't answer. Is your internet working?
+VRChat: no answer
 Version
 Vibration
 Voice typing
@@ -714,6 +749,7 @@ Windows hide with the dashboard
 Windows on the wrist shows or hides them again.
 Windows only for now.
 Word suggestions
+Working
 World
 World-pinned
 Wrist

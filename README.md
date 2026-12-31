@@ -263,6 +263,8 @@ Build from source:
   low-battery alerts and an optional VRChat avatar parameter (OSC). Each
   device's drain rate is remembered, so the time left shows as soon as
   it's unplugged (or its strap battery runs out)
+- VRChat server status: login, friends, uploads and each region, on Home,
+  as a floating panel or as a wrist chip
 - VRChat OSC chatbox, including "share now playing"
 - Themes (Settings › Appearance): System (default; AMOLED black when your
   system is dark, Light when it's light, switching live), AMOLED, Dark or
@@ -464,7 +466,9 @@ options.
   automatically** or **Check for updates automatically** in Settings ›
   Updates; Steam builds leave updates to Steam), the one-time voice typing
   model download from Hugging Face (checked against its SHA-256; your voice
-  never leaves your PC), and Discord Rich Presence if you turn it on
+  never leaves your PC), VRChat's public status page while the VRChat
+  status card or wrist chip is showing (nothing about you is sent), and
+  Discord Rich Presence if you turn it on
 - Settings sync between your Steam Frame and PC stays on your local
   network (see above)
 - Updates are verified against the release's SHA-256 checksum before

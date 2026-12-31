@@ -17,6 +17,7 @@ pub mod steamvr;
 pub mod sync;
 pub mod sync_schema;
 pub mod update;
+pub mod vrcstatus;
 pub mod vrcwatch;
 pub mod window_match;
 pub mod xso_import;

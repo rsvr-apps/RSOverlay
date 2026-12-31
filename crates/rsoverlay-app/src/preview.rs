@@ -136,6 +136,9 @@ pub fn seed_dev_view(
     dev.show_macros = cfg.appearance.show_macros;
     dev.show_volume = cfg.appearance.show_volume;
     dev.show_system = cfg.appearance.show_system;
+    dev.show_vrchat = cfg.appearance.show_vrchat;
+    // The docs renderer and tests stay off the network.
+    dev.vrchat.online = !cfg!(test);
     dev.vr_left_handed = cfg.vr.left_handed;
     dev.vr_clip_angle = cfg.vr.clip_angle.clamp(30.0, 90.0);
     dev.vr_wrist_opacity = cfg.vr.wrist_opacity.clamp(0.2, 1.0);
@@ -432,6 +435,7 @@ pub fn config_from_dev_view(
     out.mic = dev.mic_cfg.clone();
     out.audio = dev.audio_cfg.clone();
     out.appearance.show_system = dev.show_system;
+    out.appearance.show_vrchat = dev.show_vrchat;
     out.osc.battery_params = dev.battery_osc.enabled;
     out.vr = rsoverlay_core::config::VrCfg {
         left_handed: dev.vr_left_handed,
@@ -1673,6 +1677,7 @@ mod config_roundtrip_tests {
         a.show_macros = !a.show_macros;
         a.show_volume = !a.show_volume;
         a.show_system = !a.show_system;
+        a.show_vrchat = !a.show_vrchat;
         a.reduce_motion = !a.reduce_motion;
         a.battery_warn_pct = 33;
         a.battery_hidden = vec!["Tracker · VIVE Tracker 3.0".into()];

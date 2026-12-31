@@ -28,7 +28,6 @@ use crate::icons::{self, icon};
 use crate::layouts_page::LayoutAction;
 use crate::shell::Page;
 use crate::{locale, motion, theme};
-use chrono::Local;
 
 /// Bits of the compact-wrist mask (`VrCfg::wrist_compact`).
 pub mod compact {
@@ -87,6 +86,8 @@ pub mod compact {
     pub const TURNS: u32 = 1 << 28;
     pub const WALKED: u32 = 1 << 29;
     pub const FRAMES: u32 = 1 << 30;
+    /// VRChat server status.
+    pub const VRCHAT: u32 = 1 << 31;
     /// Non-action sections, in settings order.
     pub const SECTIONS: &[(u32, &str)] = &[
         (CLOCK, "Clock"), // i18n: keys
@@ -96,7 +97,7 @@ pub mod compact {
         (LAYOUTS, "Layout slots"), // i18n: keys
     ];
     /// Status-chip modules, in row order.
-    pub const CHIPS: &[(u32, &str)] = &[(VR_FPS, "VR FPS"), (FRAME, "Frame time"), (PERF, "CPU / GPU"), (VRAM, "VRAM"), (RAM, "RAM"), (ALERTS, "Alerts"), (TURNS, "Cable turns"), (WALKED, "Distance walked"), (FRAMES, "Dropped frames")]; // i18n: keys
+    pub const CHIPS: &[(u32, &str)] = &[(VR_FPS, "VR FPS"), (FRAME, "Frame time"), (PERF, "CPU / GPU"), (VRAM, "VRAM"), (RAM, "RAM"), (ALERTS, "Alerts"), (VRCHAT, "VRChat status"), (TURNS, "Cable turns"), (WALKED, "Distance walked"), (FRAMES, "Dropped frames")]; // i18n: keys
     /// The session-stat chips (held to reset).
     pub const SESSION: [u32; 3] = [TURNS, WALKED, FRAMES];
     /// Compact action order: reach order, everyday four first.
@@ -146,6 +147,8 @@ pub struct WristData<'a> {
     pub vr_perf: Option<&'a rsoverlay_core::perf::VrPerf>,
     /// Session stats (VR only): turns, distance, frames.
     pub session: Option<&'a rsoverlay_core::session::SessionStats>,
+    /// VRChat's servers (only read when the chip shows).
+    pub vrchat: Option<&'a rsoverlay_core::vrcstatus::Reading>,
     /// Notifications not yet looked at.
     pub unread: usize,
     /// The system mic (`None`: no recording device, the button is dimmed).
@@ -394,12 +397,18 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         hover_fx(ui, clock_r, "clock", if d.background.is_some() { 0.45 } else { 1.0 });
         let clock_w = if show_views { r3.width() / 2.0 - 16.0 } else { r3.width() - 20.0 };
         edits.push((egui::Rect::from_min_size(r3.min + egui::vec2(8.0, 6.0), egui::vec2(clock_w, 76.0)), compact::CLOCK));
-        let now = Local::now();
+        let now = crate::newyear::now();
         let time = locale::format_time(&now);
         let p = ui.painter();
         p.text(r3.left_top() + egui::vec2(18.0, 8.0), egui::Align2::LEFT_TOP, time, theme::display(40.0), theme::fg_primary());
         p.text(r3.left_top() + egui::vec2(18.0, 60.0), egui::Align2::LEFT_TOP, locale::format_date(&now),
             egui::FontId::proportional(theme::SIZE_BODY), theme::fg_muted());
+        if !d.editing {
+            // 31 December: the space right of the clock counts down.
+            let free = egui::Rect::from_min_max(egui::pos2(r3.left() + 235.0, clock_r.top()), egui::pos2(r3.right() - 18.0, clock_r.bottom()));
+            crate::newyear::show(ui, free, now);
+        }
+        let p = ui.painter();
         if has(compact::TIMER) {
             let s = d.session_secs;
             let at = r3.left_top() + egui::vec2(18.0, 82.0);
@@ -544,6 +553,11 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
                 } else if compact::SESSION.contains(&bit) {
                     if hold_to_reset(ui, c, bit, accent) {
                         act.reset_session = true;
+                    }
+                } else if bit == compact::VRCHAT {
+                    let resp = ui.interact(c, ui.id().with("wrist-vrchat"), egui::Sense::click()).on_hover_text(tr("Show VRChat's server status"));
+                    if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                        act.open_page = Some(Page::Home);
                     }
                 } else if bit == compact::ALERTS {
                     let resp = ui.interact(c, ui.id().with("wrist-alerts"), egui::Sense::click()).on_hover_text(tr("Open notifications"));
@@ -765,6 +779,10 @@ fn chip_content(bit: u32, d: &WristData, accent: egui::Color32) -> (u32, String,
             }
             None => (bit, tr("Dropped frames --").into(), icons::GAUGE, theme::fg_muted()),
         },
+        compact::VRCHAT => {
+            let (text, tint) = crate::vrchat_status::chip(d.vrchat.unwrap_or(&rsoverlay_core::vrcstatus::Reading::Checking));
+            (bit, text.into(), icons::SERVER, tint)
+        }
         compact::RAM => {
             let gb = |b: u64| b as f64 / (1u64 << 30) as f64;
             let text = match d.system.filter(|s| s.ram_total > 0) {
@@ -909,6 +927,7 @@ mod tests {
             edit_full: false,
             system,
             vr_perf: None,
+            vrchat: None,
             session: None,
             discord: [false; 2],
             unread,

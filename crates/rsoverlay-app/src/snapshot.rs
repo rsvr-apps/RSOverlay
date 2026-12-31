@@ -28,6 +28,7 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
     // Show the GitHub build's Updates card as shipped, without a network check.
     dev.updates.supported = crate::UPDATE_CHECKS;
     dev.updates.offline = true;
+    dev.vrchat.online = false;
     // RSO_UPDATE_DEMO=available|downloading|installed|failed: render the
     // card in that update state (docs and checks; never goes online).
     if let Ok(state) = std::env::var("RSO_UPDATE_DEMO") {
@@ -88,6 +89,14 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
     if std::env::var_os("RSO_TOAST_FRAMES").is_some() {
         toast_frames(&gpu, dir)?;
     }
+    // RSO_NEW_YEAR=1: the wrist on New Year's Eve and around midnight.
+    if std::env::var_os("RSO_NEW_YEAR").is_some() {
+        new_year(&gpu, &mut dev, dir)?;
+    }
+    // RSO_VRCHAT_STATUS=1: the VRChat card and wrist chip, fine and not.
+    if std::env::var_os("RSO_VRCHAT_STATUS").is_some() {
+        vrchat_status(&gpu, &mut dev, dir)?;
+    }
     let points = egui::vec2(SIZE.0 as f32, SIZE.1 as f32) / PPP;
     let mut time = 0.0;
     for index in 0.. {
@@ -117,6 +126,86 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
         let path = dir.join(format!("{index:02}-{slug}.png"));
         crate::preview::save_surface_as_png(&gpu, &target.texture, SIZE.0, SIZE.1, &path)?;
         info!("wrote {}", path.display());
+    }
+    Ok(())
+}
+
+/// The VRChat status widget and wrist chip in each state.
+fn vrchat_status(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
+    use rsoverlay_core::vrcstatus::{Level, Part, Reading, Status};
+    use rsoverlay_ui::{widgets::WidgetKind, window_panel::Attach, wrist::compact};
+    const W: (u32, u32) = (1200, 1300);
+    let known = |level, login, europe, incidents: &[&str]| {
+        let part = |name: &str, level| Part { name: name.into(), level };
+        Reading::Known(Status {
+            level,
+            parts: vec![
+                part("Authentication / Login", login),
+                part("Social / Friends List", login),
+                part("SDK Asset Uploads", Level::Ok),
+                part("Realtime Player State Changes", Level::Ok),
+                part("USA, West (San José)", Level::Ok),
+                part("USA, East (Washington D.C.)", Level::Ok),
+                part("Europe (Amsterdam)", europe),
+                part("Japan (Tokyo)", Level::Ok),
+            ],
+            incidents: incidents.iter().map(|s| s.to_string()).collect(),
+        })
+    };
+    let compact_before = dev.wrist_compact;
+    dev.wrist_compact |= compact::VRCHAT | compact::PERF | compact::ALERTS;
+    for (name, r) in [
+        ("ok", known(Level::Ok, Level::Ok, Level::Ok, &[])),
+        ("issues", known(Level::Issues, Level::Issues, Level::Down, &["Realtime Networking Performance Issues (EU)"])),
+        ("no-answer", Reading::NoAnswer),
+    ] {
+        dev.vrchat.demo(r);
+        for part in ["widget", "wrist"] {
+            let target = OverlayTarget::new(gpu, W.0, W.1);
+            let mut panel = EguiPanel::new(&gpu.device, target.format, W.0, W.1);
+            panel.set_pixels_per_point(2.0);
+            for i in 0..6 {
+                let raw = egui::RawInput {
+                    screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))),
+                    time: Some(i as f64),
+                    ..Default::default()
+                };
+                panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
+                    if part == "wrist" {
+                        dev.wrist_ui(ctx);
+                    } else {
+                        dev.widget_ui(ctx, &[WidgetKind::VrchatStatus], 0, Attach::World, false, None, None);
+                    }
+                });
+            }
+            crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("vrchat-{part}-{name}.png")))?;
+        }
+    }
+    dev.wrist_compact = compact_before;
+    Ok(())
+}
+
+/// The wrist at a few moments of New Year's Eve.
+fn new_year(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
+    const W: (u32, u32) = (1200, 1300);
+    let target = OverlayTarget::new(gpu, W.0, W.1);
+    let mut panel = EguiPanel::new(&gpu.device, target.format, W.0, W.1);
+    panel.set_pixels_per_point(2.0);
+    let t0 = std::time::Instant::now();
+    for (name, ms) in [("day", -40_000_000), ("finale", -7_400), ("greeting-1", 1_500), ("greeting-2", 6_300), ("later", 90_000), ("tokyo", -28_800_000 + 4_000), ("next-day", 7_300_000), ("ordinary", 90_000_000)] {
+        // Two frames: the first loads the glyphs.
+        for _ in 0..2 {
+            rsoverlay_ui::newyear::pretend(ms);
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))),
+                time: Some(t0.elapsed().as_secs_f64()),
+                ..Default::default()
+            };
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
+                dev.wrist_ui(ctx);
+            });
+        }
+        crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("new-year-{name}.png")))?;
     }
     Ok(())
 }

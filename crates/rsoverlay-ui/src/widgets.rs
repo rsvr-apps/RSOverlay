@@ -22,6 +22,7 @@ pub enum WidgetKind {
     Macros,
     Chat,
     Notifications,
+    VrchatStatus,
 }
 
 impl WidgetKind {
@@ -34,6 +35,7 @@ impl WidgetKind {
             Self::Macros => "Macros", // i18n: keys
             Self::Chat => "Chat", // i18n: keys
             Self::Notifications => "Notifications", // i18n: keys
+            Self::VrchatStatus => "VRChat status", // i18n: keys
         }
     }
 
@@ -46,6 +48,7 @@ impl WidgetKind {
             Self::Macros => icons::GRID,
             Self::Chat => icons::CHAT,
             Self::Notifications => icons::BELL,
+            Self::VrchatStatus => icons::SERVER,
         }
     }
 
@@ -58,6 +61,7 @@ impl WidgetKind {
             Self::Macros => "macros",
             Self::Chat => "chat",
             Self::Notifications => "notifications",
+            Self::VrchatStatus => "vrchat-status",
         }
     }
 
@@ -71,6 +75,7 @@ impl WidgetKind {
             "macros" => "Macros",
             "chat" => "VRChat chatbox",
             "notifications" => "Notifications",
+            "vrchat-status" => "VRChat status",
             _ => return None,
         })
     }
@@ -85,6 +90,7 @@ impl WidgetKind {
             "Macros" => Self::Macros,
             "VRChat chatbox" => Self::Chat,
             "Notifications" => Self::Notifications,
+            "VRChat status" => Self::VrchatStatus,
             _ => return None,
         })
     }
@@ -334,6 +340,7 @@ mod tests {
             WidgetKind::Battery,
             WidgetKind::Macros,
             WidgetKind::Notifications,
+            WidgetKind::VrchatStatus,
         ] {
             assert_eq!(WidgetKind::from_caption(k.label()), Some(k));
         }

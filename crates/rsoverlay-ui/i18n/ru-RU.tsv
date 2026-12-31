@@ -789,3 +789,39 @@ Switching back to {0} failed: {1}	Не удалось вернуть {0}: {1}
 To change them, pick another device in the Volume card or in Windows' sound settings.	Чтобы сменить их, выберите другое устройство в карточке «Громкость» или в настройках звука Windows.
 learning your choice	запоминает ваш выбор
 Waiting for {0} to open	Ожидание, пока откроется {0}
+New Year in	Новый год через
+Happy New Year!	С Новым годом!
+All servers are working	Все серверы работают
+Down	Не работает
+Maintenance	Обслуживание
+Maintenance right now	Сейчас идёт обслуживание
+Open status page	Открыть страницу статуса
+Problems	Проблемы
+Show VRChat's server status	Показать состояние серверов VRChat
+Some servers have problems	У некоторых серверов проблемы
+VRChat --	VRChat --
+VRChat OK	VRChat OK
+VRChat down	VRChat лежит
+VRChat is down	VRChat не работает
+VRChat issues	VRChat: сбои
+VRChat status	Состояние VRChat
+VRChat upkeep	VRChat: работы
+VRChat's status page doesn't answer. Is your internet working?	Страница статуса VRChat не отвечает. Работает ли интернет?
+VRChat: no answer	VRChat: нет связи
+Working	Работает
+Auckland	Окленд
+Sydney	Сидней
+Tokyo	Токио
+Beijing	Пекин
+Delhi	Дели
+Dubai	Дубай
+Moscow	Москва
+Berlin	Берлин
+London	Лондон
+São Paulo	Сан-Паулу
+New York	Нью-Йорк
+Chicago	Чикаго
+Los Angeles	Лос-Анджелес
+Honolulu	Гонолулу
+Happy New Year, {0}!	{0}: с Новым годом!
+Next: {0} · {1}	Дальше: {0} · {1}

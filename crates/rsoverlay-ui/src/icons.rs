@@ -1,6 +1,6 @@
 //! Bundled SVG icons: Tabler Icons 3.24.0 (MIT, `icons/LICENSE-tabler-icons.txt`,
 //! https://tabler.io/icons), drawn white so the UI tints them at runtime.
-//! The RSOverlay mark (`brand.svg`) is our own.
+//! The RSOverlay mark (`brand.svg`) and `server.svg` are our own.
 //!
 //! Icons are embedded at compile time and loaded through `egui_extras`'
 //! SVG loader so they stay crisp at any overlay texture size.
@@ -23,6 +23,7 @@ svg_icon!(BELL,     "bell.svg");
 svg_icon!(MONITOR,  "monitor.svg");
 svg_icon!(CHAT,     "chat.svg");
 svg_icon!(POINTER,  "pointer.svg");
+svg_icon!(SERVER,   "server.svg");
 svg_icon!(PULSE,    "pulse.svg");
 svg_icon!(CLOCK,    "clock.svg");
 svg_icon!(SETTINGS, "settings.svg");

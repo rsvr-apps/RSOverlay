@@ -565,7 +565,7 @@ const MAX_BODY: usize = 2 << 20;
 /// HTTPS GET `host` + `path` (redirects followed, e.g. to GitHub's
 /// download CDN), up to `max` bytes, reporting progress.
 #[cfg(windows)]
-fn http_get(host: &str, path: &str, max: usize, progress: &mut dyn FnMut(u64, Option<u64>)) -> anyhow::Result<Vec<u8>> {
+pub(crate) fn http_get(host: &str, path: &str, max: usize, progress: &mut dyn FnMut(u64, Option<u64>)) -> anyhow::Result<Vec<u8>> {
     use windows::core::{w, HSTRING, PCWSTR};
     use windows::Win32::Networking::WinHttp::*;
 
@@ -599,7 +599,8 @@ fn http_get(host: &str, path: &str, max: usize, progress: &mut dyn FnMut(u64, Op
             "WinHttpOpenRequest",
         )?;
         let headers: Vec<u16> = "Accept: application/vnd.github+json\r\nX-GitHub-Api-Version: 2022-11-28\r\n".encode_utf16().collect();
-        WinHttpSendRequest(req.0, Some(&headers), None, 0, 0, 0)?;
+        // GitHub's own headers go to GitHub only.
+        WinHttpSendRequest(req.0, host.ends_with("github.com").then_some(&headers[..]), None, 0, 0, 0)?;
         WinHttpReceiveResponse(req.0, std::ptr::null_mut())?;
         let mut status = 0u32;
         let mut len = std::mem::size_of::<u32>() as u32;
@@ -646,7 +647,7 @@ fn http_get(host: &str, path: &str, max: usize, progress: &mut dyn FnMut(u64, Op
 /// redirects followed (to GitHub's download CDN), 5 s to connect, 15 s
 /// without data, 5 minutes in all.
 #[cfg(not(windows))]
-fn http_get(host: &str, path: &str, max: usize, progress: &mut dyn FnMut(u64, Option<u64>)) -> anyhow::Result<Vec<u8>> {
+pub(crate) fn http_get(host: &str, path: &str, max: usize, progress: &mut dyn FnMut(u64, Option<u64>)) -> anyhow::Result<Vec<u8>> {
     use std::io::Read;
     use std::time::Duration;
     let agent: ureq::Agent = ureq::Agent::config_builder()
@@ -658,10 +659,12 @@ fn http_get(host: &str, path: &str, max: usize, progress: &mut dyn FnMut(u64, Op
         .timeout_global(Some(Duration::from_secs(300)))
         .build()
         .into();
-    let mut resp = agent
-        .get(format!("https://{host}{path}"))
-        .header("Accept", "application/vnd.github+json")
-        .header("X-GitHub-Api-Version", "2022-11-28")
+    let mut req = agent.get(format!("https://{host}{path}"));
+    // GitHub's own headers go to GitHub only.
+    if host.ends_with("github.com") {
+        req = req.header("Accept", "application/vnd.github+json").header("X-GitHub-Api-Version", "2022-11-28");
+    }
+    let mut resp = req
         .call()
         .map_err(|e| anyhow::anyhow!("{host}: {e}"))?;
     anyhow::ensure!(resp.status().as_u16() == 200, "{host} answered HTTP {}", resp.status().as_u16());

@@ -538,6 +538,10 @@ pub struct DevView {
     /// Screenshots: show the mic as muted (`Some(true)`) / live.
     pub demo_mic: Option<bool>,
     pub show_system: bool,
+    /// Home: the VRChat server status card.
+    pub show_vrchat: bool,
+    /// VRChat's status page, read while something shows it.
+    pub vrchat: rsoverlay_core::vrcstatus::Watch,
     system: crate::system::SystemCard,
     /// Current dashboard page (nav rail selection).
     pub page: crate::shell::Page,
@@ -757,6 +761,8 @@ impl Default for DevView {
             mic_events: Vec::new(),
             demo_mic: None,
             show_system: true,
+            show_vrchat: true,
+            vrchat: Default::default(),
             system: crate::system::SystemCard::default(),
             page: crate::shell::Page::default(),
             settings_tab: SettingsTab::default(),
@@ -1136,6 +1142,7 @@ impl DevView {
         }
         crate::widgets::frame(ctx, tabs, active, attach, linked, pinned, accent, |ui, k| match k {
             K::NowPlaying => media_card(ui, self.media.as_ref(), accent),
+            K::VrchatStatus => crate::vrchat_status::card(ui, &self.vrchat.reading(), accent),
             K::System => self.system.show(ui, self.vr_perf.as_ref(), self.session.as_ref(), accent),
             K::Volume => self.volume.show(ui, accent),
             K::Battery => crate::battery::card(ui, &self.batteries, &mut self.battery_hidden, &self.battery_est, &mut self.battery_warn_pct, &mut self.battery_sound, &mut self.steamvr_icons, &mut self.battery_osc, accent),
@@ -1271,8 +1278,12 @@ impl DevView {
         use crate::wrist::compact as wc;
         let wants_sys = self.wrist_editing || self.wrist_expanded || self.wrist_compact & (wc::PERF | wc::RAM | wc::VRAM) != 0;
         let sys = if wants_sys { self.system.snapshot() } else { None };
+        // VRChat's status page is only asked while its chip shows.
+        let wants_vrchat = self.wrist_editing || if self.wrist_expanded { self.wrist_full_hidden & wc::VRCHAT == 0 } else { self.wrist_compact & wc::VRCHAT != 0 };
+        let vrchat = wants_vrchat.then(|| self.vrchat.reading());
         let mic_status = self.mic_status();
         let data = crate::wrist::WristData {
+            vrchat: vrchat.as_ref(),
             mic: mic_status.as_ref().filter(|m| m.present).map(|m| crate::wrist::MicShown { muted: m.muted, mode: self.mic_cfg.mode, device: &m.device }),
             discord: [discord_key(&self.mic_cfg.discord_keys).is_some(), discord_key(&self.mic_cfg.discord_deafen_keys).is_some()],
             batteries: &shown_batteries,
@@ -1470,6 +1481,7 @@ impl DevView {
                     &mut self.show_macros,
                     &mut self.show_volume,
                     &mut self.show_system,
+                    &mut self.show_vrchat,
                     &mut self.language,
                     &mut self.keyboard.layout,
                     &mut self.theme_errors,
@@ -1913,6 +1925,10 @@ impl DevView {
                     }
                     if self.show_battery {
                         crate::battery::card(r, &self.batteries, &mut self.battery_hidden, &self.battery_est, &mut self.battery_warn_pct, &mut self.battery_sound, &mut self.steamvr_icons, &mut self.battery_osc, accent);
+                        r.add_space(theme::gutter());
+                    }
+                    if self.show_vrchat {
+                        crate::vrchat_status::card(r, &self.vrchat.reading(), accent);
                         r.add_space(theme::gutter());
                     }
                     if self.show_macros {
@@ -2530,7 +2546,7 @@ fn wrist_look_card(
         card_header(ui, icons::CLOCK, "Wrist look", accent);
         ui.add_space(6.0);
         for (label, value, table, is_date) in [(tr("Clock"), &mut *clock, &crate::locale::CLOCK_FORMATS[..], false), (tr("Date"), &mut *date, &crate::locale::DATE_FORMATS[..], true)] {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label(theme::body_muted(label));
                 for (slug, text) in table {
                     let sel = value.as_str() == *slug;
@@ -3787,6 +3803,7 @@ fn appearance_card(
     show_macros: &mut bool,
     show_volume: &mut bool,
     show_system: &mut bool,
+    show_vrchat: &mut bool,
     language: &mut Option<crate::i18n::Lang>,
     keyboard_layout: &mut crate::keyboard_layout::LayoutId,
     theme_errors: &mut Vec<String>,
@@ -3904,6 +3921,7 @@ fn appearance_card(
             ui.checkbox(show_macros, tr("Macros"));
             ui.checkbox(show_volume, tr("Volume"));
             ui.checkbox(show_system, tr("PC performance"));
+            ui.checkbox(show_vrchat, tr("VRChat status"));
         });
         ui.add_space(8.0);
         // Language picker — shows the native-script name so a Russian

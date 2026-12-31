@@ -826,6 +826,8 @@ pub struct Appearance {
     pub show_macros: bool,
     pub show_volume: bool,
     pub show_system: bool,
+    /// Home: the VRChat server status card.
+    pub show_vrchat: bool,
     /// Spacing: "compact", "comfortable" (default) or "roomy".
     pub density: String,
     /// Saved looks (theme + accent + density) to switch between.
@@ -838,7 +840,7 @@ pub struct Appearance {
     pub battery_sound: bool,
     /// Clock: "system", "12h" or "24h".
     pub clock_format: String,
-    /// Date: "system" (Thu, Nov 26), "day-month" (Thu 26 Nov) or "iso".
+    /// Date: "system" (Thu, Nov 26, 2026), "day-month" (Thu 26 Nov 2026) or "iso".
     pub date_format: String,
     /// Wrist background: an image file name in `backgrounds/` ("" = none).
     pub wrist_background: String,
@@ -873,6 +875,7 @@ impl Default for Appearance {
             show_macros: true,
             show_volume: true,
             show_system: true,
+            show_vrchat: true,
             density: "comfortable".into(),
             looks: Vec::new(),
             reduce_motion: false,

@@ -9,7 +9,7 @@
 use crate::i18n::{tf, tr};
 /// Does the current user's locale use a 24-hour clock?
 /// Clock override (Settings › Wrist toolbar): 0 = system, 1 = 12 h,
-/// 2 = 24 h. Date style: 0 = "Thu, Nov 26", 1 = "Thu 26 Nov",
+/// 2 = 24 h. Date style: 0 = "Thu, Nov 26, 2026", 1 = "Thu 26 Nov 2026",
 /// 2 = "2026-11-26".
 static CLOCK_MODE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 static DATE_MODE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
@@ -18,7 +18,7 @@ static DATE_MODE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new
 pub const CLOCK_FORMATS: [(&str, &str); 3] = [("system", "System"), ("12h", "12 h"), ("24h", "24 h")]; // i18n: keys
 /// Date choices as (config slug, label).
 /// The labels are English samples; the UI shows [`date_sample`] instead.
-pub const DATE_FORMATS: [(&str, &str); 3] = [("system", "Thu, Nov 26"), ("day-month", "Thu 26 Nov"), ("iso", "2026-11-26")];
+pub const DATE_FORMATS: [(&str, &str); 3] = [("system", "Thu, Nov 26, 2026"), ("day-month", "Thu 26 Nov 2026"), ("iso", "2026-11-26")];
 
 fn index_of(table: &[(&str, &str)], slug: &str) -> u8 {
     table.iter().position(|(s, _)| *s == slug).unwrap_or(0) as u8
@@ -86,17 +86,17 @@ where
         return now.format("%Y-%m-%d").to_string();
     }
     let Some(locale) = ui_locale() else {
-        return now.format(if mode == 1 { "%a %-d %b" } else { "%a, %b %-d" }).to_string();
+        return now.format(if mode == 1 { "%a %-d %b %Y" } else { "%a, %b %-d, %Y" }).to_string();
     };
     // Each language's own order; "day-month" only differs where the
     // natural order puts the month first.
     let pattern = match (crate::i18n::current(), mode) {
-        (Lang::JaJp, _) => "%-m月%-d日(%a)",
-        (Lang::ZhCn, _) => "%-m月%-d日 %A",
-        (Lang::KoKr, _) => "%-m월 %-d일 (%a)",
-        (Lang::DeDe, 0) => "%a, %-d. %b",
-        (_, 0) => "%a, %-d %b",
-        _ => "%a %-d %b",
+        (Lang::JaJp, _) => "%Y年%-m月%-d日(%a)",
+        (Lang::ZhCn, _) => "%Y年%-m月%-d日 %A",
+        (Lang::KoKr, _) => "%Y년 %-m월 %-d일 (%a)",
+        (Lang::DeDe, 0) => "%a, %-d. %b %Y",
+        (_, 0) => "%a, %-d %b %Y",
+        _ => "%a %-d %b %Y",
     };
     now.format_localized(pattern, locale).to_string()
 }
@@ -150,4 +150,19 @@ fn default_from_env() -> bool {
         locale.as_str(),
         "en_us" | "en_ph" | "en_ca" | "en_au" | "en_nz" | "en_in"
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+
+    #[test]
+    fn every_date_style_shows_the_year() {
+        let day = chrono::Utc.with_ymd_and_hms(2026, 11, 26, 12, 0, 0).unwrap();
+        for (i, (slug, _)) in DATE_FORMATS.iter().enumerate() {
+            let shown = date_in_mode(&day, i as u8);
+            assert!(shown.contains("2026"), "{slug}: {shown}");
+        }
+    }
 }

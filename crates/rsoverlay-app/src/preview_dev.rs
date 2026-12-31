@@ -52,7 +52,7 @@ impl Surface {
     }
 }
 
-const WIDGET_KINDS: [WidgetKind; 7] = [
+const WIDGET_KINDS: [WidgetKind; 8] = [
     WidgetKind::NowPlaying,
     WidgetKind::System,
     WidgetKind::Volume,
@@ -60,6 +60,7 @@ const WIDGET_KINDS: [WidgetKind; 7] = [
     WidgetKind::Macros,
     WidgetKind::Chat,
     WidgetKind::Notifications,
+    WidgetKind::VrchatStatus,
 ];
 
 pub struct DevHarness {
