@@ -151,6 +151,38 @@ fn dash_shapes(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
         }
         crate::preview::save_surface_as_png(gpu, &target.texture, w, h, &dir.join(format!("dash-{name}.png")))?;
     }
+    // RSO_FEATURE_CLIPS: an edge dragged down and back, 20 fps.
+    if std::env::var_os("RSO_FEATURE_CLIPS").is_some() {
+        let target = OverlayTarget::new(gpu, 2048, 2200);
+        let mut panel = EguiPanel::new(&gpu.device, target.format, 2048, 1280);
+        panel.set_pixels_per_point(2.0);
+        panel.set_clear(wgpu::Color::TRANSPARENT);
+        let toasts = std::mem::replace(&mut dev.toasts_external, true);
+        // Public pictures: the Volume card lists this PC's own devices and
+        // running apps, and the PC card its load.
+        let own = (std::mem::take(&mut dev.show_volume), std::mem::take(&mut dev.show_system));
+        {
+            use rsoverlay_core::vrcstatus::{Level, Part, Reading, Status};
+            let parts = ["Authentication / Login", "Social / Friends List", "USA, West (San José)", "Europe (Amsterdam)", "Japan (Tokyo)"];
+            dev.vrchat.demo(Reading::Known(Status { level: Level::Ok, parts: parts.map(|n| Part { name: n.into(), level: Level::Ok }).to_vec(), incidents: Vec::new() }));
+        }
+        for i in 0..100_u32 {
+            // Rest, stretch, rest, back.
+            let t = f64::from(i) / 100.0;
+            let up = ((t - 0.1) / 0.35).clamp(0.0, 1.0) - ((t - 0.65) / 0.3).clamp(0.0, 1.0);
+            let h = 1280 + (900.0 * up * up * (3.0 - 2.0 * up)) as u32;
+            panel.resize(2048, h);
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1024.0, h as f32 / 2.0))),
+                time: Some(50.0 + f64::from(i) * 0.05),
+                ..Default::default()
+            };
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| dev.ui_with(ctx, None));
+            crate::preview::save_surface_as_png(gpu, &target.texture, 2048, 2200, &dir.join(format!("stretchclip-{i:03}.png")))?;
+        }
+        dev.toasts_external = toasts;
+        (dev.show_volume, dev.show_system) = own;
+    }
     // Stretching: every step drawn into the top-left of one big texture,
     // against a new texture per step.
     let big = OverlayTarget::new(gpu, 2048, 3200);
@@ -310,6 +342,11 @@ fn new_year(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
     }
     // RSO_MOTION: opening More, frame by frame, then a window toolbar.
     if std::env::var_os("RSO_MOTION").is_some() {
+        // The laser has left the panel.
+        let raw = egui::RawInput { events: vec![egui::Event::PointerGone], time: Some(399.0), ..Default::default() };
+        panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
+            dev.wrist_ui(ctx);
+        });
         let mut shot = |dev: &mut DevView, t: f64, name: &str| -> Result<()> {
             let raw = egui::RawInput {
                 screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0) / zoom)),
@@ -329,6 +366,11 @@ fn new_year(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
         dev.wrist_expanded = true;
         for (i, at) in [0.0, 0.03, 0.06, 0.1, 0.15, 0.4].into_iter().enumerate() {
             shot(dev, 410.0 + at, &format!("more-{}", i + 1))?;
+        }
+        // More opened and closed, 30 fps.
+        for i in 0..90_u32 {
+            dev.wrist_expanded = (15..60).contains(&i);
+            shot(dev, 420.0 + f64::from(i) / 30.0, &format!("clip-{i:03}"))?;
         }
         for (i, (at, on)) in [(0.0, false), (1.0, false), (2.0, true), (2.04, true), (2.09, true), (2.4, true)].into_iter().enumerate() {
             let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))), time: Some(500.0 + at), ..Default::default() };
