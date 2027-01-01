@@ -130,13 +130,14 @@ Build from source:
   window
 - Show another window in a panel without moving it; Size preservation
   decides whether it keeps its height, its width or its frame
-- UAC aware: elevated windows show a clear "use your PC" notice, with an
-  optional run-as-administrator mode
+- UAC aware: the window list marks windows that run as administrator (view
+  only from VR), with a button to restart RSOverlay as administrator
 
 **Panels in space**
 - Grab to carry, stick to push/pull and resize (one at a time, or both),
-  two-hand scale, optional tilt with your controller, with a live
-  size/distance readout while you do it
+  two-hand scale, with a live size/distance readout while you do it
+- Hold the trigger while you carry a panel to angle it: it stays in place
+  and turns with your hand, and keeps that angle when you move it again
 - Resize handle: point at a window's edge or corner, a handle appears, hold
   the trigger and drag. It scales about the opposite corner (aspect kept,
   clicks never reach the window). On the dashboard and widgets, an edge
@@ -265,7 +266,8 @@ Build from source:
   device's drain rate is remembered, so the time left shows as soon as
   it's unplugged (or its strap battery runs out)
 - VRChat server status: login, friends, uploads and each region, on Home,
-  as a floating panel or as a wrist chip
+  as a floating panel or as a wrist chip. While VRChat runs, a notification
+  tells you when it reports a problem, when a fix is in and when it's over
 - VRChat OSC chatbox, including "share now playing"
 - Themes (Settings › Appearance): System (default; AMOLED black when your
   system is dark, Light when it's light, switching live), AMOLED, Dark or
@@ -306,6 +308,7 @@ Build from source:
 | Grab a panel | Grip |
 | Resize a window | Trigger on the handle that shows at its edge / corner, drag |
 | Push / pull, resize (while grabbing) | Stick up/down, left/right |
+| Angle a panel (while grabbing) | Hold the trigger and turn your hand |
 | Show / hide dashboard | Double-press left A / X (or the wrist Dashboard button) |
 
 Change any of these in SteamVR › Settings › Controllers › Manage Controller
@@ -351,14 +354,14 @@ and Discord shows its red mute.
   changes.
 - **SteamVR** can switch the Windows default devices to your headset (or
   to a device you chose) when a session starts: SteamVR › Settings › Audio,
-  stored per headset in `steamvr.vrsettings`. As far as we can tell it does
-  this when the session starts, not continuously, so a choice made later
-  with RSOverlay's picker stays; this hasn't been checked on a headset yet,
-  so tell us if SteamVR ever switches it back. Since the default can change
-  under the mute, the mic mute follows the default recording device: if it
-  changes while you are muted, the new one is muted and the old one is put
-  back as it was. SteamVR may also restore your previous devices when it
-  closes: for a permanent choice, set it in SteamVR's Audio settings.
+  stored per headset in `steamvr.vrsettings`. An output or input you picked
+  in the Volume card is remembered: when SteamVR switches it, RSOverlay
+  switches it back and tells you. What you never picked there is left to
+  SteamVR. Settings › VR › Audio devices turns this off, or keeps every
+  choice you make in Windows too. Since the default can change under the
+  mute, the mic mute follows the default recording device: if it changes
+  while you are muted, the new one is muted and the old one is put back as
+  it was. SteamVR may also restore your previous devices when it closes.
 
 ## Run
 
@@ -468,7 +471,9 @@ options.
   Updates; Steam builds leave updates to Steam), the one-time voice typing
   model download from Hugging Face (checked against its SHA-256; your voice
   never leaves your PC), VRChat's public status page while the VRChat
-  status card or wrist chip is showing (nothing about you is sent), and
+  status card or wrist chip is showing, and every 30 seconds while VRChat
+  runs (nothing about you is sent; turn that off with **Tell me when
+  VRChat's servers have problems** in Settings › Notifications), and
   Discord Rich Presence if you turn it on
 - Settings sync between your Steam Frame and PC stays on your local
   network (see above)

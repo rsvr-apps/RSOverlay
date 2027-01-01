@@ -551,8 +551,6 @@ This release can only be downloaded from its page.	Dieses Release kann nur von s
 This session	Diese Sitzung
 This window is running as administrator	Dieses Fenster läuft als Administrator
 Tilt	Neigen
-Tilt off: a held window always turns to face you. Click to rotate windows with your controller.	Neigen aus: Ein gehaltenes Fenster dreht sich immer zu dir. Klicken, um Fenster mit dem Controller zu drehen.
-Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.	Neigen an: Ein gehaltenes Fenster dreht sich mit deinem Controller (Handgelenk drehen oder kippen). Klicken, damit Fenster dir zugewandt bleiben.
 Tilt panels with the controller	Panels mit dem Controller neigen
 Tilt the laser up/down to match how you hold your controller	Neige den Laser nach oben/unten passend zu deiner Controller-Haltung
 Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)	Zeit pro Frame bei der Bildwiederholrate deines Headsets und wie viel davon die GPU übrig lässt (negativ = über Budget)
@@ -851,3 +849,22 @@ Anchorage	Anchorage
 Marquesas Islands	Marquesas-Inseln
 Pago Pago	Pago Pago
 Baker Island	Bakerinsel
+Hold the trigger to angle it	Trigger halten, um es schräg zu stellen
+Angling · facing you	Schräg stellen · dir zugewandt
+Angling · {0}° sideways · {1}° up or down	Schräg stellen · {0}° seitlich · {1}° hoch oder runter
+Hold the trigger too and turn your hand to angle it.	Halte dazu den Trigger und drehe die Hand, um es schräg zu stellen.
+Tilt on: a held window leans with your wrist. To angle it, hold the trigger while you carry it. Click to keep windows level.	Neigen an: Ein gehaltenes Fenster neigt sich mit deinem Handgelenk. Zum Schrägstellen beim Tragen den Trigger halten. Klicken, damit Fenster gerade bleiben.
+Tilt off: a held window stays level. To angle it, hold the trigger while you carry it. Click to let windows lean with your wrist.	Neigen aus: Ein gehaltenes Fenster bleibt gerade. Zum Schrägstellen beim Tragen den Trigger halten. Klicken, damit sich Fenster mit dem Handgelenk neigen.
+Windows marked Admin run as administrator: you can watch them, but Windows blocks clicks and typing from VR.	Mit Admin markierte Fenster laufen als Administrator: Du kannst sie ansehen, aber Windows blockiert Klicks und Eingaben aus VR.
+Restart as administrator	Als Administrator neu starten
+RSOverlay restarts with administrator rights, so you can click in these windows too. Windows asks for permission on your PC's screen: confirm it there.	RSOverlay startet mit Administratorrechten neu, damit du auch in diesen Fenstern klicken kannst. Windows fragt auf dem Bildschirm deines PCs nach: Bestätige dort.
+Runs as administrator: view only from VR. Use your PC's mouse and keyboard for it, or restart RSOverlay as administrator.	Läuft als Administrator: aus VR nur ansehen. Nutze dafür Maus und Tastatur deines PCs oder starte RSOverlay als Administrator neu.
+Admin	Admin
+Remember what I pick in the Volume card	Merken, was ich auf der Lautstärkekarte wähle
+Pick an output or input in the Volume card, and RSOverlay switches back to it when SteamVR changes it. A device you never picked there is left alone.	Wähle auf der Lautstärkekarte eine Ausgabe oder Eingabe, und RSOverlay wechselt dorthin zurück, wenn SteamVR sie ändert. Ein Gerät, das du dort nie gewählt hast, bleibt unberührt.
+Tell me when VRChat's servers have problems	Bescheid geben, wenn VRChats Server Probleme haben
+While VRChat runs, RSOverlay looks at VRChat's public status page every 30 seconds and tells you when VRChat reports a problem, when a fix is in, and when it's over. Nothing about you is sent.	Solange VRChat läuft, schaut RSOverlay alle 30 Sekunden auf VRChats öffentliche Statusseite und meldet, wenn VRChat ein Problem bekannt gibt, wenn eine Lösung da ist und wenn es vorbei ist. Nichts über dich wird gesendet.
+VRChat has server problems	VRChat hat Serverprobleme
+VRChat says a fix is in	VRChat meldet eine Lösung
+VRChat's servers are fine again	VRChats Server laufen wieder
+Its status page marks servers as failing.	Die Statusseite markiert Server als gestört.

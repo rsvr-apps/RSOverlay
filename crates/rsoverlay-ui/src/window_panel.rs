@@ -437,9 +437,9 @@ pub fn toolbar(
         if let Some(on) = menu.and_then(|m| m.tilt) {
             ui.add_space(8.0);
             let tip = if on {
-                tr("Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.")
+                tr("Tilt on: a held window leans with your wrist. To angle it, hold the trigger while you carry it. Click to keep windows level.")
             } else {
-                tr("Tilt off: a held window always turns to face you. Click to rotate windows with your controller.")
+                tr("Tilt off: a held window stays level. To angle it, hold the trigger while you carry it. Click to let windows lean with your wrist.")
             };
             if pill(ui, tr("Tilt"), on, accent).on_hover_text(tip).clicked() {
                 out.toggle_tilt = true;
@@ -744,6 +744,24 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
         .filter(|s| show_hidden || !is_hidden(s))
         .cloned()
         .collect();
+    // Say what the Admin badge means, when a listed window has one.
+    if choices.iter().any(|s| matches!(s, CaptureSource::Window { hwnd, .. } if sources.admin.contains(hwnd))) {
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if pill(ui, tr("Restart as administrator"), false, accent)
+                    .on_hover_text(tr("RSOverlay restarts with administrator rights, so you can click in these windows too. Windows asks for permission on your PC's screen: confirm it there."))
+                    .clicked()
+                {
+                    sources.restart_admin = true;
+                }
+                ui.add_space(8.0);
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.add(egui::Label::new(theme::body_muted(tr("Windows marked Admin run as administrator: you can watch them, but Windows blocks clicks and typing from VR."))).wrap(true));
+                });
+            });
+        });
+        ui.add_space(theme::gutter());
+    }
     // (tile, hide / unhide) asked for this frame.
     let mut toggle_app: Option<String> = None;
     if !needle.is_empty() {
@@ -798,6 +816,10 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
                         title.clone()
                     }
                 };
+                // Runs as administrator and we don't: view only.
+                if matches!(src, CaptureSource::Window { hwnd, .. } if sources.admin.contains(hwnd)) {
+                    admin_badge(ui, preview.min + egui::vec2(6.0, 6.0));
+                }
                 let painter = ui.painter_at(rect.shrink(10.0));
                 // Titles carry symbols the font lacks (terminal spinners
                 // like ◑ ✳) — drop those rather than draw empty boxes.
@@ -838,6 +860,20 @@ pub fn source_grid(ui: &mut egui::Ui, sources: &mut SourcePicker, open: &[Captur
             sources.show_hidden = false;
         }
     }
+}
+
+/// "Admin" with a lock, on a window that Windows won't let us click.
+fn admin_badge(ui: &mut egui::Ui, at: egui::Pos2) {
+    let text = ui.painter().layout_no_wrap(tr("Admin").to_string(), egui::FontId::proportional(theme::SIZE_CAPTION + 1.0), theme::DANGER);
+    let r = egui::Rect::from_min_size(at, egui::vec2(text.size().x + 40.0, 28.0));
+    ui.painter().rect_filled(r, 14.0, theme::bg_root());
+    ui.painter().rect_stroke(r, 14.0, egui::Stroke::new(1.5_f32, theme::DANGER));
+    let lock = egui::Rect::from_center_size(egui::pos2(r.left() + 18.0, r.center().y), egui::vec2(15.0, 15.0));
+    crate::icons::icon(crate::icons::LOCK, 15.0, theme::DANGER).paint_at(ui, lock);
+    ui.painter().galley(egui::pos2(r.left() + 29.0, r.center().y - text.size().y / 2.0), text, theme::DANGER);
+    // Hover only: clicks still open the window.
+    ui.interact(r, ui.id().with(("admin", at.x as i32, at.y as i32)), egui::Sense::hover())
+        .on_hover_text(tr("Runs as administrator: view only from VR. Use your PC's mouse and keyboard for it, or restart RSOverlay as administrator."));
 }
 
 fn shell_truncate(s: &str, max: usize) -> String {

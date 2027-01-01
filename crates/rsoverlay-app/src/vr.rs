@@ -820,6 +820,9 @@ mod imp {
         smooth: bool,
         /// Snap off (toolbar): never edge-docks to other windows.
         no_snap: bool,
+        /// How far you angled it away from facing you; kept when it's
+        /// carried again.
+        angle: Angle,
         /// Auto resolution: debounced texture-size changes.
         res: ResSettle,
         /// Share of the panel's width the capture filled last frame.
@@ -891,6 +894,13 @@ mod imp {
         /// Which way is up for the panel while it's held: the room's, or
         /// your head's when you grabbed it lying down.
         up: Vec3A,
+        /// Turned away from facing you by this much (trigger while held).
+        angle: Angle,
+        /// The trigger has been up since the grab began: pulling it now
+        /// angles the panel (and clicks nothing).
+        armed: bool,
+        /// Being angled right now.
+        turn: Option<Turn>,
         /// One-stick-action lock: Some(true) = scaling, Some(false) =
         /// push/pull, None = stick centred (nothing chosen yet).
         axis: Option<bool>,
@@ -1009,6 +1019,7 @@ mod imp {
             curvature: 0.0,
             smooth: false,
             no_snap: false,
+            angle: (0.0, 0.0),
             res: ResSettle::default(),
             content_frac: 1.0,
             aspect: None,
@@ -1075,6 +1086,7 @@ mod imp {
                     shape: (w.widgets.is_some() && w.panel.base_tex != WID_TEX).then_some([w.panel.base_tex.0, w.panel.base_tex.1]),
                     smooth: w.smooth,
                     no_snap: w.no_snap,
+                    angle: (w.angle != (0.0, 0.0)).then_some([w.angle.0, w.angle.1]),
                     crop: (!w.crop.is_full()).then(|| w.crop.to_array()),
                     desktop: w
                         .mirror
@@ -1150,6 +1162,7 @@ mod imp {
         w.pinned = p.pinned;
         w.smooth = p.smooth;
         w.no_snap = p.no_snap;
+        w.angle = p.angle.map_or((0.0, 0.0), |a| (a[0], a[1]));
         if let Some(c) = p.crop {
             w.crop = window_panel::CropRect::from_array(c);
         }
@@ -1597,12 +1610,20 @@ mod imp {
         let mut prev_text_target: Option<usize> = None;
         // VRChat's log, tailed once a second off the main thread: lag-heavy
         // avatars other players load (Settings › Notifications).
+        // The same thread looks every 10 s whether VRChat runs at all.
+        let vrchat_on = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
         let avatar_alerts = {
+            let on = vrchat_on.clone();
             let (tx, rx) = std::sync::mpsc::channel();
             let _ = std::thread::Builder::new().name("rso-vrcwatch".into()).spawn(move || {
                 let dirs = rsoverlay_core::vrcwatch::log_dirs();
                 let mut follower = rsoverlay_core::vrcwatch::Follower::default();
+                let mut turn = 0u32;
                 loop {
+                    if turn.is_multiple_of(10) {
+                        on.store(vrchat_running(), std::sync::atomic::Ordering::Relaxed);
+                    }
+                    turn = turn.wrapping_add(1);
                     for a in follower.poll(&dirs) {
                         info!("heavy avatar: {} ({}) {}", a.player, a.user_id.as_deref().unwrap_or("?"), a.summary());
                         if tx.send(a).is_err() {
@@ -1678,7 +1699,7 @@ mod imp {
         // Keeps the user's Windows audio devices (Settings › VR › Audio
         // devices). `audio_keep_running` tells a switch-on at startup from
         // one the user makes now.
-        let mut audio_keeper: Option<rsoverlay_audio::keeper::Keeper> = None;
+        let mut audio_keeper: Option<(bool, rsoverlay_audio::keeper::Keeper)> = None;
         let mut audio_keep_running = false;
         // The startup card waits until the headset is on a head (SteamVR
         // often starts us while it's still on the desk), then shows once.
@@ -1718,6 +1739,12 @@ mod imp {
         let mut prev_win_count = 0usize;
         dev_view.windows_up = true;
         let mut prev_grip = [false; 2];
+        // A trigger pull that angles a held panel, per hand: no click until
+        // it's let go.
+        let mut trigger_taken = [false; 2];
+        // Wrist, dashboard and keyboard as you last angled them: (angle,
+        // rotation then). Turned since (Recenter, reopened): forgotten.
+        let mut panel_angle: [Option<(Angle, glam::Quat)>; WIN0] = [None; WIN0];
         let mut seen_hands: Vec<(Hand, u32)> = Vec::new();
         let mut seen_input = [(false, false, false, false, false, false, false); 2];
         let mut frame = 0u64;
@@ -2064,11 +2091,12 @@ mod imp {
                     .map(|p| p * wrist_rel);
                 let up = !steamvr_menu;
                 wrist.update_fade(up && (grabbed == Some(0) || wrist_world.is_some_and(|w| in_view(&h, &w, clip))), dt);
-                dash.update_fade(up && (grabbed == Some(1) || dash_pose.is_some_and(|p| in_view(&h, &p, clip))), dt);
-                kb.update_fade(up && (grabbed == Some(2) || kb_pose.is_some_and(|p| in_view(&h, &p, clip))), dt);
+                dash.update_fade(up && (grabbed == Some(1) || dash_pose.is_some_and(|p| in_view_angled(&h, &p, kept_angle(panel_angle[1], &p), clip))), dt);
+                kb.update_fade(up && (grabbed == Some(2) || kb_pose.is_some_and(|p| in_view_angled(&h, &p, kept_angle(panel_angle[2], &p), clip))), dt);
                 for (k, w) in wins.iter_mut().enumerate() {
                     let p = win_world(w, hmd.as_ref(), &controllers);
-                    w.panel.update_fade(window_shown(steamvr_menu, dev_view.windows_up, w.pinned, grabbed == Some(k + WIN0), in_view(&h, &p, clip)), dt);
+                    let angle = if w.attach == Attach::World { w.angle } else { (0.0, 0.0) };
+                    w.panel.update_fade(window_shown(steamvr_menu, dev_view.windows_up, w.pinned, grabbed == Some(k + WIN0), in_view_angled(&h, &p, angle, clip)), dt);
                 }
             }
 
@@ -2369,7 +2397,7 @@ mod imp {
                     }
                     edge_ui[i] = Some((d.handle, true));
                     let height_m = limits.map(|_| if i == 1 { dash.size_m().1 } else { wins[i - WIN0].size_m().1 });
-                    edge_hud = Some((i, rsoverlay_ui::shell::GrabHud { width_m: shown_w, height_m, dist_m: 0.0, resizing: true }));
+                    edge_hud = Some((i, rsoverlay_ui::shell::GrabHud { width_m: shown_w, height_m, resizing: true, ..Default::default() }));
                     // No clicks anywhere while the handle is held.
                     for list in samples.iter_mut() {
                         for sm in list.iter_mut().filter(|sm| sm.hand == lhand) {
@@ -2598,6 +2626,21 @@ mod imp {
                     }];
                 }
             }
+            // Angling a held panel: that trigger pull clicks nothing.
+            for c in &controllers {
+                let s = hand_slot(c.hand);
+                let holding = grab.as_mut().filter(|g| g.hand == c.hand).is_some_and(|g| {
+                    g.armed |= c.trigger < 0.3;
+                    g.armed
+                });
+                trigger_taken[s] = holding || (trigger_taken[s] && c.trigger > 0.05);
+                if trigger_taken[s] {
+                    let lhand = if c.hand == Hand::Left { laser::Hand::Left } else { laser::Hand::Right };
+                    for sm in samples.iter_mut().flatten().filter(|sm| sm.hand == lhand) {
+                        sm.trigger = 0.0;
+                    }
+                }
+            }
             let mut samples = samples.into_iter();
             let mut wrist_samples = samples.next().unwrap_or_default();
             let mut dash_samples = samples.next().unwrap_or_default();
@@ -2666,7 +2709,16 @@ mod imp {
                                 2 => kb.width_m,
                                 k => wins[k - WIN0].panel.width_m,
                             };
-                            let offset = p.matrix3.transpose() * (p.translation - hit) / width;
+                            let up = hmd.as_ref().map_or(Vec3A::Y, |h| view_frame(&to_affine(h)).matrix3.y_axis);
+                            let angle = match i.checked_sub(WIN0) {
+                                Some(k) => wins[k].angle,
+                                None => kept_angle(panel_angle[i], &p),
+                            };
+                            let offset = if angle == (0.0, 0.0) || dev_view.vr_grab_tilt {
+                                p.matrix3.transpose() * (p.translation - hit) / width
+                            } else {
+                                hold_offset(hit, p.translation, width, None, eye, up)
+                            };
                             // Edge-docked neighbours ride along.
                             let followers = match i.checked_sub(WIN0).and_then(|k| wins[k].group.map(|g| (k, g))) {
                                 Some((k, g)) => wins
@@ -2683,8 +2735,7 @@ mod imp {
                                 let (_, panel_rot, _) = p.to_scale_rotation_translation();
                                 hand_rot.inverse() * panel_rot
                             });
-                            let up = hmd.as_ref().map_or(Vec3A::Y, |h| view_frame(&to_affine(h)).matrix3.y_axis);
-                            grab = Some(Grab { hand: c.hand, panel: i, dist, offset, second: None, smoothed: p, followers, size0, tilt, up, axis: None });
+                            grab = Some(Grab { hand: c.hand, panel: i, dist, offset, second: None, smoothed: p, followers, size0, tilt, up, angle, armed: false, turn: None, axis: None });
                             grabbed_hand = Some(c.hand);
                         }
                     }
@@ -2714,6 +2765,17 @@ mod imp {
                         } else {
                             (stick(c.stick[0]), stick(c.stick[1]))
                         };
+                        let (_, hand_rot, _) = to_affine(&c.pose).to_scale_rotation_translation();
+                        // The trigger, while held: the panel stays put and
+                        // turns with the hand.
+                        let turning = g.armed && c.trigger > if g.turn.is_some() { 0.3 } else { 0.5 };
+                        if turning && g.turn.is_none() {
+                            g.turn = Some(Turn::start(hand_rot, &g.smoothed));
+                            if let Some(i) = &input {
+                                i.haptic(c.hand, GRAB_HAPTIC_S, 0.6 * dev_view.pointer.haptics);
+                            }
+                        }
+                        let sy = if turning { 0.0 } else { sy };
                         let resizing = two.is_some() || sx != 0.0;
                         match two {
                             Some(w) => width = w,
@@ -2724,12 +2786,43 @@ mod imp {
                             }
                         }
                         let width = width.clamp(PANEL_WIDTH.0, PANEL_WIDTH.1);
-                        hud = Some((g.panel, rsoverlay_ui::shell::GrabHud { width_m: width, height_m: None, dist_m: g.dist, resizing }));
                         let hit = Vec3A::from(c.origin) + Vec3A::from(c.dir) * g.dist;
                         // Orient first (from the grab point), then hang the
                         // panel off it by the scaled grab offset.
-                        let (_, hand_rot, _) = to_affine(&c.pose).to_scale_rotation_translation();
-                        let target = grab_target(hit, g.offset, width, g.tilt, hand_rot, eye, g.up);
+                        let target = match (g.turn, eye) {
+                            (Some(t), Some(e)) => {
+                                let free = t.rot(hand_rot);
+                                let was = g.angle;
+                                g.angle = angle_of(free, t.pos, e, g.up);
+                                if (was == (0.0, 0.0)) != (g.angle == (0.0, 0.0)) {
+                                    if let Some(i) = &input {
+                                        i.haptic(c.hand, 0.008, 0.3 * dev_view.pointer.haptics);
+                                    }
+                                }
+                                // Tilt on leans too, unless that would show its back.
+                                let seen = (free * Vec3A::Z).dot((e - t.pos).normalize_or_zero()) > 0.3;
+                                let rot = if g.tilt.is_some() && seen { free } else { angled(t.pos, e, g.up, g.angle) };
+                                if !turning {
+                                    // Let go: carry on from here, same angle.
+                                    g.offset = hold_offset(hit, t.pos, width, g.tilt.map(|_| rot), eye, g.up);
+                                    g.tilt = g.tilt.map(|_| hand_rot.inverse() * rot);
+                                    g.turn = None;
+                                }
+                                Affine3A::from_rotation_translation(rot, t.pos.into())
+                            }
+                            _ => grab_target(hit, g.offset, width, g.tilt, hand_rot, eye, g.up, g.angle),
+                        };
+                        hud = Some((
+                            g.panel,
+                            rsoverlay_ui::shell::GrabHud {
+                                width_m: width,
+                                height_m: None,
+                                dist_m: g.dist,
+                                resizing,
+                                angle_deg: g.turn.map(|_| (g.angle.0.to_degrees(), g.angle.1.to_degrees())),
+                                can_angle: true,
+                            },
+                        ));
                         g.smoothed = smooth(g.smoothed, target, dt, dev_view.pointer.grab_smoothing);
                         let p = g.smoothed;
                         if g.panel == 0 {
@@ -2758,14 +2851,17 @@ mod imp {
                         }
                         if g.panel == 0 {
                         } else if g.panel == 1 {
+                            panel_angle[1] = Some((g.angle, glam::Quat::from_mat3a(&p.matrix3)));
                             dash_pose = Some(p);
                             dash.set_width(&overlay, width);
                         } else if g.panel == 2 {
+                            panel_angle[2] = Some((g.angle, glam::Quat::from_mat3a(&p.matrix3)));
                             kb_pose = Some(p);
                             kb.set_width(&overlay, width);
                         } else {
                             let k = g.panel - WIN0;
                             wins[k].world = p;
+                            wins[k].angle = g.angle;
                             wins[k].panel.set_width(&overlay, width);
                             let size = wins[k].size_m();
                             for (seq, rel) in &g.followers {
@@ -3620,6 +3716,7 @@ mod imp {
             crate::mirror_source::sync_shares(&mut dev_view.sources);
             if std::mem::take(&mut dev_view.sources.wants_refresh) {
                 dev_view.sources.choices = list_sources();
+                dev_view.sources.admin = crate::mirror_source::blocked_windows(&dev_view.sources.choices);
                 fetch_icons(&dev_view.sources.choices, &mut dev_view.sources.icons);
                 crate::mirror_source::fetch_apps(&dev_view.sources.choices, &mut dev_view.sources.apps);
                 thumbs.request(&dev_view.sources.choices);
@@ -4702,6 +4799,9 @@ mod imp {
             while let Ok(a) = avatar_alerts.try_recv() {
                 dev_view.add_avatar_alert(a);
             }
+            if vrchat_on.load(std::sync::atomic::Ordering::Relaxed) {
+                dev_view.watch_vrchat();
+            }
             super::keep_audio_devices(&mut dev_view, &mut audio_keeper, &mut audio_keep_running);
             crate::preview::play_alert_sounds(&mut dev_view);
             for e in crate::preview::play_mic_cues(&mut dev_view, injector.as_ref().map(|i| i as &dyn crate::discord_mute::KeySender)) {
@@ -5358,25 +5458,30 @@ impl rsoverlay_core::headset::Store for GainStore<'_> {
 
 /// Settings › VR › Audio devices: run the keeper while it is on, save what
 /// it learns, and say when it put a device back.
-fn keep_audio_devices(dev: &mut rsoverlay_ui::views::DevView, keeper: &mut Option<rsoverlay_audio::keeper::Keeper>, running: &mut bool) {
-    use rsoverlay_audio::devices::Flow;
-    use rsoverlay_audio::keeper::{Event, Keeper};
+fn keep_audio_devices(dev: &mut rsoverlay_ui::views::DevView, keeper: &mut Option<(bool, rsoverlay_audio::keeper::Keeper)>, running: &mut bool) {
+    use rsoverlay_audio::devices::{last_pick, Flow};
+    use rsoverlay_audio::keeper::{Event, Keeper, PICK_TRUST};
     use rsoverlay_ui::i18n::{tf, tr};
-    let on = dev.audio_cfg.keep_defaults;
-    if on != keeper.is_some() {
-        *keeper = on.then(|| {
+    let had = keeper.as_ref().map(|k| k.0);
+    // "Keep my audio devices" or "Remember what I pick" just went off:
+    // forget, so nothing is kept behind your back.
+    if (had == Some(true) && !dev.audio_cfg.keep_defaults) || (had == Some(false) && !dev.audio_cfg.keep_picks) {
+        dev.audio_cfg.forget();
+    }
+    let want = dev.audio_cfg.keeps([Flow::Output, Flow::Input].into_iter().any(|f| last_pick(f, PICK_TRUST).is_some()));
+    if want != had {
+        *keeper = want.map(|all| {
             // Switched on just now: today's devices are the choice, not
             // whatever was remembered from before.
-            let learn_now = *running;
+            let learn_now = *running && all;
             if learn_now {
-                let c = &mut dev.audio_cfg;
-                (c.output, c.output_name, c.input, c.input_name) = Default::default();
+                dev.audio_cfg.forget();
             }
-            Keeper::spawn(&dev.audio_cfg.output, &dev.audio_cfg.input, learn_now)
+            (all, Keeper::spawn(&dev.audio_cfg.output, &dev.audio_cfg.input, learn_now, all))
         });
     }
     *running = true;
-    let Some(k) = keeper.as_ref() else { return };
+    let Some((_, k)) = keeper.as_ref() else { return };
     for e in k.take_events() {
         match e {
             Event::Remembered { flow, id, name } => {

@@ -551,8 +551,6 @@ This release can only be downloaded from its page.	이 릴리스는 해당 페�
 This session	이번 세션
 This window is running as administrator	이 창은 관리자 권한으로 실행 중이에요
 Tilt	기울임
-Tilt off: a held window always turns to face you. Click to rotate windows with your controller.	기울임 꺼짐: 잡은 창은 항상 나를 향해요. 클릭하면 컨트롤러로 창을 회전해요.
-Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.	기울임 켜짐: 잡은 창이 컨트롤러와 함께 회전해요(손목을 비틀거나 기울이기). 클릭하면 창이 나를 향해요.
 Tilt panels with the controller	컨트롤러로 패널 기울이기
 Tilt the laser up/down to match how you hold your controller	컨트롤러를 쥐는 방식에 맞게 레이저를 위/아래로 기울여요
 Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)	헤드셋 주사율 기준의 프레임당 시간과 GPU에 남는 여유(음수 = 예산 초과)
@@ -851,3 +849,22 @@ Anchorage	앵커리지
 Marquesas Islands	마르키즈 제도
 Pago Pago	파고파고
 Baker Island	베이커섬
+Hold the trigger to angle it	트리거를 누르고 있으면 각도를 바꿀 수 있어요
+Angling · facing you	각도 조절 중 · 나를 향함
+Angling · {0}° sideways · {1}° up or down	각도 조절 중 · 좌우 {0}° · 상하 {1}°
+Hold the trigger too and turn your hand to angle it.	트리거도 함께 누른 채 손을 돌리면 각도가 바뀌어요.
+Tilt on: a held window leans with your wrist. To angle it, hold the trigger while you carry it. Click to keep windows level.	기울임 켜짐: 잡은 창이 손목을 따라 기울어요. 각도를 바꾸려면 옮기는 동안 트리거를 누르고 있으세요. 클릭하면 창이 수평을 유지해요.
+Tilt off: a held window stays level. To angle it, hold the trigger while you carry it. Click to let windows lean with your wrist.	기울임 꺼짐: 잡은 창이 수평을 유지해요. 각도를 바꾸려면 옮기는 동안 트리거를 누르고 있으세요. 클릭하면 창이 손목을 따라 기울어요.
+Windows marked Admin run as administrator: you can watch them, but Windows blocks clicks and typing from VR.	관리자 표시가 있는 창은 관리자 권한으로 실행 중이에요. 볼 수는 있지만 Windows가 VR에서의 클릭과 입력을 막아요.
+Restart as administrator	관리자 권한으로 다시 시작
+RSOverlay restarts with administrator rights, so you can click in these windows too. Windows asks for permission on your PC's screen: confirm it there.	RSOverlay가 관리자 권한으로 다시 시작되어 이 창들도 클릭할 수 있어요. PC 화면에 Windows 확인 창이 뜨면 거기서 허용하세요.
+Runs as administrator: view only from VR. Use your PC's mouse and keyboard for it, or restart RSOverlay as administrator.	관리자 권한으로 실행 중: VR에서는 보기만 가능해요. PC의 마우스와 키보드를 쓰거나 RSOverlay를 관리자 권한으로 다시 시작하세요.
+Admin	관리자
+Remember what I pick in the Volume card	볼륨 카드에서 고른 장치 기억하기
+Pick an output or input in the Volume card, and RSOverlay switches back to it when SteamVR changes it. A device you never picked there is left alone.	볼륨 카드에서 출력이나 입력을 고르면 SteamVR이 바꿔도 RSOverlay가 되돌려요. 거기서 고른 적 없는 장치는 건드리지 않아요.
+Tell me when VRChat's servers have problems	VRChat 서버에 문제가 있으면 알리기
+While VRChat runs, RSOverlay looks at VRChat's public status page every 30 seconds and tells you when VRChat reports a problem, when a fix is in, and when it's over. Nothing about you is sent.	VRChat이 실행되는 동안 RSOverlay가 공개 상태 페이지를 30초마다 확인하고, 문제가 보고될 때, 수정이 적용될 때, 끝났을 때 알려요. 사용자에 관한 정보는 전송되지 않아요.
+VRChat has server problems	VRChat 서버에 문제가 있어요
+VRChat says a fix is in	VRChat이 수정을 적용했다고 해요
+VRChat's servers are fine again	VRChat 서버가 다시 정상이에요
+Its status page marks servers as failing.	상태 페이지에 서버 장애가 표시돼 있어요.

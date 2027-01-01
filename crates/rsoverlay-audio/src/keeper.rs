@@ -42,6 +42,8 @@ pub enum Step {
 #[derive(Clone, Debug)]
 pub struct Rule {
     remembered: Option<String>,
+    /// Nothing remembered: only a pick in RSOverlay's card starts it.
+    picks_only: bool,
     /// Active device ids seen at the last check (`None` before the first).
     seen: Option<Vec<String>>,
     guard_until: Instant,
@@ -50,7 +52,7 @@ pub struct Rule {
 
 impl Rule {
     pub fn new(remembered: Option<String>, now: Instant) -> Self {
-        Self { remembered: remembered.filter(|r| !r.is_empty()), seen: None, guard_until: now + START_GUARD, restores: Vec::new() }
+        Self { remembered: remembered.filter(|r| !r.is_empty()), picks_only: false, seen: None, guard_until: now + START_GUARD, restores: Vec::new() }
     }
 
     /// Nothing remembered and the user just turned keeping on: the
@@ -59,6 +61,12 @@ impl Rule {
         if self.remembered.is_none() {
             self.guard_until = now;
         }
+        self
+    }
+
+    /// Leave this flow alone until a device is picked in RSOverlay's card.
+    pub fn picks_only(mut self) -> Self {
+        self.picks_only = true;
         self
     }
 
@@ -80,7 +88,7 @@ impl Rule {
         let Some(want) = self.remembered.clone() else {
             // Nothing learned yet: the first default seen outside a guard
             // (or picked here) is the user's.
-            if now >= self.guard_until || picked == Some(cur) {
+            if (now >= self.guard_until && !self.picks_only) || picked == Some(cur) {
                 self.remembered = Some(cur.to_owned());
                 return Step::Remember(cur.to_owned());
             }
@@ -131,12 +139,13 @@ pub struct Keeper {
 impl Keeper {
     /// Start keeping. `output` / `input` are the remembered endpoint ids
     /// (empty = learn the next choice; `learn_now` = take the current
-    /// defaults as the choice, for when the user has just turned it on).
-    pub fn spawn(output: &str, input: &str, learn_now: bool) -> Self {
+    /// defaults as the choice, for when the user has just turned it on;
+    /// `all` false = only keep what was picked in RSOverlay's card).
+    pub fn spawn(output: &str, input: &str, learn_now: bool, all: bool) -> Self {
         let events = Arc::new(Mutex::new(Vec::new()));
         let (tx, rx) = std::sync::mpsc::channel();
         let (o, i, ev) = (output.to_owned(), input.to_owned(), events.clone());
-        if let Err(e) = std::thread::Builder::new().name("rsoverlay-audio-keeper".into()).spawn(move || imp::run(o, i, learn_now, ev, rx)) {
+        if let Err(e) = std::thread::Builder::new().name("rsoverlay-audio-keeper".into()).spawn(move || imp::run(o, i, (learn_now, all), ev, rx)) {
             tracing::warn!("audio keeper thread failed to start: {e}");
         }
         Self { events, _stop: tx }
@@ -159,7 +168,7 @@ mod imp {
     use windows::Win32::Media::Audio::{eCapture, eConsole, eRender, IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE};
     use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_ALL, COINIT_MULTITHREADED};
 
-    pub(super) fn run(output: String, input: String, learn_now: bool, events: Arc<Mutex<Vec<Event>>>, stop: mpsc::Receiver<()>) {
+    pub(super) fn run(output: String, input: String, (learn_now, all): (bool, bool), events: Arc<Mutex<Vec<Event>>>, stop: mpsc::Receiver<()>) {
         // SAFETY: COM init for this thread.
         unsafe {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
@@ -172,7 +181,11 @@ mod imp {
             }
         };
         let now = Instant::now();
-        let rule = |id| if learn_now { Rule::new(Some(id), now).learn_now(now) } else { Rule::new(Some(id), now) };
+        let rule = |id| match (all, learn_now) {
+            (false, _) => Rule::new(Some(id), now).picks_only(),
+            (true, true) => Rule::new(Some(id), now).learn_now(now),
+            (true, false) => Rule::new(Some(id), now),
+        };
         let mut rules = [(Flow::Output, eRender, rule(output)), (Flow::Input, eCapture, rule(input))];
         let mut names: HashMap<String, String> = HashMap::new();
         let mut policy: Option<IPolicyConfig> = None;
@@ -243,7 +256,7 @@ mod imp {
     use std::sync::{mpsc, Arc, Mutex};
 
     /// SteamVR on Linux doesn't switch the system defaults: nothing to keep.
-    pub(super) fn run(_output: String, _input: String, _learn_now: bool, _events: Arc<Mutex<Vec<Event>>>, stop: mpsc::Receiver<()>) {
+    pub(super) fn run(_output: String, _input: String, _mode: (bool, bool), _events: Arc<Mutex<Vec<Event>>>, stop: mpsc::Receiver<()>) {
         let _ = stop.recv();
     }
 }
@@ -332,6 +345,22 @@ mod tests {
         // ...and still guards them from SteamVR right after.
         let mut kept = Rule::new(Some("vm".into()), t0).learn_now(t0);
         assert_eq!(kept.observe(t0 + Duration::from_secs(1), Some("index"), &ids(&["vm", "index"]), None), Step::Restore("vm".into()));
+    }
+
+    /// Owner: picked Voicemeeter in the Volume card and had to do it again
+    /// every session.
+    #[test]
+    fn a_pick_is_remembered_and_what_was_never_picked_is_left_alone() {
+        let all = ids(&["index", "vm", "speakers"]);
+        let t0 = Instant::now();
+        let mut r = Rule::new(Some(String::new()), t0).picks_only();
+        let late = t0 + START_GUARD + Duration::from_secs(60);
+        assert_eq!(r.observe(late, Some("index"), &all, None), Step::Nothing, "SteamVR's choice is fine until you pick");
+        assert_eq!(r.observe(late + Duration::from_secs(5), Some("vm"), &all, Some("vm")), Step::Remember("vm".into()));
+        // Next session: SteamVR switches it, it comes back.
+        let t1 = late + Duration::from_secs(9000);
+        let mut r = Rule::new(Some("vm".into()), t1).picks_only();
+        assert_eq!(r.observe(t1 + Duration::from_secs(8), Some("index"), &all, None), Step::Restore("vm".into()));
     }
 
     #[test]

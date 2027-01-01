@@ -410,6 +410,9 @@ pub struct NotificationsCfg {
     /// Warn when someone in VRChat loads an avatar heavy enough to lag
     /// everyone (read from VRChat's own log; see `vrcwatch`).
     pub heavy_avatars: bool,
+    /// Tell when VRChat reports server problems (asks its public status
+    /// page every 30 s, only while VRChat runs; see `vrcstatus`).
+    pub vrchat_status: bool,
     /// Accept notifications from other devices on the network (they
     /// must send [`Self::network_token`]) and advertise the server over
     /// mDNS. Read at start-up.
@@ -460,6 +463,7 @@ impl Default for NotificationsCfg {
             sound_low_battery: "builtin".into(),
             desktop_toasts: false,
             heavy_avatars: true,
+            vrchat_status: true,
             network: false,
             network_token: String::new(),
             muted_apps: Vec::new(),
@@ -736,18 +740,51 @@ impl Default for NightLightCfg {
 }
 
 /// Settings › VR › Audio devices. Per machine: device ids are this PC's.
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AudioCfg {
     /// Put the remembered output / input back when SteamVR (or a newly
     /// connected headset) makes something else the Windows default.
     pub keep_defaults: bool,
+    /// The same, only for a device picked in RSOverlay's Volume card.
+    pub keep_picks: bool,
     /// The remembered output: endpoint id and name (the name is shown
     /// while the device is unplugged). Empty = not learned yet.
     pub output: String,
     pub output_name: String,
     pub input: String,
     pub input_name: String,
+}
+
+impl Default for AudioCfg {
+    fn default() -> Self {
+        Self {
+            keep_defaults: false,
+            keep_picks: true,
+            output: String::new(),
+            output_name: String::new(),
+            input: String::new(),
+            input_name: String::new(),
+        }
+    }
+}
+
+impl AudioCfg {
+    /// Forget the remembered devices.
+    pub fn forget(&mut self) {
+        (self.output, self.output_name, self.input, self.input_name) = Default::default();
+    }
+
+    /// What to keep: everything (`Some(true)`), only what was picked in the
+    /// Volume card (`Some(false)`), or nothing. `picking`: one was picked
+    /// there just now.
+    pub fn keeps(&self, picking: bool) -> Option<bool> {
+        if self.keep_defaults {
+            Some(true)
+        } else {
+            (self.keep_picks && (picking || !self.output.is_empty() || !self.input.is_empty())).then_some(false)
+        }
+    }
 }
 
 /// One macro button: a label and a shortcut string such as

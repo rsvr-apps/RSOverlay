@@ -106,6 +106,9 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
     if std::env::var_os("RSO_NOTES_PICS").is_some() {
         notes_pics(&gpu, &mut dev, dir)?;
     }
+    if std::env::var_os("RSO_ANGLE_PICS").is_some() {
+        angle_and_admin_pics(&gpu, dir)?;
+    }
     let points = egui::vec2(SIZE.0 as f32, SIZE.1 as f32) / PPP;
     let mut time = 0.0;
     for index in 0.. {
@@ -135,6 +138,52 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
         let path = dir.join(format!("{index:02}-{slug}.png"));
         crate::preview::save_surface_as_png(&gpu, &target.texture, SIZE.0, SIZE.1, &path)?;
         info!("wrote {}", path.display());
+    }
+    Ok(())
+}
+
+/// The window picker with admin windows in it, and the readout while a
+/// window is carried and angled. Made-up windows, nothing of this PC's.
+fn angle_and_admin_pics(gpu: &GpuCtx, dir: &Path) -> Result<()> {
+    use rsoverlay_ui::views::{CaptureSource, SourcePicker};
+    use rsoverlay_ui::{shell, theme};
+    let accent = egui::Color32::from_rgb(0xE8, 0x7C, 0xA0);
+    let names = ["Chat", "Task Manager", "Music", "Notes", "Registry Editor", "Browser"];
+    let win = |(i, n): (usize, &&str)| CaptureSource::Window { hwnd: i as isize + 1, title: n.to_string() };
+    let mut sources = SourcePicker::default();
+    sources.choices = names.iter().enumerate().map(win).collect();
+    sources.admin = [2, 5].into();
+    let moving = shell::GrabHud { width_m: 0.8, dist_m: 1.2, can_angle: true, ..Default::default() };
+    let huds = [
+        ("hud-moving", moving),
+        ("hud-angled", shell::GrabHud { angle_deg: Some((32.0, -8.0)), ..moving }),
+        ("hud-facing", shell::GrabHud { angle_deg: Some((0.0, 0.0)), ..moving }),
+    ];
+    let shoot = |w: u32, h: u32, name: &str, draw: &mut dyn FnMut(&egui::Context)| -> Result<()> {
+        let target = OverlayTarget::new(gpu, w, h);
+        let mut panel = EguiPanel::new(&gpu.device, target.format, w, h);
+        panel.set_pixels_per_point(2.0);
+        for i in 0..10 {
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(w as f32, h as f32) / 2.0)),
+                time: Some(f64::from(i) / 20.0),
+                ..Default::default()
+            };
+            panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| draw(ctx));
+        }
+        crate::preview::save_surface_as_png(gpu, &target.texture, w, h, &dir.join(format!("{name}.png")))?;
+        Ok(())
+    };
+    shoot(1900, 1260, "admin-windows", &mut |ctx| {
+        egui::CentralPanel::default().frame(egui::Frame::none().fill(theme::bg_root()).inner_margin(20.0)).show(ctx, |ui| {
+            rsoverlay_ui::window_panel::source_grid(ui, &mut sources, &[], accent);
+        });
+    })?;
+    for (name, hud) in huds {
+        shoot(1400, 700, name, &mut |ctx| {
+            egui::CentralPanel::default().frame(egui::Frame::none().fill(theme::bg_card())).show(ctx, |_| {});
+            shell::paint_grab_hud(ctx, hud, accent);
+        })?;
     }
     Ok(())
 }
@@ -282,7 +331,7 @@ fn dash_shapes(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
 
 /// The VRChat status widget and wrist chip in each state.
 fn vrchat_status(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
-    use rsoverlay_core::vrcstatus::{Level, Part, Reading, Status};
+    use rsoverlay_core::vrcstatus::{Incident, Level, Part, Reading, Status};
     use rsoverlay_ui::{widgets::WidgetKind, window_panel::Attach, wrist::compact};
     const W: (u32, u32) = (1200, 1300);
     let known = |level, login, europe, incidents: &[&str]| {
@@ -299,7 +348,7 @@ fn vrchat_status(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
                 part("Europe (Amsterdam)", europe),
                 part("Japan (Tokyo)", Level::Ok),
             ],
-            incidents: incidents.iter().map(|s| s.to_string()).collect(),
+            incidents: incidents.iter().map(|s| Incident { name: s.to_string(), update: "We're aware of the problem and are looking into it.".into(), ..Default::default() }).collect(),
         })
     };
     let compact_before = dev.wrist_compact;
@@ -455,7 +504,14 @@ fn toast_frames(gpu: &GpuCtx, dir: &Path) -> Result<()> {
     const W: (u32, u32) = (1200, 800);
     let mut dev = DevView::default();
     dev.toasts_external = true;
-    dev.push_notification(rsoverlay_notify::Notification { title: "World invite".into(), content: "A friend invited you to a world".into(), source_app: "VRCX".into(), timeout: 1.0, ..Default::default() });
+    // `RSO_TOAST_FRAMES=vrchat`: VRChat reporting a problem.
+    dev.push_notification(if std::env::var("RSO_TOAST_FRAMES").is_ok_and(|v| v == "vrchat") {
+        use rsoverlay_core::vrcstatus::{Incident, Level, News};
+        let incident = Incident { name: "API Performance Issues".into(), update: "We're aware of and are investigating degraded performance and instability of our API systems.".into(), ..Default::default() };
+        rsoverlay_ui::vrchat_status::toast(&News::Problem { level: Level::Issues, incident })
+    } else {
+        rsoverlay_notify::Notification { title: "World invite".into(), content: "A friend invited you to a world".into(), source_app: "VRCX".into(), timeout: 1.0, ..Default::default() }
+    });
     let mut panel: Option<EguiPanel> = None;
     let t0 = std::time::Instant::now();
     for i in 0..34 {

@@ -222,6 +222,7 @@ pub fn seed_dev_view(
     dev.notif.muted = nc.muted_apps.clone();
     dev.notif.desktop = nc.desktop_toasts;
     dev.notif.heavy_avatars = nc.heavy_avatars;
+    dev.notif.vrchat_status = nc.vrchat_status;
     dev.notif.network = nc.network;
     dev.notif.network_token = nc.network_token.clone();
     dev.notif.network_at_start = (nc.network, nc.network_token.clone());
@@ -516,6 +517,7 @@ pub fn config_from_dev_view(
         sound_low_battery: b,
         desktop_toasts: dev.notif.desktop,
         heavy_avatars: dev.notif.heavy_avatars,
+        vrchat_status: dev.notif.vrchat_status,
         network: dev.notif.network,
         network_token: dev.notif.network_token.clone(),
         muted_apps: dev.notif.muted.clone(),
@@ -1194,6 +1196,7 @@ pub fn run(
                         // dropdown is open, swap pipelines on request.
                         if std::mem::take(&mut dev_view.sources.wants_refresh) {
                             dev_view.sources.choices = list_sources();
+                            dev_view.sources.admin = crate::mirror_source::blocked_windows(&dev_view.sources.choices);
                             fetch_icons(&dev_view.sources.choices, &mut dev_view.sources.icons);
                 crate::mirror_source::fetch_apps(&dev_view.sources.choices, &mut dev_view.sources.apps);
                             thumbs.request(&dev_view.sources.choices);
@@ -1774,6 +1777,7 @@ mod config_roundtrip_tests {
             sound_low_battery: "none".into(),
             desktop_toasts: true,
             heavy_avatars: true,
+            vrchat_status: false,
             network: true,
             network_token: "0123456789abcdef0123456789abcdef".into(),
             muted_apps: vec!["VRCX".into()],

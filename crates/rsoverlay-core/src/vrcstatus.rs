@@ -1,5 +1,6 @@
 //! Are VRChat's servers up? Reads VRChat's public status page
-//! (status.vrchat.com), and only while something on screen shows it.
+//! (status.vrchat.com), and only while something on screen shows it, or
+//! while VRChat runs and alerts are on ([`Alerts`]).
 
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -12,6 +13,9 @@ const MAX_BODY: usize = 1 << 20;
 /// How often to ask: all fine / something is wrong or no answer.
 const EVERY: Duration = Duration::from_secs(120);
 const EVERY_TROUBLE: Duration = Duration::from_secs(45);
+/// The same while VRChat runs and alerts are on. The page itself is
+/// refreshed every 10 s or so.
+const EVERY_ALERTS: Duration = Duration::from_secs(30);
 /// An answer older than this says nothing about now.
 const STALE: Duration = Duration::from_secs(600);
 
@@ -49,8 +53,86 @@ pub struct Part {
 pub struct Status {
     pub level: Level,
     pub parts: Vec<Part>,
-    /// Titles of what VRChat is reporting right now.
-    pub incidents: Vec<String>,
+    /// What VRChat is reporting right now.
+    pub incidents: Vec<Incident>,
+}
+
+/// One report on the page.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Incident {
+    pub id: String,
+    pub name: String,
+    /// VRChat's latest words on it.
+    pub update: String,
+    /// A fix is in and VRChat is watching it ("monitoring").
+    pub fixed: bool,
+}
+
+/// Something worth a notification.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum News {
+    /// A new report (or a fix that didn't hold), or servers marked as
+    /// failing without one (empty incident).
+    Problem { level: Level, incident: Incident },
+    /// VRChat says a fix is in.
+    Fixed(Incident),
+    /// Nothing reported any more.
+    Over,
+}
+
+/// Turns answers into [`News`], each told once.
+#[derive(Default)]
+pub struct Alerts {
+    /// The last answer looked at.
+    at: Option<Instant>,
+    /// Reports seen: id, and whether a fix was in.
+    seen: Vec<(String, bool)>,
+    /// The worst told since all was well.
+    told: Option<Level>,
+}
+
+/// After this long without answers (VRChat wasn't running) start over,
+/// rather than tell about the end of something long gone.
+const FORGET: Duration = Duration::from_secs(30 * 60);
+
+impl Alerts {
+    fn step(&mut self, at: Instant, s: &Status) -> Vec<News> {
+        if self.at == Some(at) {
+            return Vec::new();
+        }
+        let first = self.at.is_none_or(|t| at.saturating_duration_since(t) > FORGET);
+        if first {
+            *self = Self::default();
+        }
+        self.at = Some(at);
+        let mut news = Vec::new();
+        let level = s.level.max(Level::Issues);
+        for i in &s.incidents {
+            let was = self.seen.iter().find(|(id, _)| *id == i.id).map(|(_, fixed)| *fixed);
+            match (was, i.fixed) {
+                // As good as over when we start looking.
+                (None, true) if first => {}
+                (None, _) | (Some(true), false) => news.push(News::Problem { level, incident: i.clone() }),
+                (Some(false), true) => news.push(News::Fixed(i.clone())),
+                _ => {}
+            }
+        }
+        self.seen = s.incidents.iter().map(|i| (i.id.clone(), i.fixed)).collect();
+        // Servers marked as failing with no report (yet), or much worse
+        // than what was told.
+        let unreported = s.incidents.is_empty() && s.level >= Level::Issues && self.told.is_none();
+        let worse = s.level == Level::Down && self.told.is_some_and(|t| t < Level::Down);
+        if news.is_empty() && (unreported || worse) {
+            news.push(News::Problem { level, incident: s.incidents.first().cloned().unwrap_or_default() });
+        }
+        if news.iter().any(|n| matches!(n, News::Problem { .. })) {
+            self.told = self.told.max(Some(level));
+        }
+        if s.incidents.is_empty() && s.level < Level::Issues && self.told.take().is_some() {
+            news.push(News::Over);
+        }
+        news
+    }
 }
 
 /// What to show.
@@ -74,7 +156,20 @@ fn parse(body: &[u8]) -> anyhow::Result<Status> {
     shown.sort_by_key(|c| (group_position(c), position(c)));
     let parts: Vec<Part> = shown.iter().map(|c| Part { name: text(&c["name"]), level: Level::of_component(c["status"].as_str().unwrap_or_default()) }).collect();
     anyhow::ensure!(!parts.is_empty(), "no components in the answer");
-    let incidents: Vec<String> = v["incidents"].as_array().into_iter().flatten().map(|i| text(&i["name"])).filter(|n| !n.is_empty()).collect();
+    let incidents: Vec<Incident> = v["incidents"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|i| !matches!(i["status"].as_str(), Some("resolved" | "postmortem")))
+        .map(|i| Incident {
+            id: text(&i["id"]),
+            name: text(&i["name"]),
+            // Newest first on the page.
+            update: text(&i["incident_updates"][0]["body"]),
+            fixed: i["status"] == "monitoring",
+        })
+        .filter(|i| !i.name.is_empty())
+        .collect();
     let every_down = parts.iter().all(|p| p.level == Level::Down);
     let level = match v["status"]["indicator"].as_str() {
         Some("critical") => Level::Down,
@@ -99,9 +194,9 @@ struct Inner {
 }
 
 impl Inner {
-    fn due(&self, now: Instant) -> bool {
+    fn due(&self, now: Instant, alerts: bool) -> bool {
         let fine = !self.failed && self.good.as_ref().is_some_and(|(_, s)| s.level == Level::Ok);
-        let every = if fine { EVERY } else { EVERY_TROUBLE };
+        let every = if alerts { EVERY_ALERTS } else if fine { EVERY } else { EVERY_TROUBLE };
         !self.busy && self.asked.is_none_or(|t| now.duration_since(t) >= every)
     }
 
@@ -138,9 +233,22 @@ impl Watch {
         if let Some(d) = &self.demo {
             return d.clone();
         }
+        self.ask(false);
+        lock(&self.inner).reading(Instant::now())
+    }
+
+    /// What's new since the last call; keeps asking, often. Call it while
+    /// VRChat runs.
+    pub fn news(&self, alerts: &mut Alerts) -> Vec<News> {
+        self.ask(true);
+        let inner = lock(&self.inner);
+        inner.good.as_ref().map_or_else(Vec::new, |(at, s)| alerts.step(*at, s))
+    }
+
+    fn ask(&self, alerts: bool) {
         let now = Instant::now();
         let mut inner = lock(&self.inner);
-        if self.online && inner.due(now) {
+        if self.online && inner.due(now, alerts) {
             inner.busy = true;
             inner.asked = Some(now);
             let shared = self.inner.clone();
@@ -168,7 +276,6 @@ impl Watch {
                 inner.busy = false;
             }
         }
-        inner.reading(now)
     }
 }
 
@@ -212,7 +319,73 @@ mod tests {
     #[test]
     fn a_fresh_report_counts_before_any_service_is_marked() {
         let s = parse(&page("none", "operational", "operational", r#"{"name":"Login problems"}"#)).unwrap();
-        assert_eq!((s.level, s.incidents), (Level::Issues, vec!["Login problems".to_string()]));
+        assert_eq!((s.level, s.incidents[0].name.as_str()), (Level::Issues, "Login problems"));
+    }
+
+    /// The report of 2027-01-01, as the page sent it.
+    fn report(stage: &str) -> String {
+        format!(
+            r#"{{"id":"a1","name":"API Performance Issues","status":"{stage}","impact":"major","incident_updates":[
+            {{"status":"{stage}","body":"Newest words."}},{{"status":"investigating","body":"First words."}}]}}"#
+        )
+    }
+
+    fn told(a: &mut Alerts, t: Instant, login: &str, incidents: &str) -> Vec<News> {
+        a.step(t, &parse(&page("none", login, "operational", incidents)).unwrap())
+    }
+
+    #[test]
+    fn a_report_is_told_when_it_starts_is_fixed_and_ends_once_each() {
+        let (mut a, t) = (Alerts::default(), Instant::now());
+        let at = |s| t + Duration::from_secs(s);
+        assert!(told(&mut a, at(0), "operational", "").is_empty());
+        let n = told(&mut a, at(30), "operational", &report("investigating"));
+        assert!(matches!(&n[..], [News::Problem { incident, .. }] if incident.update == "Newest words."), "{n:?}");
+        assert!(told(&mut a, at(60), "operational", &report("identified")).is_empty());
+        // The same answer again is no news.
+        assert!(told(&mut a, at(60), "operational", &report("monitoring")).is_empty());
+        assert!(matches!(told(&mut a, at(90), "operational", &report("monitoring"))[..], [News::Fixed(_)]));
+        // The fix didn't hold.
+        assert!(matches!(told(&mut a, at(120), "operational", &report("investigating"))[..], [News::Problem { .. }]));
+        assert_eq!(told(&mut a, at(150), "operational", ""), [News::Over]);
+        assert!(told(&mut a, at(180), "operational", "").is_empty());
+    }
+
+    #[test]
+    fn starting_in_the_middle_tells_only_what_still_matters() {
+        let t = Instant::now();
+        let mut a = Alerts::default();
+        assert!(matches!(told(&mut a, t, "operational", &report("investigating"))[..], [News::Problem { .. }]));
+        // VRChat closed for hours: no "it's over" about then.
+        assert!(told(&mut a, t + FORGET * 4, "operational", "").is_empty());
+        // Already fixed when we first look: quiet, also when it ends.
+        let mut a = Alerts::default();
+        assert!(told(&mut a, t, "operational", &report("monitoring")).is_empty());
+        assert!(told(&mut a, t + EVERY_ALERTS, "operational", "").is_empty());
+    }
+
+    #[test]
+    fn servers_failing_without_a_report_are_told_too() {
+        let (mut a, t) = (Alerts::default(), Instant::now());
+        assert!(matches!(&told(&mut a, t, "degraded_performance", "")[..], [News::Problem { level: Level::Issues, .. }]));
+        assert!(told(&mut a, t + EVERY_ALERTS, "degraded_performance", "").is_empty());
+        // Planned maintenance isn't a problem.
+        assert_eq!(told(&mut a, t + EVERY_ALERTS * 2, "under_maintenance", ""), [News::Over]);
+    }
+
+    /// The real page: `cargo test -p rsoverlay-core -- --ignored live_page`.
+    #[test]
+    #[ignore]
+    fn the_live_page_is_understood() {
+        let w = Watch { online: true, ..Default::default() };
+        let mut a = Alerts::default();
+        let t = Instant::now();
+        while lock(&w.inner).good.is_none() && t.elapsed() < Duration::from_secs(20) {
+            println!("news: {:?}", w.news(&mut a));
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        println!("news: {:?}\n{:?}", w.news(&mut a), w.reading());
+        assert!(matches!(w.reading(), Reading::Known(_)));
     }
 
     #[test]
@@ -226,20 +399,21 @@ mod tests {
     fn asks_again_sooner_when_something_is_wrong_and_drops_old_answers() {
         let t = Instant::now();
         let mut i = Inner::default();
-        assert!(i.due(t));
+        assert!(i.due(t, false));
         assert_eq!(i.reading(t), Reading::Checking);
         let ok = parse(&page("none", "operational", "operational", "")).unwrap();
         i.asked = Some(t);
         i.good = Some((t, ok.clone()));
-        assert!(!i.due(t + EVERY_TROUBLE));
-        assert!(i.due(t + EVERY));
+        assert!(!i.due(t + EVERY_TROUBLE, false));
+        assert!(i.due(t + EVERY_ALERTS, true));
+        assert!(i.due(t + EVERY, false));
         // No answer: ask sooner, keep the last one until it's old.
         i.failed = true;
-        assert!(i.due(t + EVERY_TROUBLE));
+        assert!(i.due(t + EVERY_TROUBLE, false));
         assert_eq!(i.reading(t + EVERY), Reading::Known(ok));
         assert_eq!(i.reading(t + STALE), Reading::NoAnswer);
         i.busy = true;
-        assert!(!i.due(t + STALE));
+        assert!(!i.due(t + STALE, true));
     }
 
     #[test]

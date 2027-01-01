@@ -222,6 +222,11 @@ pub struct SourcePicker {
     pub share_note: String,
     /// Program of each listed window ("Discord.exe"), set by the app.
     pub apps: std::collections::HashMap<isize, String>,
+    /// Windows that run as administrator while we don't: Windows blocks our
+    /// input to them (set by the app with `choices`).
+    pub admin: std::collections::HashSet<isize>,
+    /// "Restart as administrator" was pressed above the list.
+    pub restart_admin: bool,
     /// Programs hidden from the picker (persisted).
     pub hidden_apps: Vec<String>,
     /// "Show hidden" toggle on the Desktop page.
@@ -542,6 +547,7 @@ pub struct DevView {
     pub show_vrchat: bool,
     /// VRChat's status page, read while something shows it.
     pub vrchat: rsoverlay_core::vrcstatus::Watch,
+    vrchat_alerts: rsoverlay_core::vrcstatus::Alerts,
     system: crate::system::SystemCard,
     /// Current dashboard page (nav rail selection).
     pub page: crate::shell::Page,
@@ -763,6 +769,7 @@ impl Default for DevView {
             show_system: true,
             show_vrchat: true,
             vrchat: Default::default(),
+            vrchat_alerts: Default::default(),
             system: crate::system::SystemCard::default(),
             page: crate::shell::Page::default(),
             settings_tab: SettingsTab::default(),
@@ -849,6 +856,16 @@ impl Default for DevView {
 }
 
 impl DevView {
+    /// Toasts for what VRChat's status page reports. Call it while VRChat
+    /// runs.
+    pub fn watch_vrchat(&mut self) {
+        if self.notif.vrchat_status {
+            for n in self.vrchat.news(&mut self.vrchat_alerts) {
+                self.push_notification(crate::vrchat_status::toast(&n));
+            }
+        }
+    }
+
     /// Someone in VRChat loaded a lag-heavy avatar: a warning toast, and
     /// a row in Settings › Notifications to save a report from.
     pub fn add_avatar_alert(&mut self, a: rsoverlay_core::vrcwatch::Alert) {
@@ -1959,6 +1976,7 @@ impl DevView {
                     self.sources.wants_refresh = true;
                 }
                 crate::window_panel::source_grid(ui, &mut self.sources, &self.open_windows, accent);
+                self.restart_elevated_requested |= std::mem::take(&mut self.sources.restart_admin);
             }
             Page::Desktop => {
                 forward_toggle(ui, &mut self.forward_input, accent);
@@ -2955,10 +2973,19 @@ fn audio_devices_card(ui: &mut egui::Ui, cfg: &mut rsoverlay_core::config::Audio
             return;
         }
         ui.label(theme::body_muted(tr("SteamVR makes your headset the default speaker and microphone when it starts. RSOverlay can keep your own choice instead, such as Voicemeeter, a USB headset or your speakers.")));
+        // Keeping everything includes the picks.
+        ui.add_enabled_ui(!cfg.keep_defaults, |ui| {
+            ui.checkbox(&mut cfg.keep_picks, tr("Remember what I pick in the Volume card"))
+                .on_hover_text(tr("Pick an output or input in the Volume card, and RSOverlay switches back to it when SteamVR changes it. A device you never picked there is left alone."));
+        });
         ui.checkbox(&mut cfg.keep_defaults, tr("Keep my audio devices"))
             .on_hover_text(tr("RSOverlay remembers the last output and input you chose, in the Volume card or in Windows. When SteamVR or a newly connected headset switches them, RSOverlay switches them back. A device that is unplugged comes back when you plug it in again."));
-        if cfg.keep_defaults {
+        let picked = !cfg.output_name.is_empty() || !cfg.input_name.is_empty();
+        if cfg.keep_defaults || (cfg.keep_picks && picked) {
             for (label, name) in [(tr("Output"), &cfg.output_name), (tr("Input"), &cfg.input_name)] {
+                if !cfg.keep_defaults && name.is_empty() {
+                    continue;
+                }
                 let shown = if name.is_empty() { tr("learning your choice").to_string() } else { name.clone() };
                 ui.horizontal(|ui| {
                     ui.label(theme::body_muted(label));
@@ -3116,6 +3143,8 @@ pub struct NotificationPrefs {
     pub desktop: bool,
     /// Warn about VRChat avatars heavy enough to lag everyone.
     pub heavy_avatars: bool,
+    /// Tell when VRChat reports server problems.
+    pub vrchat_status: bool,
     /// Accept notifications from other devices (with the token).
     pub network: bool,
     pub network_token: String,
@@ -3125,7 +3154,7 @@ pub struct NotificationPrefs {
 
 impl Default for NotificationPrefs {
     fn default() -> Self {
-        Self { size_m: 0.30, offset_y: -0.12, distance_m: 0.65, volume: 0.6, sounds: std::array::from_fn(|_| "builtin".into()), files: Vec::new(), muted: Vec::new(), app_sounds: Default::default(), desktop: false, heavy_avatars: true, network: false, network_token: String::new(), network_at_start: (false, String::new()) }
+        Self { size_m: 0.30, offset_y: -0.12, distance_m: 0.65, volume: 0.6, sounds: std::array::from_fn(|_| "builtin".into()), files: Vec::new(), muted: Vec::new(), app_sounds: Default::default(), desktop: false, heavy_avatars: true, vrchat_status: true, network: false, network_token: String::new(), network_at_start: (false, String::new()) }
     }
 }
 
@@ -3228,6 +3257,8 @@ fn notifications_card(
             );
         }
         ui.add_space(6.0);
+        ui.checkbox(&mut n.vrchat_status, tr("Tell me when VRChat's servers have problems"))
+            .on_hover_text(tr("While VRChat runs, RSOverlay looks at VRChat's public status page every 30 seconds and tells you when VRChat reports a problem, when a fix is in, and when it's over. Nothing about you is sent."));
         ui.checkbox(&mut n.heavy_avatars, tr("Warn about lag-heavy VRChat avatars")).on_hover_text(
             tr("Reads VRChat's own log and warns when someone loads an avatar heavy enough to lag everyone (dozens of particle systems, effects VRChat had to limit). Block them in VRChat to stop it. Nothing is changed in VRChat or sent anywhere."),
         );

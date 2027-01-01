@@ -551,8 +551,6 @@ This release can only be downloaded from its page.	Cette version ne peut être t
 This session	Cette session
 This window is running as administrator	Cette fenêtre s'exécute en administrateur
 Tilt	Incliner
-Tilt off: a held window always turns to face you. Click to rotate windows with your controller.	Inclinaison désactivée : une fenêtre tenue se tourne toujours vers vous. Cliquer pour faire pivoter les fenêtres avec votre manette.
-Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.	Inclinaison activée : une fenêtre tenue pivote avec votre manette (tordez ou inclinez le poignet). Cliquer pour qu'elles vous fassent face.
 Tilt panels with the controller	Incliner les panneaux avec la manette
 Tilt the laser up/down to match how you hold your controller	Incliner le laser vers le haut/bas selon votre façon de tenir la manette
 Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)	Durée par image à la fréquence de votre casque, et ce que le GPU en laisse (négatif = hors budget)
@@ -851,3 +849,22 @@ Anchorage	Anchorage
 Marquesas Islands	Îles Marquises
 Pago Pago	Pago Pago
 Baker Island	Île Baker
+Hold the trigger to angle it	Maintenez la gâchette pour l'orienter
+Angling · facing you	Orientation · face à vous
+Angling · {0}° sideways · {1}° up or down	Orientation · {0}° de côté · {1}° en haut ou en bas
+Hold the trigger too and turn your hand to angle it.	Maintenez aussi la gâchette et tournez la main pour l'orienter.
+Tilt on: a held window leans with your wrist. To angle it, hold the trigger while you carry it. Click to keep windows level.	Inclinaison activée : une fenêtre tenue penche avec votre poignet. Pour l'orienter, maintenez la gâchette en la portant. Cliquer pour garder les fenêtres droites.
+Tilt off: a held window stays level. To angle it, hold the trigger while you carry it. Click to let windows lean with your wrist.	Inclinaison désactivée : une fenêtre tenue reste droite. Pour l'orienter, maintenez la gâchette en la portant. Cliquer pour que les fenêtres penchent avec votre poignet.
+Windows marked Admin run as administrator: you can watch them, but Windows blocks clicks and typing from VR.	Les fenêtres marquées Admin s'exécutent en tant qu'administrateur : vous pouvez les regarder, mais Windows bloque les clics et la saisie depuis la VR.
+Restart as administrator	Redémarrer en administrateur
+RSOverlay restarts with administrator rights, so you can click in these windows too. Windows asks for permission on your PC's screen: confirm it there.	RSOverlay redémarre avec les droits d'administrateur pour que vous puissiez aussi cliquer dans ces fenêtres. Windows demande l'autorisation sur l'écran de votre PC : confirmez-la là-bas.
+Runs as administrator: view only from VR. Use your PC's mouse and keyboard for it, or restart RSOverlay as administrator.	S'exécute en tant qu'administrateur : lecture seule depuis la VR. Utilisez la souris et le clavier de votre PC, ou redémarrez RSOverlay en administrateur.
+Admin	Admin
+Remember what I pick in the Volume card	Retenir ce que je choisis dans la carte Volume
+Pick an output or input in the Volume card, and RSOverlay switches back to it when SteamVR changes it. A device you never picked there is left alone.	Choisissez une sortie ou une entrée dans la carte Volume, et RSOverlay y revient quand SteamVR la change. Un appareil que vous n'y avez jamais choisi n'est pas touché.
+Tell me when VRChat's servers have problems	Me prévenir quand les serveurs de VRChat ont des problèmes
+While VRChat runs, RSOverlay looks at VRChat's public status page every 30 seconds and tells you when VRChat reports a problem, when a fix is in, and when it's over. Nothing about you is sent.	Tant que VRChat est lancé, RSOverlay consulte sa page de statut publique toutes les 30 secondes et vous prévient quand VRChat signale un problème, quand un correctif est en place et quand c'est terminé. Rien vous concernant n'est envoyé.
+VRChat has server problems	VRChat a des problèmes de serveurs
+VRChat says a fix is in	VRChat annonce un correctif
+VRChat's servers are fine again	Les serveurs de VRChat refonctionnent
+Its status page marks servers as failing.	Sa page de statut signale des serveurs en panne.

@@ -25,6 +25,7 @@ Add
 Add a window or monitor
 Add window
 Adelaide
+Admin
 Administrator
 Aim your controller's laser at this card and pull the trigger. That's a click, and it's how everything here works.
 Alerts
@@ -34,6 +35,8 @@ All servers are working
 Also get pre-release builds for testers (may be less stable). On by default when you're running a test build.
 Also press Discord's mute key
 Anchorage
+Angling · facing you
+Angling · {0}° sideways · {1}° up or down
 Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.
 Appearance
 Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.
@@ -269,6 +272,8 @@ High contrast
 History
 Hold the trigger on a word's first letter and sweep through the rest, then let go: the word is typed with a space. The bar offers other readings; tap one to swap it in. English for now. A quick tap still types one letter.
 Hold the trigger still to right-click. Moving first still drags; letting go early still clicks.
+Hold the trigger to angle it
+Hold the trigger too and turn your hand to angle it.
 Hold to reset the session stats (cable turns, distance, frames)
 Hold {0} on a panel to carry it. Push the {1} up or down to bring it closer or further, left or right to resize.
 Home
@@ -292,6 +297,7 @@ Install update
 Install updates automatically
 It starts next time RSOverlay starts (Restart now in Settings > Updates).
 It's waiting in VR now.
+Its status page marks servers as failing.
 Joystick
 Joystick and HOTAS shortcuts
 Joystick shortcuts
@@ -457,6 +463,7 @@ Pause
 Performance log
 Pick a different window or monitor for this panel: it stays where it is (Settings › VR panels › Size preservation decides its new size)
 Pick a window or monitor — it opens floating in front of you. Grip to carry it, dock it from its toolbar.
+Pick an output or input in the Volume card, and RSOverlay switches back to it when SteamVR changes it. A device you never picked there is left alone.
 Pick what the “{0}” panel shows instead
 Pin
 Pin to have the dashboard reopen right here instead of in front of you.
@@ -501,6 +508,7 @@ RAM {0}/{1} GB
 RSOverlay
 RSOverlay performance
 RSOverlay remembers the last output and input you chose, in the Volume card or in Windows. When SteamVR or a newly connected headset switches them, RSOverlay switches them back. A device that is unplugged comes back when you plug it in again.
+RSOverlay restarts with administrator rights, so you can click in these windows too. Windows asks for permission on your PC's screen: confirm it there.
 RSOverlay {0} is installed
 RSOverlay · {0}
 RSOverlay's own footprint, for the curious. Your PC and game: the PC performance card.
@@ -516,6 +524,7 @@ Refresh
 Refresh and size options for this window
 Release page
 Reload
+Remember what I pick in the Volume card
 Remove
 Reopen the windows and widgets you had open when VR last closed. A ★ startup slot takes precedence.
 Report a problem
@@ -533,6 +542,7 @@ Resizing · {0} cm wide
 Resizing · {0} × {1} cm
 Resolution
 Restart as admin now
+Restart as administrator
 Restart now
 Restore last session
 Right
@@ -540,6 +550,7 @@ Right hand
 Roomy
 Run as administrator
 Run on
+Runs as administrator: view only from VR. Use your PC's mouse and keyboard for it, or restart RSOverlay as administrator.
 Save
 Save every floating window, widget and the keyboard — position, size and dock — into a slot. Tap a slot to load it; ★ loads it when VR starts.
 Save here
@@ -649,6 +660,7 @@ Tap a text box and the keyboard opens, or press Keyboard on your wrist. The mic 
 Tap again to reset bindings
 Tap again to reset everything
 Tehran
+Tell me when VRChat's servers have problems
 Test
 Test build
 The content keeps its height: a wider window makes a wider panel
@@ -671,8 +683,8 @@ This release can only be downloaded from its page.
 This session
 This window is running as administrator
 Tilt
-Tilt off: a held window always turns to face you. Click to rotate windows with your controller.
-Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.
+Tilt off: a held window stays level. To angle it, hold the trigger while you carry it. Click to let windows lean with your wrist.
+Tilt on: a held window leans with your wrist. To angle it, hold the trigger while you carry it. Click to keep windows level.
 Tilt panels with the controller
 Tilt the laser up/down to match how you hold your controller
 Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)
@@ -720,11 +732,14 @@ VRChat --
 VRChat OK
 VRChat chatbox
 VRChat down
+VRChat has server problems
 VRChat is down
 VRChat issues
 VRChat message… (Enter sends)
+VRChat says a fix is in
 VRChat status
 VRChat upkeep
+VRChat's servers are fine again
 VRChat's status page doesn't answer. Is your internet working?
 VRChat: no answer
 Version
@@ -750,6 +765,7 @@ What's new in this version
 What's new in {0}
 When a window panel changes shape (you showed another window in it, or the window was resized): what stays the same size
 Where sound plays. Sets the Windows default (Default, Multimedia and Communications) so every app follows. SteamVR may switch it back to your usual device when it closes.
+While VRChat runs, RSOverlay looks at VRChat's public status page every 30 seconds and tells you when VRChat reports a problem, when a fix is in, and when it's over. Nothing about you is sent.
 While grabbing, the panel rotates with your hand. Off: it stays upright and faces you.
 While grabbing: push/pull (stick up/down) and resize (stick left/right) don't mix. The direction you push first wins until the stick returns to centre.
 While it was on, SteamVR stopped sending RSOverlay your controller buttons. Your game gets them again. Please report your headset and SteamVR version (Settings > Updates > Report a problem).
@@ -771,6 +787,7 @@ Windows (UAC) blocks VR input to it — use your PC's mouse/keyboard,
 Windows blocks VR input to apps running as administrator unless RSOverlay is elevated too. Applies at next launch.
 Windows default
 Windows hide with the dashboard
+Windows marked Admin run as administrator: you can watch them, but Windows blocks clicks and typing from VR.
 Windows on the wrist shows or hides them again.
 Windows only for now.
 Word suggestions

@@ -404,7 +404,7 @@ pub fn short_device_label(label: &str) -> &'static str {
 
 /// Live feedback while a panel is grabbed (accessibility: you always
 /// see *that* you're moving/resizing and *by how much*).
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
 pub struct GrabHud {
     pub width_m: f32,
     /// Shown too while an edge is stretched.
@@ -412,6 +412,10 @@ pub struct GrabHud {
     pub dist_m: f32,
     /// Size is changing this frame (stick X or two-hand).
     pub resizing: bool,
+    /// Being angled: degrees away from facing you, (sideways, up).
+    pub angle_deg: Option<(f32, f32)>,
+    /// Say that the trigger angles it.
+    pub can_angle: bool,
 }
 
 pub fn paint_grab_hud(ctx: &egui::Context, hud: GrabHud, accent: egui::Color32) {
@@ -420,6 +424,12 @@ pub fn paint_grab_hud(ctx: &egui::Context, hud: GrabHud, accent: egui::Color32) 
     p.rect_stroke(r, theme::RADIUS_CARD + 4.0, egui::Stroke::new(3.0_f32, accent));
     let text = if let Some(h) = hud.height_m {
         tf("Resizing · {0} × {1} cm", &[&format!("{:.0}", hud.width_m * 100.0), &format!("{:.0}", h * 100.0)])
+    } else if let Some((side, up)) = hud.angle_deg {
+        if side == 0.0 && up == 0.0 {
+            tr("Angling · facing you").to_string()
+        } else {
+            tf("Angling · {0}° sideways · {1}° up or down", &[&format!("{:.0}", side.abs()), &format!("{:.0}", up.abs())])
+        }
     } else if hud.resizing {
         tf("Resizing · {0} cm wide", &[&format!("{:.0}", hud.width_m * 100.0)])
     } else {
@@ -429,6 +439,12 @@ pub fn paint_grab_hud(ctx: &egui::Context, hud: GrabHud, accent: egui::Color32) 
     let pill = egui::Rect::from_center_size(egui::pos2(r.center().x, r.top() + 26.0), galley.size() + egui::vec2(28.0, 14.0));
     p.rect_filled(pill, pill.height() / 2.0, accent);
     p.galley(pill.center() - galley.size() / 2.0, galley, theme::bg_root());
+    if hud.can_angle && hud.angle_deg.is_none() && !hud.resizing {
+        let hint = p.layout_no_wrap(tr("Hold the trigger to angle it").to_string(), egui::FontId::proportional(theme::SIZE_BODY), theme::fg_primary());
+        let at = egui::Rect::from_center_size(egui::pos2(r.center().x, pill.bottom() + 20.0), hint.size() + egui::vec2(24.0, 12.0));
+        p.rect_filled(at, at.height() / 2.0, theme::bg_root());
+        p.galley(at.center() - hint.size() / 2.0, hint, theme::fg_primary());
+    }
 }
 
 /// The resize handles' textures, minimal: one thin white line with a

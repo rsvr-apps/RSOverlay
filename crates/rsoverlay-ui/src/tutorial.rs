@@ -215,7 +215,7 @@ impl Tutorial {
             },
             3 => Step {
                 title: tr("Move and resize"),
-                body: tf("Hold {0} on a panel to carry it. Push the {1} up or down to bring it closer or further, left or right to resize.", &[&c.grip(), &c.stick()]),
+                body: tf("Hold {0} on a panel to carry it. Push the {1} up or down to bring it closer or further, left or right to resize.", &[&c.grip(), &c.stick()]) + " " + tr("Hold the trigger too and turn your hand to angle it."),
                 hint: tr("You can also drag a window's corner. Its bar docks it to a hand, your head or the room.").into(),
             },
             4 => Step {

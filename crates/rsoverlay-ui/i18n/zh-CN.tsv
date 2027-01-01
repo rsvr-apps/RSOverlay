@@ -551,8 +551,6 @@ This release can only be downloaded from its page.	此版本只能从它的页�
 This session	本次游玩
 This window is running as administrator	此窗口正以管理员身份运行
 Tilt	倾斜
-Tilt off: a held window always turns to face you. Click to rotate windows with your controller.	倾斜已关闭：拿起的窗口始终会转向你。点击可让窗口随手柄旋转。
-Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.	倾斜已开启：拿起的窗口会随手柄旋转（扭转或倾斜手腕）。点击可改为让窗口始终面向你。
 Tilt panels with the controller	用手柄倾斜面板
 Tilt the laser up/down to match how you hold your controller	上下倾斜激光，以匹配你握手柄的方式
 Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)	在头显刷新率下每帧的可用时间，以及 GPU 用完后剩余的部分（负数 = 超出预算）
@@ -851,3 +849,22 @@ Anchorage	安克雷奇
 Marquesas Islands	马克萨斯群岛
 Pago Pago	帕果帕果
 Baker Island	贝克岛
+Hold the trigger to angle it	按住扳机可调整角度
+Angling · facing you	调整角度 · 正对你
+Angling · {0}° sideways · {1}° up or down	调整角度 · 左右 {0}° · 上下 {1}°
+Hold the trigger too and turn your hand to angle it.	同时按住扳机并转动手，即可调整角度。
+Tilt on: a held window leans with your wrist. To angle it, hold the trigger while you carry it. Click to keep windows level.	倾斜已开启：拿起的窗口会随手腕倾斜。要调整角度，请在移动时按住扳机。点击可让窗口保持水平。
+Tilt off: a held window stays level. To angle it, hold the trigger while you carry it. Click to let windows lean with your wrist.	倾斜已关闭：拿起的窗口保持水平。要调整角度，请在移动时按住扳机。点击可让窗口随手腕倾斜。
+Windows marked Admin run as administrator: you can watch them, but Windows blocks clicks and typing from VR.	标有“管理员”的窗口以管理员身份运行：你可以观看，但 Windows 会阻止来自 VR 的点击和输入。
+Restart as administrator	以管理员身份重启
+RSOverlay restarts with administrator rights, so you can click in these windows too. Windows asks for permission on your PC's screen: confirm it there.	RSOverlay 会以管理员权限重启，这样你也能点击这些窗口。Windows 会在电脑屏幕上请求许可：请在那里确认。
+Runs as administrator: view only from VR. Use your PC's mouse and keyboard for it, or restart RSOverlay as administrator.	以管理员身份运行：在 VR 中只能观看。请使用电脑的鼠标和键盘，或以管理员身份重启 RSOverlay。
+Admin	管理员
+Remember what I pick in the Volume card	记住我在音量卡片中的选择
+Pick an output or input in the Volume card, and RSOverlay switches back to it when SteamVR changes it. A device you never picked there is left alone.	在音量卡片中选择输出或输入后，SteamVR 更改它时 RSOverlay 会切换回来。你从未在那里选择过的设备不受影响。
+Tell me when VRChat's servers have problems	VRChat 服务器出现问题时通知我
+While VRChat runs, RSOverlay looks at VRChat's public status page every 30 seconds and tells you when VRChat reports a problem, when a fix is in, and when it's over. Nothing about you is sent.	VRChat 运行期间，RSOverlay 每 30 秒查看一次其公开状态页面，并在 VRChat 报告问题、已有修复以及恢复正常时通知你。不会发送任何关于你的信息。
+VRChat has server problems	VRChat 服务器出现问题
+VRChat says a fix is in	VRChat 表示已有修复
+VRChat's servers are fine again	VRChat 服务器已恢复正常
+Its status page marks servers as failing.	其状态页面显示服务器故障。

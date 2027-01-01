@@ -449,19 +449,108 @@ pub(crate) fn stick(v: f32) -> f32 {
     }
 }
 
+/// How far a held panel can be angled away from facing you, per axis:
+/// further and it would be edge-on, then invisible (overlays have no back).
+pub(crate) const ANGLE_MAX_DEG: f32 = 65.0;
+/// This close to facing you, an angled panel snaps back to it.
+pub(crate) const ANGLE_SNAP_DEG: f32 = 4.0;
+/// The panel turns this much more than the hand: a wrist turns ~45°.
+const ANGLE_GAIN: f32 = 1.5;
+
+/// A panel's angle away from facing you: (sideways, up), radians.
+pub(crate) type Angle = (f32, f32);
+
+fn heading(dir: Vec3A) -> Angle {
+    let d = dir.try_normalize().unwrap_or(Vec3A::Z);
+    (d.x.atan2(d.z), d.y.clamp(-1.0, 1.0).asin())
+}
+
+/// The rotation at `pos` that faces `eye`, turned away by `angle`. Always
+/// level; with no angle, the same as [`face_up`].
+pub(crate) fn angled(pos: Vec3A, eye: Vec3A, up: Vec3A, angle: Angle) -> Quat {
+    let room = Quat::from_rotation_arc(glam::Vec3::Y, up.into());
+    let (yaw, pitch) = heading(room.inverse() * (eye - pos));
+    let pitch = (pitch + angle.1).clamp(-1.55, 1.55);
+    room * Quat::from_rotation_y(yaw + angle.0) * Quat::from_rotation_x(-pitch)
+}
+
+/// The angle a panel with `rot` at `pos` has, see [`angled`]: limited, and
+/// zero when it all but faces you.
+pub(crate) fn angle_of(rot: Quat, pos: Vec3A, eye: Vec3A, up: Vec3A) -> Angle {
+    use std::f32::consts::{PI, TAU};
+    let room = Quat::from_rotation_arc(glam::Vec3::Y, up.into()).inverse();
+    let (face, own) = (heading(room * (eye - pos)), heading(room * (rot * Vec3A::Z)));
+    let yaw = (own.0 - face.0 + PI).rem_euclid(TAU) - PI;
+    let (max, snap) = (ANGLE_MAX_DEG.to_radians(), ANGLE_SNAP_DEG.to_radians());
+    let a = (yaw.clamp(-max, max), (own.1 - face.1).clamp(-max, max));
+    if a.0.hypot(a.1) < snap { (0.0, 0.0) } else { a }
+}
+
+/// The angle remembered for a panel, if it still has the rotation it was
+/// left with.
+pub(crate) fn kept_angle(saved: Option<(Angle, Quat)>, panel: &Affine3A) -> Angle {
+    saved.filter(|(_, q)| q.angle_between(Quat::from_mat3a(&panel.matrix3)) < 0.02).map_or((0.0, 0.0), |(a, _)| a)
+}
+
+/// A held panel being angled: it stays where it is and turns with the hand.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Turn {
+    hand: Quat,
+    rot: Quat,
+    pub(crate) pos: Vec3A,
+}
+
+impl Turn {
+    pub(crate) fn start(hand: Quat, panel: &Affine3A) -> Self {
+        let (_, rot, _) = panel.to_scale_rotation_translation();
+        Self { hand, rot, pos: panel.translation }
+    }
+
+    /// The panel's rotation now, before any limit.
+    pub(crate) fn rot(&self, hand: Quat) -> Quat {
+        let mut d = (hand * self.hand.inverse()).normalize();
+        if d.w < 0.0 {
+            d = -d;
+        }
+        let (axis, a) = d.to_axis_angle();
+        Quat::from_axis_angle(axis, a * ANGLE_GAIN) * self.rot
+    }
+}
+
+/// The grab offset that holds a panel at `pos` from the laser point `hit`
+/// (see [`grab_target`]), so letting go of the trigger never moves it.
+pub(crate) fn hold_offset(hit: Vec3A, pos: Vec3A, width: f32, tilted: Option<Quat>, eye: Option<Vec3A>, up: Vec3A) -> Vec3A {
+    let frame = match tilted {
+        Some(rot) => Affine3A::from_quat(rot),
+        None => face_up(hit, eye.unwrap_or(hit + Vec3A::Z), up),
+    };
+    frame.matrix3.transpose() * (pos - hit) / width
+}
+
+/// Auto-hide for a panel you angled: it counts as facing you, or it would
+/// hide the moment you look at it.
+pub(crate) fn in_view_angled(hmd: &Affine3A, panel: &Affine3A, angle: Angle, clip_deg: f32) -> bool {
+    if angle == (0.0, 0.0) {
+        in_view(hmd, panel, clip_deg)
+    } else {
+        in_view(hmd, &face_up(panel.translation, hmd.translation, Vec3A::Y), clip_deg)
+    }
+}
+
 /// Where a grabbed panel goes this frame. `hit` is the laser point the
 /// panel is held at, `offset` the grab point → centre in panel axes per
 /// metre of width. With `tilt` (the panel's rotation relative to the
 /// hand at grab) it turns with the hand; without, it keeps `up` up and
-/// faces `eye`.
-pub(crate) fn grab_target(hit: Vec3A, offset: Vec3A, width: f32, tilt: Option<Quat>, hand_rot: Quat, eye: Option<Vec3A>, up: Vec3A) -> Affine3A {
+/// faces `eye`, turned away by the `angle` you gave it.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn grab_target(hit: Vec3A, offset: Vec3A, width: f32, tilt: Option<Quat>, hand_rot: Quat, eye: Option<Vec3A>, up: Vec3A, angle: Angle) -> Affine3A {
     let mut target = match tilt {
         Some(rel) => Affine3A::from_rotation_translation(hand_rot * rel, hit.into()),
         None => face_up(hit, eye.unwrap_or(hit + Vec3A::Z), up),
     };
     target.translation = hit + target.matrix3 * (offset * width);
     if let (Some(e), None) = (eye, tilt) {
-        target = Affine3A { translation: target.translation, ..face_up(target.translation, e, up) };
+        target = Affine3A::from_rotation_translation(angled(target.translation, e, up, angle), target.translation.into());
     }
     target
 }
@@ -503,6 +592,43 @@ pub(crate) fn pc_stream_running() -> bool {
     }
 }
 
+/// The process with this exe name, if it runs.
+#[cfg(windows)]
+fn pid_of(exe: &str) -> Option<u32> {
+    use windows::Win32::Foundation::CloseHandle;
+    use windows::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
+    // SAFETY: plain Win32 calls on locals; the handle is closed.
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?;
+        let mut e = PROCESSENTRY32W { dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+        let mut pid = None;
+        let mut ok = Process32FirstW(snap, &mut e).is_ok();
+        while ok {
+            let len = e.szExeFile.iter().position(|c| *c == 0).unwrap_or(e.szExeFile.len());
+            if String::from_utf16_lossy(&e.szExeFile[..len]).eq_ignore_ascii_case(exe) {
+                pid = Some(e.th32ProcessID);
+                break;
+            }
+            ok = Process32NextW(snap, &mut e).is_ok();
+        }
+        let _ = CloseHandle(snap);
+        pid
+    }
+}
+
+/// Is VRChat running? (Linux: under Proton it keeps its Windows name.)
+pub(crate) fn vrchat_running() -> bool {
+    #[cfg(windows)]
+    {
+        pid_of("VRChat.exe").is_some()
+    }
+    #[cfg(not(windows))]
+    {
+        let Ok(dir) = std::fs::read_dir("/proc") else { return false };
+        dir.flatten().any(|p| std::fs::read_to_string(p.path().join("comm")).is_ok_and(|c| c.trim() == "VRChat.exe"))
+    }
+}
+
 /// Identity of the running SteamVR session: SteamVR's server process
 /// (`vrserver`) id and start time. Restarting RSOverlay keeps it; a new
 /// SteamVR start changes it. None if it can't be read.
@@ -510,24 +636,10 @@ pub(crate) fn steamvr_session_id() -> Option<String> {
     #[cfg(windows)]
     {
         use windows::Win32::Foundation::{CloseHandle, FILETIME};
-        use windows::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS};
         use windows::Win32::System::Threading::{GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
         // SAFETY: plain Win32 calls on locals; every handle is closed.
         unsafe {
-            let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?;
-            let mut e = PROCESSENTRY32W { dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
-            let mut pid = None;
-            let mut ok = Process32FirstW(snap, &mut e).is_ok();
-            while ok {
-                let len = e.szExeFile.iter().position(|c| *c == 0).unwrap_or(e.szExeFile.len());
-                if String::from_utf16_lossy(&e.szExeFile[..len]).eq_ignore_ascii_case("vrserver.exe") {
-                    pid = Some(e.th32ProcessID);
-                    break;
-                }
-                ok = Process32NextW(snap, &mut e).is_ok();
-            }
-            let _ = CloseHandle(snap);
-            let pid = pid?;
+            let pid = pid_of("vrserver.exe")?;
             let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
             let (mut c, mut x, mut k, mut u) = (FILETIME::default(), FILETIME::default(), FILETIME::default(), FILETIME::default());
             let times = GetProcessTimes(h, &mut c, &mut x, &mut k, &mut u);
@@ -1583,7 +1695,7 @@ mod sim {
         // A panel dragged overhead keeps the head's up.
         let h = at(pitch(90.0));
         let up = view_frame(&h).matrix3.y_axis;
-        let p = grab_target(EYE + Vec3A::Y, Vec3A::ZERO, 1.0, None, Quat::IDENTITY, Some(EYE), up);
+        let p = grab_target(EYE + Vec3A::Y, Vec3A::ZERO, 1.0, None, Quat::IDENTITY, Some(EYE), up, (0.0, 0.0));
         assert!((p.matrix3.y_axis - up).length() < 1e-4);
     }
 
@@ -1929,21 +2041,77 @@ mod sim {
         let rolled = Quat::from_rotation_z(30f32.to_radians());
 
         // Default: the hand rolls 30°, the panel stays level and faces you.
-        let p = grab_target(hit, Vec3A::ZERO, 1.0, None, rolled, Some(EYE), Vec3A::Y);
+        let p = grab_target(hit, Vec3A::ZERO, 1.0, None, rolled, Some(EYE), Vec3A::Y, (0.0, 0.0));
         assert!(p.matrix3.x_axis.y.abs() < 1e-4, "no roll: {:?}", p.matrix3.x_axis);
         let to_eye = (EYE - p.translation).normalize();
         assert!(p.matrix3.z_axis.dot(to_eye) > 0.999);
 
         // Tilt on: grabbed level (rel = identity), the hand rolls 30° → the
         // panel rolls 30° with it.
-        let p = grab_target(hit, Vec3A::ZERO, 1.0, Some(Quat::IDENTITY), rolled, Some(EYE), Vec3A::Y);
+        let p = grab_target(hit, Vec3A::ZERO, 1.0, Some(Quat::IDENTITY), rolled, Some(EYE), Vec3A::Y, (0.0, 0.0));
         let roll = p.matrix3.x_axis.y.atan2(p.matrix3.x_axis.x).to_degrees();
         assert!((roll - 30.0).abs() < 0.1, "roll {roll}");
 
         // The grab point stays under the laser: a panel held by its left
         // edge hangs to the right of the hit.
-        let p = grab_target(hit, Vec3A::new(0.5, 0.0, 0.0), 1.0, None, Quat::IDENTITY, Some(EYE), Vec3A::Y);
+        let p = grab_target(hit, Vec3A::new(0.5, 0.0, 0.0), 1.0, None, Quat::IDENTITY, Some(EYE), Vec3A::Y, (0.0, 0.0));
         assert!(p.translation.x > hit.x + 0.45);
+    }
+
+    /// Carrying alone can't angle a panel: the laser swings it around you
+    /// as far as the hand turns it. Holding the trigger can.
+    #[test]
+    fn holding_the_trigger_angles_a_held_panel() {
+        let (hit, zero) = (Vec3A::new(0.0, 1.5, -1.0), (0.0, 0.0));
+        let close = |a: Quat, b: Quat| a.angle_between(b) < 2e-3;
+        for p in [hit, Vec3A::new(0.8, 0.9, -0.7), Vec3A::new(-1.0, 2.2, 0.5)] {
+            let (_, face, _) = face_up(p, EYE, Vec3A::Y).to_scale_rotation_translation();
+            assert!(close(angled(p, EYE, Vec3A::Y, zero), face), "no angle faces you at {p:?}");
+            let a = (0.6, -0.3);
+            let rot = angled(p, EYE, Vec3A::Y, a);
+            assert!((rot * Vec3A::X).y.abs() < 1e-4, "stays level");
+            let back = angle_of(rot, p, EYE, Vec3A::Y);
+            assert!((back.0 - a.0).abs() < 1e-3 && (back.1 - a.1).abs() < 1e-3, "{back:?}");
+        }
+
+        // The hand turns 20° → the panel turns 30°, in place.
+        let panel = face_up(hit, EYE, Vec3A::Y);
+        let turn = Turn::start(Quat::IDENTITY, &panel);
+        let hand = Quat::from_rotation_y(20f32.to_radians());
+        let a = angle_of(turn.rot(hand), turn.pos, EYE, Vec3A::Y);
+        assert!((a.0.to_degrees() - 30.0).abs() < 0.1 && a.1.abs() < 1e-3, "{a:?}");
+        assert_eq!(angle_of(turn.rot(Quat::from_rotation_y(0.03)), hit, EYE, Vec3A::Y), zero, "snaps to facing you");
+        let far = angle_of(turn.rot(Quat::from_rotation_y(1.3)), hit, EYE, Vec3A::Y);
+        assert!((far.0.to_degrees() - ANGLE_MAX_DEG).abs() < 0.1, "never edge-on: {far:?}");
+
+        // Letting go of the trigger: no jump, though the laser now points
+        // elsewhere, and the angle stays while it's carried on. Both with
+        // Tilt off and on.
+        let beam = Vec3A::new(0.5, 1.3, -0.8);
+        let off = hold_offset(beam, hit, 0.8, None, Some(EYE), Vec3A::Y);
+        let p = grab_target(beam, off, 0.8, None, hand, Some(EYE), Vec3A::Y, a);
+        assert!((p.translation - hit).length() < 1e-4, "{:?}", p.translation);
+        assert!(close(Quat::from_mat3a(&p.matrix3), angled(hit, EYE, Vec3A::Y, a)));
+        let p = grab_target(beam + Vec3A::X, off, 0.8, None, hand, Some(EYE), Vec3A::Y, a);
+        let kept = angle_of(Quat::from_mat3a(&p.matrix3), p.translation, EYE, Vec3A::Y);
+        assert!((kept.0 - a.0).abs() < 1e-3, "{kept:?}");
+        let rot = turn.rot(hand);
+        let off = hold_offset(beam, hit, 0.8, Some(rot), Some(EYE), Vec3A::Y);
+        let p = grab_target(beam, off, 0.8, Some(hand.inverse() * rot), hand, Some(EYE), Vec3A::Y, zero);
+        assert!((p.translation - hit).length() < 1e-4 && close(Quat::from_mat3a(&p.matrix3), rot));
+    }
+
+    /// An angled window stays up while you look at it (auto-hide goes by
+    /// where a panel faces) and still hides when you look away.
+    #[test]
+    fn auto_hide_leaves_angled_windows_up() {
+        let pos = Vec3A::new(0.0, 1.5, -1.0);
+        let a = (62f32.to_radians(), 0.0);
+        let panel = Affine3A::from_rotation_translation(angled(pos, EYE, Vec3A::Y, a), pos.into());
+        let look = |yaw: f32| Affine3A::from_rotation_translation(Quat::from_rotation_y(yaw.to_radians()), EYE.into());
+        assert!(!in_view(&look(0.0), &panel, 60.0), "what hid it");
+        assert!(in_view_angled(&look(0.0), &panel, a, 60.0));
+        assert!(!in_view_angled(&look(100.0), &panel, a, 60.0));
     }
 
     /// Stick while grabbing, frame by frame: with the lock, a sloppy

@@ -551,8 +551,6 @@ This release can only be downloaded from its page.	このリリースは、ペ�
 This session	このセッション
 This window is running as administrator	このウィンドウは管理者として実行されています
 Tilt	傾き
-Tilt off: a held window always turns to face you. Click to rotate windows with your controller.	傾きオフ：持っているウィンドウは常にこちらを向きます。クリックすると、コントローラーに合わせてウィンドウが回転します。
-Tilt on: a held window rotates with your controller (twist or tilt your wrist). Click to have windows face you instead.	傾きオン：持っているウィンドウがコントローラーに合わせて回転します（手首をひねる、傾ける）。クリックすると、ウィンドウが常にこちらを向きます。
 Tilt panels with the controller	コントローラーでパネルを傾ける
 Tilt the laser up/down to match how you hold your controller	コントローラーの持ち方に合わせて、レーザーを上下に傾けます
 Time per frame at your headset's refresh rate, and how much of it the GPU leaves (negative = over budget)	ヘッドセットのリフレッシュレートでの1フレームあたりの時間と、そのうちGPUに残る余裕です（負の値 = 予算超過）
@@ -851,3 +849,22 @@ Anchorage	アンカレッジ
 Marquesas Islands	マルキーズ諸島
 Pago Pago	パゴパゴ
 Baker Island	ベーカー島
+Hold the trigger to angle it	トリガーを押し続けると角度を変えられます
+Angling · facing you	角度調整中 · 正面向き
+Angling · {0}° sideways · {1}° up or down	角度調整中 · 左右 {0}° · 上下 {1}°
+Hold the trigger too and turn your hand to angle it.	さらにトリガーを押したまま手を回すと、角度を変えられます。
+Tilt on: a held window leans with your wrist. To angle it, hold the trigger while you carry it. Click to keep windows level.	傾きオン：持っているウィンドウが手首に合わせて傾きます。角度を変えるには、持ちながらトリガーを押し続けます。クリックすると、ウィンドウが水平のままになります。
+Tilt off: a held window stays level. To angle it, hold the trigger while you carry it. Click to let windows lean with your wrist.	傾きオフ：持っているウィンドウは水平のままです。角度を変えるには、持ちながらトリガーを押し続けます。クリックすると、手首に合わせて傾きます。
+Windows marked Admin run as administrator: you can watch them, but Windows blocks clicks and typing from VR.	「管理者」と付いたウィンドウは管理者として実行中です。見ることはできますが、VR からのクリックと入力は Windows にブロックされます。
+Restart as administrator	管理者として再起動
+RSOverlay restarts with administrator rights, so you can click in these windows too. Windows asks for permission on your PC's screen: confirm it there.	RSOverlay を管理者権限で再起動し、これらのウィンドウもクリックできるようにします。PC の画面に Windows の確認が出るので、そこで許可してください。
+Runs as administrator: view only from VR. Use your PC's mouse and keyboard for it, or restart RSOverlay as administrator.	管理者として実行中：VR からは表示のみです。PC のマウスとキーボードを使うか、RSOverlay を管理者として再起動してください。
+Admin	管理者
+Remember what I pick in the Volume card	音量カードで選んだものを記憶する
+Pick an output or input in the Volume card, and RSOverlay switches back to it when SteamVR changes it. A device you never picked there is left alone.	音量カードで出力や入力を選ぶと、SteamVR が変更しても RSOverlay が元に戻します。そこで選んだことのないものには触れません。
+Tell me when VRChat's servers have problems	VRChat のサーバーに問題があるとき通知する
+While VRChat runs, RSOverlay looks at VRChat's public status page every 30 seconds and tells you when VRChat reports a problem, when a fix is in, and when it's over. Nothing about you is sent.	VRChat の実行中、RSOverlay は公開ステータスページを 30 秒ごとに確認し、問題の報告、修正の適用、復旧を通知します。あなたに関する情報は送信されません。
+VRChat has server problems	VRChat のサーバーに問題があります
+VRChat says a fix is in	VRChat が修正を適用しました
+VRChat's servers are fine again	VRChat のサーバーは復旧しました
+Its status page marks servers as failing.	ステータスページでサーバーの障害が示されています。

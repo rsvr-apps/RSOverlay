@@ -749,7 +749,7 @@ pub fn run(
                         }
                         if let Some((_, _, pressed)) = edge {
                             if pressed {
-                                rsoverlay_ui::shell::paint_grab_hud(ctx, rsoverlay_ui::shell::GrabHud { width_m, height_m: None, dist_m: 0.0, resizing: true }, accent);
+                                rsoverlay_ui::shell::paint_grab_hud(ctx, rsoverlay_ui::shell::GrabHud { width_m, resizing: true, ..Default::default() }, accent);
                             }
                         }
                         rsoverlay_ui::laser::paint_cursor(ctx, cursor.map(|c| (c, false)), accent);

@@ -273,6 +273,22 @@ pub fn fetch_apps(sources: &[CaptureSource], have: &mut std::collections::HashMa
     }
 }
 
+/// The listed windows that Windows blocks our input to: they run as
+/// administrator, we don't. None when we run as administrator too.
+pub fn blocked_windows(sources: &[CaptureSource]) -> std::collections::HashSet<isize> {
+    if rsoverlay_input::elevation::current_process_elevated() {
+        return Default::default();
+    }
+    sources
+        .iter()
+        .filter_map(|s| match s {
+            CaptureSource::Window { hwnd, .. } => Some(*hwnd),
+            _ => None,
+        })
+        .filter(|h| rsoverlay_input::elevation::input_blocked(*h))
+        .collect()
+}
+
 pub fn fetch_icons(sources: &[CaptureSource], have: &mut std::collections::HashMap<isize, egui::ColorImage>) {
     for s in sources {
         if let CaptureSource::Window { hwnd, .. } = s {

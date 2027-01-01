@@ -48,6 +48,9 @@ pub struct LayoutPanel {
     /// Snap off: never edge-docks to other windows (toolbar Snap pill).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub no_snap: bool,
+    /// Angled away from facing you: `[sideways, up]`, radians. Absent = not.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub angle: Option<[f32; 2]>,
     /// Overlay curvature (0 = flat), e.g. the Big screen.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub curvature: Option<f32>,
