@@ -667,6 +667,31 @@ pub(crate) fn steamvr_session_id() -> Option<String> {
     }
 }
 
+/// How long the running SteamVR session has been up. None if it can't be
+/// read.
+pub(crate) fn steamvr_age() -> Option<std::time::Duration> {
+    let start: u64 = steamvr_session_id()?.rsplit_once(':')?.1.parse().ok()?;
+    #[cfg(windows)]
+    {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?;
+        filetime_age(start, now)
+    }
+    #[cfg(not(windows))]
+    {
+        // Clock ticks since boot; Linux reports 100 a second to programs.
+        let up: f64 = std::fs::read_to_string("/proc/uptime").ok()?.split_whitespace().next()?.parse().ok()?;
+        std::time::Duration::try_from_secs_f64(up - start as f64 / 100.0).ok()
+    }
+}
+
+/// Time from a Windows file time (100 ns steps since 1601) to `now`
+/// (since 1970). None when it lies ahead (the PC's clock was set back).
+#[cfg(windows)]
+fn filetime_age(start: u64, now: std::time::Duration) -> Option<std::time::Duration> {
+    const TO_1970: std::time::Duration = std::time::Duration::from_secs(11_644_473_600);
+    (now + TO_1970).checked_sub(std::time::Duration::new(start / 10_000_000, (start % 10_000_000) as u32 * 100))
+}
+
 pub(crate) fn window_shown(steamvr_menu: bool, windows_up: bool, pinned: bool, grabbed: bool, in_view: bool) -> bool {
     !steamvr_menu && (pinned || windows_up) && (grabbed || in_view)
 }
@@ -1538,6 +1563,29 @@ pub(crate) fn edge_resize_scale(h: EdgeHandle, size: (f32, f32), target: (f32, f
 
 /// Width limits for an edge resize, metres: the dashboard keeps its bar
 /// and pages usable, the keyboard its keys.
+/// Where the wrist panel sits on the left controller (row-major 3×4), as
+/// the owner wears it: beside the hand, read like a watch.
+const WRIST_MOUNT: [[f32; 4]; 3] =
+    [[0.120_647, -0.052_984, -0.991_280, -0.097_013], [-0.295_438, -0.955_242, 0.015_101, 0.029_525], [-0.947_713, 0.291_040, -0.130_901, 0.085_385]];
+
+pub(crate) fn wrist_mount(on_right: bool) -> Affine3A {
+    let m = WRIST_MOUNT;
+    let col = |i: usize| glam::Vec3::new(m[0][i], m[1][i], m[2][i]);
+    let left = Affine3A::from_mat3_translation(glam::Mat3::from_cols(col(0), col(1), col(2)), col(3));
+    if on_right {
+        other_hand(&left)
+    } else {
+        left
+    }
+}
+
+/// The same place on the other hand: mirrored left to right, panel and
+/// all, so it still reads the right way round. Twice = where it was.
+pub(crate) fn other_hand(p: &Affine3A) -> Affine3A {
+    let flip = Affine3A::from_scale(glam::Vec3::new(-1.0, 1.0, 1.0));
+    flip * *p * flip
+}
+
 pub(crate) const DASH_WIDTH_RANGE: (f32, f32) = (0.40, 2.5);
 pub(crate) const KB_WIDTH_RANGE: (f32, f32) = (0.30, 1.6);
 
@@ -1808,6 +1856,18 @@ mod sim {
             let z = wrist_fit(scale, 650.0, need);
             assert!(z <= scale && 650.0 / z >= need - 0.01, "{scale} {need}: {z}");
         }
+    }
+
+    #[test]
+    fn the_wrist_mirrors_to_the_other_hand_and_back() {
+        let (l, r) = (wrist_mount(false), wrist_mount(true));
+        assert!((l.matrix3.determinant() - 1.0).abs() < 1e-3 && (r.matrix3.determinant() - 1.0).abs() < 1e-3, "turned, never inside out");
+        assert!((r.translation.x + l.translation.x).abs() < 1e-6 && (r.translation.y - l.translation.y).abs() < 1e-6);
+        // It faces away from the other side.
+        assert!(l.matrix3.z_axis.x < -0.9 && r.matrix3.z_axis.x > 0.9);
+        // Up in the panel stays up.
+        assert!((l.matrix3.y_axis.y - r.matrix3.y_axis.y).abs() < 1e-6);
+        assert!(other_hand(&r).abs_diff_eq(l, 1e-6));
     }
 
     #[test]
@@ -3025,13 +3085,23 @@ mod layout_recenter_tests {
 
 #[cfg(test)]
 mod session_id_tests {
+    #[cfg(windows)]
+    #[test]
+    fn windows_start_times_become_ages() {
+        use std::time::Duration;
+        let (day, at_1970) = (Duration::from_secs(86_400), 116_444_736_000_000_000);
+        assert_eq!(super::filetime_age(at_1970, day), Some(day));
+        assert_eq!(super::filetime_age(at_1970 + 15_000_000, day), Some(day - Duration::from_millis(1500)));
+        assert_eq!(super::filetime_age(at_1970 + 2 * 864_000_000_000, day), None);
+    }
+
     /// Prints the running SteamVR session's id (needs SteamVR up):
     /// `cargo test -p rsoverlay-app steamvr_session -- --ignored --nocapture`
     #[test]
     #[ignore]
     fn steamvr_session_is_found_and_stable() {
         let a = super::steamvr_session_id().expect("SteamVR running");
-        println!("session {a}");
+        println!("session {a}, up {:?}", super::steamvr_age().expect("age"));
         assert_eq!(super::steamvr_session_id().as_ref(), Some(&a));
     }
 }

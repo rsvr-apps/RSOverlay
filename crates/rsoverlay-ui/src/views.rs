@@ -584,6 +584,8 @@ pub struct DevView {
     battery_est: crate::battery::BatteryEstimator,
     charge_sense: crate::battery::ChargeSense,
     started: Instant,
+    /// When the SteamVR session began, for the wrist's timer.
+    session_start: Instant,
     pending_osc: Vec<(String, rsoverlay_osc::OscValue)>,
     low_battery: LowBatteryWatch,
     toasts: VecDeque<Toast>,
@@ -649,6 +651,12 @@ pub struct DevView {
     pub wrist_slot: usize,
     /// Media theme: accent follows the album art while something plays.
     pub media_theme: bool,
+    /// The song's lyrics on the wrist (see [`crate::lyrics`]).
+    pub wrist_lyrics: bool,
+    /// ...also looked up online, for players that don't show them.
+    pub lyrics_online: bool,
+    lyrics_worker: Option<crate::lyrics::LyricsWorker>,
+    demo_lyrics: Option<crate::lyrics::Lyrics>,
     art: Option<crate::media::ArtLook>,
     /// Background SMTC poller (spawned on first use).
     media_worker: Option<media::MediaWorker>,
@@ -790,6 +798,7 @@ impl Default for DevView {
             battery_est: crate::battery::BatteryEstimator::default(),
             charge_sense: crate::battery::ChargeSense::default(),
             started: Instant::now(),
+            session_start: Instant::now(),
             pending_osc: Vec::new(),
             low_battery: LowBatteryWatch::default(),
             toasts: VecDeque::new(),
@@ -827,6 +836,10 @@ impl Default for DevView {
             dj_request: false,
             wrist_slot: 0,
             media_theme: true,
+            wrist_lyrics: true,
+            lyrics_online: false,
+            lyrics_worker: None,
+            demo_lyrics: None,
             art: None,
             media_worker: None,
             wrist_buttons: crate::wrist::compact::DEFAULT_ACTIONS,
@@ -835,7 +848,7 @@ impl Default for DevView {
             wrist_edit_full: false,
             kb_prefs: KeyboardPrefs::default(),
             kb_favs: Default::default(),
-            cursor_smoothing: 0.0,
+            cursor_smoothing: 0.85,
             scroll_speed: 1.0,
             pointer: PointerPrefs::default(),
             restore_session: true,
@@ -1100,6 +1113,14 @@ impl DevView {
         self.batteries = readings;
     }
 
+    /// SteamVR has been running this long: the wrist's timer counts from
+    /// there, not from RSOverlay's own (re)start.
+    pub fn set_session_age(&mut self, age: std::time::Duration) {
+        if let Some(t) = Instant::now().checked_sub(age) {
+            self.session_start = t;
+        }
+    }
+
     /// Battery history to keep across a restart (see `BatteryEstimator::save`).
     pub fn battery_history(&self) -> String {
         self.battery_est.save(self.started.elapsed().as_secs_f64(), &self.batteries)
@@ -1290,6 +1311,7 @@ impl DevView {
             }
             None => None,
         };
+        let lyrics = self.lyrics();
         let media = self.media.as_ref().filter(|m| !m.title.is_empty());
         // System load only when a chip needs it: the sampler is a thread.
         use crate::wrist::compact as wc;
@@ -1308,7 +1330,8 @@ impl DevView {
             title: media.map(|m| m.title.as_str()),
             artist: media.map(|m| m.artist.as_str()).filter(|a| !a.is_empty()),
             playing: media.is_some_and(|m| m.playing),
-            session_secs: self.started.elapsed().as_secs(),
+            lyrics: lyrics.as_ref(),
+            session_secs: self.session_start.elapsed().as_secs(),
             slot: self.wrist_slot,
             slot_filled: self.layouts.slot(self.wrist_slot).is_some(),
             slot_favorite: self.layouts.favorite == Some(self.wrist_slot),
@@ -1517,7 +1540,7 @@ impl DevView {
                 microphone_card(ui, &mut self.mic_cfg, st.as_ref(), &mut self.bindings_requested, (&mut self.wrist_buttons, &mut self.wrist_compact), accent);
             }
             "Accessibility" => accessibility_card(ui, &mut self.cursor_smoothing, &mut self.vr_ui_scale, &mut self.vr_show_lasers, &mut self.vr_laser_angle, &mut self.vr_pointer_size, &mut self.reduce_motion, accent),
-            "Wrist look" => wrist_look_card(ui, &mut self.clock_format, &mut self.date_format, &mut self.wrist_bg, &mut self.media_theme, accent),
+            "Wrist look" => wrist_look_card(ui, &mut self.clock_format, &mut self.date_format, &mut self.wrist_bg, &mut self.media_theme, (&mut self.wrist_lyrics, &mut self.lyrics_online), accent),
             "Wrist toolbar" => wrist_toolbar_card(ui, &mut self.wrist_buttons, &mut self.wrist_compact, &mut self.wrist_full_hidden, self.session.is_some().then_some(&mut self.session_reset), accent),
             "Notifications" => {
                 let apps = self.notification_apps();
@@ -1623,6 +1646,21 @@ impl DevView {
     pub fn set_demo_media(&mut self, title: &str, artist: &str) {
         self.media = Some(MediaInfo { title: title.into(), artist: artist.into(), source: String::new(), playing: true });
         self.demo_media = true;
+    }
+
+    /// With [`Self::set_demo_media`]: made-up lyrics.
+    pub fn set_demo_lyrics(&mut self, lyrics: Option<crate::lyrics::Lyrics>) {
+        self.demo_lyrics = lyrics;
+    }
+
+    /// The playing song's lyrics. Only read while the wrist asks.
+    fn lyrics(&mut self) -> Option<crate::lyrics::Lyrics> {
+        if !self.wrist_lyrics || self.demo_media {
+            return self.demo_lyrics.clone().filter(|_| self.wrist_lyrics);
+        }
+        let m = self.media.as_ref().filter(|m| m.playing && (self.lyrics_online || crate::lyrics::supported(&m.source)))?;
+        let song = crate::lyrics::song_key(&m.artist, &m.title);
+        self.lyrics_worker.get_or_insert_with(crate::lyrics::LyricsWorker::spawn).latest(&song, self.lyrics_online)
     }
 
     /// With [`Self::set_demo_media`]: a made-up cover for the Media theme.
@@ -2557,6 +2595,7 @@ fn wrist_look_card(
     date: &mut String,
     bg: &mut crate::backgrounds::WristBackground,
     media_theme: &mut bool,
+    (lyrics, online): (&mut bool, &mut bool),
     accent: egui::Color32,
 ) {
     theme::card().show(ui, |ui| {
@@ -2609,6 +2648,14 @@ fn wrist_look_card(
             .on_hover_text(tr("Darkens the image so the clock stays easy to read"));
         }
         ui.checkbox(media_theme, tr("Media theme")).on_hover_text(tr("Accent colour follows the album art while music plays"));
+        ui.checkbox(lyrics, tr("Show lyrics under the song"));
+        if *lyrics {
+            if cfg!(windows) {
+                ui.label(theme::caption(tr("Apple Music: open the lyrics there and don't minimize its window.")));
+            }
+            ui.checkbox(online, tr("Look lyrics up online"))
+                .on_hover_text(tr("For Spotify, YouTube Music and other players. Sends the title and artist of the song to lrclib.net, a free lyrics database. Ordinary videos in a browser aren't looked up."));
+        }
     });
 }
 
@@ -2730,7 +2777,7 @@ impl Default for KeyboardPrefs {
             mute_vrchat: true,
             suggestions: true,
             swipe: true,
-            outline: true,
+            outline: false,
         }
     }
 }
@@ -4618,5 +4665,13 @@ mod mic_tests {
         let s = d.mic_status().unwrap();
         assert!(s.present && s.muted);
         assert!(DevView::default().mic_status().is_none(), "never started: the button is dimmed");
+    }
+
+    #[test]
+    fn the_wrist_timer_counts_from_steamvrs_start() {
+        let mut d = DevView::default();
+        assert!(d.session_start.elapsed().as_secs() < 5);
+        d.set_session_age(std::time::Duration::from_secs(60));
+        assert!((60..65).contains(&d.session_start.elapsed().as_secs()));
     }
 }

@@ -35,6 +35,7 @@ impl Status {
 pub enum MetaValue {
     Str(String),
     List(Vec<String>),
+    Num(i64),
     Other,
 }
 
@@ -80,6 +81,20 @@ pub fn media_info(p: &Player, source: &str) -> MediaInfo {
     MediaInfo { title: p.title().to_string(), artist, source: source.to_string(), playing: p.status == Status::Playing }
 }
 
+/// The player's song for a lyrics search. Pure.
+pub fn track(p: &Player, source: &str) -> rsoverlay_core::lyricsdb::Track {
+    let i = media_info(p, source);
+    let album = match p.meta.get("xesam:album") {
+        Some(MetaValue::Str(s)) => s.clone(),
+        _ => String::new(),
+    };
+    let length = match p.meta.get("mpris:length") {
+        Some(MetaValue::Num(us)) => *us as f64 / 1e6,
+        _ => 0.0,
+    };
+    rsoverlay_core::lyricsdb::Track { title: i.title, artist: i.artist, album, source: i.source, length }
+}
+
 /// A bus name's readable form when the player has no `Identity`:
 /// `org.mpris.MediaPlayer2.chromium.instance123` -> `chromium`.
 pub fn name_from_bus(bus: &str) -> String {
@@ -97,11 +112,11 @@ pub fn method(cmd: MediaCommand) -> &'static str {
 }
 
 #[cfg(target_os = "linux")]
-pub use sys::{poll, report, send};
+pub use sys::{clock, poll, report, send};
 
 #[cfg(target_os = "linux")]
 mod sys {
-    use super::{media_info, method, name_from_bus, pick, MetaValue, Player, Status, BUS_PREFIX};
+    use super::{media_info, method, name_from_bus, track, pick, MetaValue, Player, Status, BUS_PREFIX};
     use crate::media::{MediaCommand, MediaInfo};
     use std::collections::HashMap;
     use std::sync::Mutex;
@@ -140,7 +155,19 @@ mod sys {
         match v {
             Value::Str(s) => MetaValue::Str(s.as_str().to_string()),
             Value::Array(a) => MetaValue::List(a.iter().filter_map(|e| if let Value::Str(s) = e { Some(s.as_str().to_string()) } else { None }).collect()),
-            _ => MetaValue::Other,
+            _ => num(v).map_or(MetaValue::Other, MetaValue::Num),
+        }
+    }
+
+    /// Players disagree about the type of times.
+    fn num(v: &Value) -> Option<i64> {
+        match v {
+            Value::I64(n) => Some(*n),
+            Value::U64(n) => i64::try_from(*n).ok(),
+            Value::I32(n) => Some(i64::from(*n)),
+            Value::U32(n) => Some(i64::from(*n)),
+            Value::F64(n) => Some(*n as i64),
+            _ => None,
         }
     }
 
@@ -184,6 +211,20 @@ mod sys {
         };
         let p = pick(&list)?;
         Some(media_info(p, &identity(&conn, &p.bus)))
+    }
+
+    /// The shown player's song and how far it is (s).
+    pub fn clock() -> Option<(rsoverlay_core::lyricsdb::Track, f64)> {
+        let conn = connection()?;
+        let Some(list) = players(&conn) else {
+            forget_connection();
+            return None;
+        };
+        let p = pick(&list)?;
+        let t = track(p, &identity(&conn, &p.bus));
+        // Asked for by hand: the property never announces its changes.
+        let at: OwnedValue = Proxy::new(&conn, p.bus.clone(), PATH, PROPS).ok()?.call("Get", &(PLAYER, "Position")).ok()?;
+        Some((t, num(&at)? as f64 / 1e6))
     }
 
     /// For `--linux-selftest`: every player on the bus and the one shown.
@@ -245,7 +286,8 @@ mod tests {
         if !artists.is_empty() {
             meta.insert("xesam:artist".to_string(), MetaValue::List(artists.iter().map(|s| s.to_string()).collect()));
         }
-        meta.insert("mpris:length".to_string(), MetaValue::Other);
+        meta.insert("mpris:length".to_string(), MetaValue::Num(200_500_000));
+        meta.insert("xesam:album".to_string(), MetaValue::Str("Moonlight".into()));
         Player { bus: format!("{BUS_PREFIX}{bus}"), status, meta }
     }
 
@@ -288,6 +330,15 @@ mod tests {
         assert_eq!(media_info(&p, "x").artist, "Solo");
         p.meta.insert("xesam:artist".into(), MetaValue::Other);
         assert_eq!(media_info(&p, "x").artist, "");
+    }
+
+    #[test]
+    fn a_track_for_the_lyrics_has_album_and_length() {
+        let mut p = player("spotify", Status::Playing, "Song", &["A"]);
+        let t = track(&p, "Spotify");
+        assert_eq!((t.title.as_str(), t.artist.as_str(), t.album.as_str(), t.length), ("Song", "A", "Moonlight", 200.5));
+        p.meta.insert("mpris:length".into(), MetaValue::Other);
+        assert_eq!(track(&p, "Spotify").length, 0.0);
     }
 
     #[test]

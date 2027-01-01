@@ -227,6 +227,38 @@ pub fn poll() -> Option<MediaInfo> {
     })
 }
 
+/// The current song and how far it is (s) right now, for lyrics in time
+/// with it. `None` when its player doesn't tell.
+#[cfg(windows)]
+pub fn clock() -> Option<(rsoverlay_core::lyricsdb::Track, f64)> {
+    use windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager as Mgr;
+    const TICKS: f64 = 1e7;
+    let session = Mgr::RequestAsync().ok()?.get().ok()?.GetCurrentSession().ok()?;
+    let t = session.GetTimelineProperties().ok()?;
+    let props = session.TryGetMediaPropertiesAsync().ok()?.get().ok()?;
+    let rate = session.GetPlaybackInfo().and_then(|p| p.PlaybackRate()).and_then(|r| r.Value()).ok().filter(|r| *r > 0.0).unwrap_or(1.0);
+    let track = rsoverlay_core::lyricsdb::Track {
+        title: props.Title().ok()?.to_string(),
+        artist: props.Artist().ok()?.to_string(),
+        album: props.AlbumTitle().map(|a| a.to_string()).unwrap_or_default(),
+        source: session.SourceAppUserModelId().ok()?.to_string(),
+        length: (t.EndTime().ok()?.Duration - t.StartTime().ok()?.Duration) as f64 / TICKS,
+    };
+    // The position is from when the player last said so (100 ns since 1601).
+    let said = t.LastUpdatedTime().ok()?.UniversalTime as f64 / TICKS - 11_644_473_600.0;
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs_f64();
+    let pos = t.Position().ok()?.Duration as f64 / TICKS + (now - said).max(0.0) * rate;
+    (track.length > 0.0 && pos <= track.length + 5.0).then_some((track, pos))
+}
+
+#[cfg(target_os = "linux")]
+pub use crate::mpris::clock;
+
+#[cfg(all(not(windows), not(target_os = "linux")))]
+pub fn clock() -> Option<(rsoverlay_core::lyricsdb::Track, f64)> {
+    None
+}
+
 /// Fire a transport command at whatever media app currently owns the
 /// SMTC session (Spotify, browser tab, local player, whatever). The
 /// toggle semantics for play/pause match what the media keys on your

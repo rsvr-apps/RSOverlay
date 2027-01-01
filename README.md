@@ -175,6 +175,11 @@ Build from source:
 - A smartwatch on your wrist: pick what it shows (clock, media, batteries,
   layouts, status chips for VR fps, CPU/GPU, VRAM, RAM and alerts) and
   arrange it in VR
+- Lyrics under the song, in time with it, on Windows and Linux. Turn on
+  **Look lyrics up online** in Settings › Wrist look for Spotify, YouTube
+  Music and other players that tell the system which song plays. Apple Music
+  on Windows also works without it: open the lyrics there and leave its
+  window open (not minimized)
 - Session stats, as status chips you turn on (Settings › Wrist toolbar, or
   Edit in VR): **cable turns** (how far you have physically turned since
   RSOverlay started in VR, and which way, so wired headsets know which way
@@ -241,7 +246,7 @@ Build from source:
   other readings (tap one to swap it in). A tap still types one letter.
   Punctuation right after a swiped word takes its space. Our own decoder
   (path shape against each word's ideal path, weighted by how common the
-  word is), English for now. Off in Settings › Keyboard › Swipe typing
+  word is), English for now. Turn it on in Settings › Keyboard › Swipe typing
 - Favourites: tap the star on the keyboard's bar to save the keyboard as it
   is (where it floats, its size, layout, opacity, pin, repeat and VRChat
   mode; up to five) and to switch between them later; the keyboard glides
@@ -473,8 +478,11 @@ options.
   never leaves your PC), VRChat's public status page while the VRChat
   status card or wrist chip is showing, and every 30 seconds while VRChat
   runs (nothing about you is sent; turn that off with **Tell me when
-  VRChat's servers have problems** in Settings › Notifications), and
-  Discord Rich Presence if you turn it on
+  VRChat's servers have problems** in Settings › Notifications),
+  Discord Rich Presence if you turn it on, and lrclib.net (a free lyrics
+  database) if you turn on **Look lyrics up online**: it gets the title and
+  artist of the song on your wrist. Ordinary videos in a browser aren't
+  looked up
 - Settings sync between your Steam Frame and PC stays on your local
   network (see above)
 - Updates are verified against the release's SHA-256 checksum before

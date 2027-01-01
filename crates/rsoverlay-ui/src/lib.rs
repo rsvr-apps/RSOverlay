@@ -16,6 +16,7 @@ pub mod keyboard_layout;
 pub mod laser;
 pub mod layouts_page;
 pub mod locale;
+pub mod lyrics;
 pub mod macros;
 pub mod media;
 pub mod motion;

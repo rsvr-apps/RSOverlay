@@ -868,3 +868,7 @@ VRChat has server problems	VRChat のサーバーに問題があります
 VRChat says a fix is in	VRChat が修正を適用しました
 VRChat's servers are fine again	VRChat のサーバーは復旧しました
 Its status page marks servers as failing.	ステータスページでサーバーの障害が示されています。
+Show lyrics under the song	曲の下に歌詞を表示
+Apple Music: open the lyrics there and don't minimize its window.	Apple Music：歌詞を開き、ウィンドウを最小化しないでください。
+Look lyrics up online	歌詞をオンラインで検索
+For Spotify, YouTube Music and other players. Sends the title and artist of the song to lrclib.net, a free lyrics database. Ordinary videos in a browser aren't looked up.	Spotify、YouTube Music などのプレーヤー用です。曲名とアーティスト名を無料の歌詞データベース lrclib.net に送信します。ブラウザーの通常の動画は検索しません。

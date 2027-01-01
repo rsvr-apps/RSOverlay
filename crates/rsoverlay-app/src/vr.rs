@@ -20,7 +20,7 @@ mod imp {
     use rsoverlay_notify::NotifyChannel;
     use glam::{Affine3A, Vec3A};
     use crate::vr_logic::*;
-    use rsoverlay_openvr::{pose_offset_pitch, DeviceBattery, DeviceKind, Hand, HmdMatrix34_t, OpenVr};
+    use rsoverlay_openvr::{DeviceBattery, DeviceKind, Hand, HmdMatrix34_t, OpenVr};
     use rsoverlay_ui::laser::{self, HandSample, LaserInput};
     use rsoverlay_render::GpuCtx;
     use crate::mirror_source::{fetch_icons, list_sources, GpuMirror};
@@ -122,18 +122,11 @@ mod imp {
     /// Default wrist width (100% in Settings › VR › Wrist size); was 24 cm
     /// (tester's friend: too big).
     use rsoverlay_core::config::WRIST_WIDTH_M;
-    /// Wrist mount, in the left controller's frame (−Z = pointing
-    /// direction, +Y = top of the controller, +Z = back toward the
-    /// wrist): just above the back of the hand, face pitched 60° up
-    /// toward the wearer — glance at your wrist and it's there.
-    const WRIST_OFFSET: [f32; 3] = [0.0, 0.03, 0.12];
-    const WRIST_PITCH_DEG: f32 = -60.0;
-
-    /// Summoned dashboard: 1024 × 640 pt at 2 texels/pt, 85 cm wide,
+    /// Summoned dashboard: 1024 × 698 pt at 2 texels/pt, 1.24 m wide,
     /// placed 70 cm ahead and 15 cm below eye line.
-    const DASH_TEX: (u32, u32) = (2048, 1280);
+    const DASH_TEX: (u32, u32) = (2048, 1396);
     const DASH_PPP: f32 = 2.0;
-    const DASH_WIDTH_M: f32 = 0.85;
+    const DASH_WIDTH_M: f32 = 1.24;
     const DASH_DISTANCE_M: f32 = 0.70;
     const DASH_DROP_M: f32 = -0.15;
 
@@ -185,11 +178,11 @@ mod imp {
     const TUTORIAL_TEX: (u32, u32) = (800, 540);
     const TUTORIAL_PPP: f32 = 2.0;
     const TUTORIAL_WIDTH_M: f32 = 0.50;
-    /// VR keyboard: 1024 × 400 pt at 2 texels/pt, 75 cm wide, summoned
-    /// 45 cm ahead and 40 cm below eye line, tilted up toward you.
+    /// VR keyboard: 1024 × 400 pt at 2 texels/pt, 1.08 m wide (the full
+    /// one wider), tilted up toward you.
     const KB_TEX: (u32, u32) = (2048, 800);
     const KB_PPP: f32 = 2.0;
-    const KB_WIDTH_M: f32 = 0.75;
+    const KB_WIDTH_M: f32 = 1.08;
     /// The keyboard panel's texture for a layout: the full-size keyboard
     /// is wider (keys keep their size).
     fn kb_shape(k: &rsoverlay_ui::vrkeyboard::VrKeyboard) -> (u32, u32) {
@@ -1391,6 +1384,10 @@ mod imp {
         )?;
 
         let mut dev_view = DevView::default();
+        if let Some(age) = crate::vr_logic::steamvr_age() {
+            info!("SteamVR has been up for {} min", age.as_secs() / 60);
+            dev_view.set_session_age(age);
+        }
         crate::preview::seed_dev_view(&mut dev_view, &config, &crate::preview::TestHooks::default());
         dev_view.updates.supported = crate::UPDATE_CHECKS;
         crate::preview::xso_startup(&mut dev_view);
@@ -1447,12 +1444,10 @@ mod imp {
         let mut last_battery_poll: Option<Instant> = None;
         let mut last_attach_check: Option<Instant> = None;
         let mut wrist_parent: Option<u32> = None;
-        let mut wrist_on: Hand = Hand::Left;
+        let mut wrist_on = if dev_view.vr_left_handed { Hand::Right } else { Hand::Left };
         // Wrist pose relative to its controller; grabbing the wrist edits it.
-        let mut wrist_rel = {
-            let [x, y, z] = WRIST_OFFSET;
-            to_affine(&pose_offset_pitch(x, y, z, WRIST_PITCH_DEG))
-        };
+        // A saved one is for the hand it's on.
+        let mut wrist_rel = crate::vr_logic::wrist_mount(dev_view.vr_left_handed);
         let mut dash_pose: Option<Affine3A> = None;
         // Dashboard docked to a device (head / hand): (device, pose in its
         // space). The compositor carries it; `dash_pose` follows each frame.
@@ -1867,8 +1862,7 @@ mod imp {
                 wrist_on = want_hand;
                 wrist_parent = None;
                 last_attach_check = None;
-                // Mirror the mount across the controller's YZ plane.
-                wrist_rel.translation.x = -wrist_rel.translation.x;
+                wrist_rel = crate::vr_logic::other_hand(&wrist_rel);
             }
             if last_attach_check.is_none_or(|t| t.elapsed() >= ATTACH_POLL) {
                 last_attach_check = Some(Instant::now());

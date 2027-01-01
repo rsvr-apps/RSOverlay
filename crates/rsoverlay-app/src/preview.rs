@@ -173,6 +173,8 @@ pub fn seed_dev_view(
     dev.mic_cfg = cfg.mic.clone();
     dev.audio_cfg = cfg.audio.clone();
     dev.media_theme = cfg.vr.media_theme;
+    dev.wrist_lyrics = cfg.vr.wrist_lyrics;
+    dev.lyrics_online = cfg.vr.lyrics_online;
     dev.wrist_expanded = cfg.vr.wrist_expanded;
     dev.wrist_compact = compact;
     dev.wrist_full_hidden = cfg.vr.wrist_full_hidden;
@@ -451,6 +453,8 @@ pub fn config_from_dev_view(
         wrist_buttons: dev.wrist_buttons,
         wrist_actions_rev: 4,
         media_theme: dev.media_theme,
+        wrist_lyrics: dev.wrist_lyrics,
+        lyrics_online: dev.lyrics_online,
         wrist_expanded: dev.wrist_expanded,
         wrist_compact: dev.wrist_compact,
         wrist_full_hidden: dev.wrist_full_hidden,
@@ -1717,6 +1721,8 @@ mod config_roundtrip_tests {
         v.scroll_speed = 2.0;
         v.wrist_buttons = 0x15;
         v.media_theme = false;
+        v.wrist_lyrics = false;
+        v.lyrics_online = true;
         v.wrist_expanded = true;
         v.wrist_compact = 0x1_0105;
         v.keyboard_opacity = 0.7;

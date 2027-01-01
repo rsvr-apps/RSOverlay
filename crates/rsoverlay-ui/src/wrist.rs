@@ -111,6 +111,8 @@ pub struct WristData<'a> {
     pub title: Option<&'a str>,
     pub artist: Option<&'a str>,
     pub playing: bool,
+    /// The line being sung and the next, when the player shows them.
+    pub lyrics: Option<&'a crate::lyrics::Lyrics>,
     pub session_secs: u64,
     pub slot: usize,
     pub slot_filled: bool,
@@ -221,6 +223,116 @@ const TWIST_WARN_TURNS: f32 = 2.0;
 const MORE_KEY: usize = compact::ACTIONS;
 /// Battery devices per wrist row.
 const DEVICES_PER_ROW: usize = 3;
+
+/// Room for the lyrics: the line being sung and the next ones.
+const LYRICS_H: f32 = 88.0;
+/// A lyric row (pt).
+const LYRIC_ROW: f32 = 25.0;
+/// Lines roll up into place this long (s).
+const LYRIC_ROLL: f32 = 0.55;
+/// Letters the edge of the fill is soft over.
+const FILL_EDGE: f32 = 7.0;
+
+/// The line shown last, and when it began (egui time).
+#[derive(Clone, Copy)]
+struct Sung {
+    index: usize,
+    began: f64,
+    /// When it rolled in; long ago if it was just there.
+    rolled: f64,
+}
+
+/// How bright a line to come is, `y` rows below the sung line's place.
+fn lyric_light(y: f32) -> f32 {
+    (0.5 - 0.17 * (y - 1.0).max(0.0)).clamp(0.0, 0.5)
+}
+
+/// How far letter `i` of `n` is filled when `t` of the line is sung: the
+/// fill sweeps over them with a soft edge.
+fn letter_fill(i: usize, n: usize, t: f32) -> f32 {
+    let x = ((t * (n as f32 + FILL_EDGE) - i as f32) / FILL_EDGE).clamp(0.0, 1.0);
+    x * x * (3.0 - 2.0 * x)
+}
+
+/// Lyrics that roll up line by line; the sung one fills up as it goes.
+fn lyric_lines(ui: &egui::Ui, r: egui::Rect, l: &crate::lyrics::Lyrics) {
+    let ctx = ui.ctx();
+    let time = ctx.input(|i| i.time);
+    let id = ui.id().with("lyric-sung");
+    let sung = match ctx.data(|d| d.get_temp::<Sung>(id)) {
+        // Paused or moved within the line: the fill follows.
+        Some(s) if s.index == l.index && ((time - s.began) as f32 - l.into).abs() > 0.5 => {
+            let s = Sung { began: time - f64::from(l.into), ..s };
+            ctx.data_mut(|d| d.insert_temp(id, s));
+            s
+        }
+        Some(s) if s.index == l.index => s,
+        // Only the next line rolls in; a jump just shows the new place.
+        old => {
+            let rolls = old.is_some_and(|o| o.index + 1 == l.index);
+            let s = Sung { index: l.index, began: time - f64::from(l.into), rolled: if rolls { time } else { f64::NEG_INFINITY } };
+            ctx.data_mut(|d| d.insert_temp(id, s));
+            s
+        }
+    };
+    let roll = if sung.rolled.is_finite() { 1.0 - motion::progress(ctx, sung.rolled, LYRIC_ROLL) } else { 0.0 };
+    let done = if !l.sure || motion::reduced() { 1.0 } else { ((time - sung.began) as f32 / l.lasts.max(0.1)).clamp(0.0, 1.0) };
+    if done < 1.0 {
+        // Smooth enough for a slow sweep, at half the headset's rate.
+        ctx.request_repaint_after(std::time::Duration::from_millis(20));
+    }
+    // Every line is laid out the same wherever it is, so none reflows
+    // while rolling: up to two rows, then "…".
+    let bright = theme::fg_primary();
+    let lay = |text: &str, color: &dyn Fn(usize, usize) -> egui::Color32| {
+        // A pause in the singing comes as an empty line.
+        let text = if text.is_empty() { "♪" } else { text };
+        let n = text.chars().count();
+        let wrap = egui::text::TextWrapping { max_width: r.width(), max_rows: 2, ..Default::default() };
+        let mut job = egui::text::LayoutJob { wrap, ..Default::default() };
+        // Letters of one colour go in together.
+        let (mut run, mut run_color) = (String::new(), color(0, n));
+        let format = |c| egui::TextFormat { line_height: Some(LYRIC_ROW - 4.0), ..egui::TextFormat::simple(theme::medium(theme::SIZE_BODY + 2.0), c) };
+        for (i, ch) in text.chars().enumerate() {
+            let c = color(i, n);
+            if c != run_color {
+                job.append(&std::mem::take(&mut run), 0.0, format(run_color));
+                run_color = c;
+            }
+            run.push(ch);
+        }
+        job.append(&run, 0.0, format(run_color));
+        ui.fonts(|f| f.layout_job(job))
+    };
+    let p = ui.painter_at(r);
+    let gap = 4.0;
+    // The sung line: dim letters that light up.
+    let base = if l.sure { 0.5 } else { 0.7 };
+    let now = lay(&l.now, &|i, n| if l.sure { bright.gamma_multiply(base + (1.0 - base) * letter_fill(i, n, done)) } else { bright.gamma_multiply(base) });
+    let plain = |t: &str, light: f32| lay(t, &|_, _| bright.gamma_multiply(light));
+    let prev_h = if l.index > 0 { plain(&l.prev, 0.5).size().y + gap } else { LYRIC_ROW };
+    let y = roll * prev_h;
+    if roll > 0.0 && l.index > 0 {
+        // The last line leaves through the top, going out.
+        p.galley(egui::pos2(r.left(), r.top() + y - prev_h), plain(&l.prev, roll), bright);
+    }
+    let mut at = y + now.size().y + gap;
+    p.galley(egui::pos2(r.left(), r.top() + y), now, bright);
+    for t in [&l.next, &l.after] {
+        if t.is_empty() {
+            at += LYRIC_ROW;
+            continue;
+        }
+        let h = plain(t, 0.5).size().y;
+        // Fades out towards the bottom edge instead of being cut by it.
+        let room = ((r.height() - at - h) / 4.0 + 1.0).clamp(0.0, 1.0);
+        let light = lyric_light(at / LYRIC_ROW) * room;
+        if light > 0.01 {
+            p.galley(egui::pos2(r.left(), r.top() + at), plain(t, light), bright);
+        }
+        at += h + gap;
+    }
+}
 
 /// A new row fades in while dropping this far (pt)...
 const ROW_DROP: f32 = 14.0;
@@ -430,9 +542,12 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         // Editing with nothing playing: a stand-in so Media can be toggled.
         let title = d.title.filter(|_| has(compact::MEDIA)).or(d.editing.then_some(tr("Media · shows while something plays")));
         let top_h = if show_clock || show_views { 108.0 } else { 8.0 };
+        let lyrics = d.lyrics.filter(|_| title.is_some() && !d.editing);
         let media_h = if title.is_some() { 56.0 } else { 0.0 };
+        // Grows and shrinks smoothly as lyrics come and go.
+        let lyrics_h = LYRICS_H * motion::toggle(ui.ctx(), ui.id().with("wrist-lyrics"), lyrics.is_some(), motion::MEDIUM);
         if show_clock || show_views || title.is_some() {
-        let r3 = rows.next(ui, "clock", top_h + media_h, full.width() * 0.12);
+        let r3 = rows.next(ui, "clock", top_h + media_h + lyrics_h, full.width() * 0.12);
         slab(ui, r3, accent);
         if let Some((img, dim)) = d.background {
             let r = r3.shrink(1.0);
@@ -479,7 +594,7 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
         }
         }
         if let Some(title) = title {
-            let m = egui::Rect::from_min_max(egui::pos2(r3.left() + 10.0, r3.top() + top_h), egui::pos2(r3.right() - 10.0, r3.bottom() - 8.0));
+            let m = egui::Rect::from_min_max(egui::pos2(r3.left() + 10.0, r3.top() + top_h), egui::pos2(r3.right() - 10.0, r3.bottom() - lyrics_h - 8.0));
             // Translucent over a background (the cover's wash shows
             // through), solid on plain black.
             let card = if d.background.is_some() { theme::scrim(95) } else { theme::bg_card() };
@@ -528,6 +643,10 @@ pub fn show(ctx: &egui::Context, d: &WristData) -> WristAction {
                 if clicked {
                     crate::media::send(cmd);
                 }
+            }
+            if let Some(l) = lyrics {
+                let r = egui::Rect::from_min_max(egui::pos2(m.left() + 14.0, m.bottom() + 4.0), egui::pos2(m.right() - 14.0, r3.bottom() - 8.0));
+                lyric_lines(ui, r, l);
             }
         }
 
@@ -992,6 +1111,7 @@ mod tests {
             title: None,
             artist: None,
             playing: false,
+            lyrics: None,
             session_secs: 0,
             slot: 0,
             slot_filled: false,
@@ -1017,6 +1137,21 @@ mod tests {
             unread,
             mic: None,
         }
+    }
+
+    #[test]
+    fn the_lyric_fill_sweeps_from_the_first_letter_to_the_last() {
+        let n = 30;
+        assert!((0..n).all(|i| letter_fill(i, n, 0.0) == 0.0));
+        assert!((0..n).all(|i| letter_fill(i, n, 1.0) == 1.0));
+        let half: Vec<f32> = (0..n).map(|i| letter_fill(i, n, 0.5)).collect();
+        assert!(half[0] == 1.0 && half[n - 1] == 0.0 && half.windows(2).all(|w| w[0] >= w[1]), "{half:?}");
+    }
+
+    #[test]
+    fn lyric_lines_dim_with_distance() {
+        assert!(lyric_light(1.0) > lyric_light(2.0) && lyric_light(2.0) > lyric_light(3.0));
+        assert_eq!(lyric_light(1.0), lyric_light(0.3), "no jump as the next line becomes the sung one");
     }
 
     #[test]

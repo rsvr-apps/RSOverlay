@@ -8,6 +8,7 @@ pub mod headset;
 pub mod kbfav;
 pub mod layouts;
 pub mod os_theme;
+pub mod lyricsdb;
 pub mod panel;
 pub mod perf;
 pub mod perflog;

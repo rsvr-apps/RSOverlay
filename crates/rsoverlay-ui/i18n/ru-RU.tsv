@@ -868,3 +868,7 @@ VRChat has server problems	У VRChat проблемы с серверами
 VRChat says a fix is in	VRChat сообщает об исправлении
 VRChat's servers are fine again	Серверы VRChat снова в порядке
 Its status page marks servers as failing.	Страница состояния отмечает сбой серверов.
+Show lyrics under the song	Показывать текст под песней
+Apple Music: open the lyrics there and don't minimize its window.	Apple Music: откройте там текст песни и не сворачивайте окно.
+Look lyrics up online	Искать тексты в интернете
+For Spotify, YouTube Music and other players. Sends the title and artist of the song to lrclib.net, a free lyrics database. Ordinary videos in a browser aren't looked up.	Для Spotify, YouTube Music и других плееров. Отправляет название и исполнителя песни на lrclib.net, в бесплатную базу текстов. Обычные видео в браузере не ищутся.

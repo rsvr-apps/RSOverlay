@@ -97,6 +97,11 @@ pub struct VrCfg {
     pub wrist_actions_rev: u8,
     /// Accent follows album art while music plays.
     pub media_theme: bool,
+    /// The playing song's lyrics on the wrist, when its player shows them.
+    pub wrist_lyrics: bool,
+    /// ...also looked up online (sends song names to lrclib.net): only if
+    /// turned on.
+    pub lyrics_online: bool,
     /// Wrist shows its full set (layouts, devices, views), not the
     /// compact one.
     pub wrist_expanded: bool,
@@ -272,6 +277,26 @@ pub const WRIST_WIDTH_M: f32 = 0.18;
 /// (every session saved its width), so it reads as the new default.
 pub const OLD_WRIST_WIDTH_M: f32 = 0.24;
 
+impl Default for VrState {
+    fn default() -> Self {
+        Self {
+            wrist_pose: None,
+            wrist_width: None,
+            kb_pinned: false,
+            kb_auto_repeat: false,
+            kb_full: true,
+            kb_minimal: false,
+            kb_hide_numpad: false,
+            kb_vrchat: false,
+            dash_pinned: false,
+            dash_pose: None,
+            dash_width: None,
+            dash_shape: None,
+            kb_width: None,
+        }
+    }
+}
+
 impl VrState {
     /// Wrist size as a share of the default (Settings › VR › Wrist size).
     pub fn wrist_scale(&self) -> f32 {
@@ -349,7 +374,7 @@ pub enum SizeKeep {
     Width,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct VrState {
     /// Wrist pose relative to its controller (row-major 3×4) after the
@@ -695,14 +720,14 @@ pub fn sounds_dir() -> std::path::PathBuf {
     Config::default_path().with_file_name("sounds")
 }
 
-/// Compact wrist default: the four everyday actions + clock (with the
-/// session timer), media and device batteries (battery is the
-/// most-glanced wrist readout after time).
-pub const DEFAULT_WRIST_COMPACT: u32 = 0x0F | (1 << 8) | (1 << 9) | (1 << 10) | (1 << 13) | (1 << 20);
+/// Compact wrist default (the owner's own): the four everyday actions +
+/// Windows, clock with the session timer, media, device batteries, and the
+/// CPU / GPU, RAM, VRAM, distance walked and VRChat status chips.
+pub const DEFAULT_WRIST_COMPACT: u32 = 0x0F | (1 << 8) | (1 << 9) | (1 << 10) | (1 << 13) | (1 << 14) | (1 << 15) | (1 << 17) | (1 << 20) | (1 << 29) | (1 << 31);
 
 impl Default for VrCfg {
     fn default() -> Self {
-        Self { left_handed: false, clip_angle: 60.0, wrist_opacity: 1.0, run_as_admin: false, ui_scale: 1.0, show_lasers: true, laser_angle: 0.0, cursor_smoothing: 0.0, scroll_speed: 1.0, wrist_buttons: 0x33F, wrist_actions_rev: 4, media_theme: true, wrist_expanded: false, wrist_compact: DEFAULT_WRIST_COMPACT, wrist_full_hidden: 0, keyboard_opacity: 1.0, typing_sounds: false, typing_volume: 0.4, word_suggestions: true, swipe_typing: true, typing_outline: true, sound_pack: String::new(), long_press: false, long_press_s: 0.6, double_click_s: 0.4, haptics: 1.0, grab_smoothing: 0.3, mouse_follows_laser: true, window_touch: false, block_game_input: false, steamvr_laser: false, click_point: 0.7, autohide_toolbars: false, edge_resize: true, window_snap: true, hidden_apps: Vec::new(), restore_session: true, perf_log: false, hide_wrist: false, startup_card: true, hide_with_steamvr_dashboard: true, windows_follow_dashboard: true, grab_tilt: false, stick_axis_lock: true, pointer_size: 1.0, render_scale: 1.0, background_fps: 5.0, size_keep: SizeKeep::Auto, voice_model: VoiceModel::Fast, voice_mic: String::new(), voice_mute_vrchat: true, voice_compute: VoiceCompute::Gpu }
+        Self { left_handed: false, clip_angle: 60.0, wrist_opacity: 1.0, run_as_admin: false, ui_scale: 1.0, show_lasers: true, laser_angle: 0.0, cursor_smoothing: 0.85, scroll_speed: 1.0, wrist_buttons: 0x33F, wrist_actions_rev: 4, media_theme: true, wrist_lyrics: true, lyrics_online: false, wrist_expanded: false, wrist_compact: DEFAULT_WRIST_COMPACT, wrist_full_hidden: 0, keyboard_opacity: 1.0, typing_sounds: false, typing_volume: 0.4, word_suggestions: true, swipe_typing: false, typing_outline: false, sound_pack: String::new(), long_press: false, long_press_s: 0.6, double_click_s: 0.4, haptics: 1.0, grab_smoothing: 0.3, mouse_follows_laser: true, window_touch: false, block_game_input: false, steamvr_laser: false, click_point: 0.7, autohide_toolbars: false, edge_resize: true, window_snap: true, hidden_apps: Vec::new(), restore_session: true, perf_log: false, hide_wrist: false, startup_card: true, hide_with_steamvr_dashboard: true, windows_follow_dashboard: true, grab_tilt: false, stick_axis_lock: true, pointer_size: 1.0, render_scale: 1.0, background_fps: 5.0, size_keep: SizeKeep::Auto, voice_model: VoiceModel::Fast, voice_mic: String::new(), voice_mute_vrchat: true, voice_compute: VoiceCompute::Gpu }
     }
 }
 
@@ -1158,6 +1183,17 @@ mod wrist_rev_tests {
         let old: super::VrCfg = toml::from_str("wrist_buttons = 127").unwrap();
         assert_eq!(old.wrist_actions_rev, 0);
         assert_eq!(super::VrCfg::default().wrist_actions_rev, 4);
+    }
+
+    /// The defaults are the owner's own setup (2027-01-01).
+    #[test]
+    fn a_fresh_install_starts_with_the_owners_setup() {
+        let c = super::Config::default();
+        assert_eq!(c.vr.wrist_compact, 0xA012_E70F);
+        assert_eq!(c.vr.cursor_smoothing, 0.85);
+        assert!(c.vr_state.kb_full && !c.vr.swipe_typing && !c.vr.typing_outline);
+        // Not copied: one shows others what you do, one stops animations.
+        assert!(!c.appearance.discord_presence && !c.appearance.reduce_motion);
     }
 }
 

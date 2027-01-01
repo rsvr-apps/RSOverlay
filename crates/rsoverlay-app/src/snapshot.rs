@@ -84,6 +84,10 @@ pub fn settings_cards(dir: &Path, config: &rsoverlay_core::Config) -> Result<()>
     if std::env::var_os("RSO_WAITING_PANEL").is_some() {
         waiting_panel(&gpu, &dir.join("waiting-panel.png"))?;
     }
+    // RSO_LYRICS=1: lyrics on the wrist, one picture every 50 ms.
+    if std::env::var_os("RSO_LYRICS").is_some() {
+        lyrics_frames(&gpu, dir)?;
+    }
     // RSO_TOAST_FRAMES=1: a notification arriving and leaving on the VR
     // toast panel, one picture every 50 ms.
     if std::env::var_os("RSO_TOAST_FRAMES").is_some() {
@@ -529,6 +533,41 @@ fn toast_frames(gpu: &GpuCtx, dir: &Path) -> Result<()> {
         };
         panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| dev.toasts_ui(ctx));
         crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("toast-{i:02}.png")))?;
+    }
+    Ok(())
+}
+
+/// `RSO_LYRICS`: the wrist with made-up lyrics, a line change frame by frame.
+fn lyrics_frames(gpu: &GpuCtx, dir: &Path) -> Result<()> {
+    use rsoverlay_ui::lyrics::Lyrics;
+    const W: (u32, u32) = (1200, 1300);
+    const LINES: [&str; 5] = [
+        "Put the kettle on, the moon is late",
+        "I left my shadow at the garden gate",
+        "",
+        "And every lamp along the road to you hums a little tune it never really knew",
+        "So hum it with me",
+    ];
+    let mut dev = DevView::default();
+    dev.set_demo_media("Paper Lanterns", "The Example Band");
+    dev.set_demo_art();
+    let target = OverlayTarget::new(gpu, W.0, W.1);
+    let mut panel = EguiPanel::new(&gpu.device, target.format, W.0, W.1);
+    panel.set_pixels_per_point(2.0);
+    for i in 0..260 {
+        let n = i / 52;
+        let line = |n: usize| LINES.get(n).copied().unwrap_or_default().to_owned();
+        let prev = if n > 0 { line(n - 1) } else { String::new() };
+        dev.set_demo_lyrics(Some(Lyrics { prev, now: line(n), next: line(n + 1), after: line(n + 2), index: n, sure: true, into: 0.0, lasts: 2.2 }));
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))),
+            time: Some(i as f64 * 0.05),
+            ..Default::default()
+        };
+        panel.render(&gpu.device, &gpu.queue, &target.view, raw, |ctx| {
+            dev.wrist_ui(ctx);
+        });
+        crate::preview::save_surface_as_png(gpu, &target.texture, W.0, W.1, &dir.join(format!("lyrics-{i:03}.png")))?;
     }
     Ok(())
 }
