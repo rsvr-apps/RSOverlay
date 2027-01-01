@@ -1094,7 +1094,7 @@ impl DevView {
     pub fn set_batteries(&mut self, readings: Vec<BatteryReading>) {
         // Hidden devices don't alert (still tracked for estimates / OSC).
         let shown: Vec<BatteryReading> = readings.iter().filter(|r| !self.battery_hidden.contains(&r.label)).cloned().collect();
-        for mut n in self.low_battery.update(&shown, self.battery_warn_pct) {
+        for mut n in self.low_battery.check(&shown, self.battery_warn_pct, |r| self.battery_est.empty_at(r)) {
             if self.battery_sound {
                 self.pending_sounds.push(DueSound { kind: rsoverlay_audio::alerts::AlertKind::LowBattery, volume: 1.0, choice: None });
             }

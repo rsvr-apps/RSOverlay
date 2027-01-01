@@ -503,19 +503,32 @@ fn new_year(gpu: &GpuCtx, dev: &mut DevView, dir: &Path) -> Result<()> {
     Ok(())
 }
 
-/// A window panel waiting for its window ("Waiting for Discord to open").
-fn toast_frames(gpu: &GpuCtx, dir: &Path) -> Result<()> {
-    const W: (u32, u32) = (1200, 800);
-    let mut dev = DevView::default();
-    dev.toasts_external = true;
+fn demo_toast() -> rsoverlay_notify::Notification {
     // `RSO_TOAST_FRAMES=vrchat`: VRChat reporting a problem.
-    dev.push_notification(if std::env::var("RSO_TOAST_FRAMES").is_ok_and(|v| v == "vrchat") {
+    if std::env::var("RSO_TOAST_FRAMES").is_ok_and(|v| v == "vrchat") {
         use rsoverlay_core::vrcstatus::{Incident, Level, News};
         let incident = Incident { name: "API Performance Issues".into(), update: "We're aware of and are investigating degraded performance and instability of our API systems.".into(), ..Default::default() };
         rsoverlay_ui::vrchat_status::toast(&News::Problem { level: Level::Issues, incident })
     } else {
         rsoverlay_notify::Notification { title: "World invite".into(), content: "A friend invited you to a world".into(), source_app: "VRCX".into(), timeout: 1.0, ..Default::default() }
-    });
+    }
+}
+
+/// A window panel waiting for its window ("Waiting for Discord to open").
+fn toast_frames(gpu: &GpuCtx, dir: &Path) -> Result<()> {
+    const W: (u32, u32) = (1200, 800);
+    let mut dev = DevView::default();
+    dev.toasts_external = true;
+    // `RSO_TOAST_FRAMES=battery`: a controller that gives out at 15 %.
+    if std::env::var("RSO_TOAST_FRAMES").is_ok_and(|v| v == "battery") {
+        use rsoverlay_ui::battery::BatteryReading;
+        dev.restore_battery_history("#empty\tdemo\t0.15\n", 0.0);
+        let at = |f| vec![BatteryReading { id: 1, label: "Left hand".into(), serial: "demo".into(), fraction: f, ..Default::default() }];
+        dev.set_batteries(at(0.32));
+        dev.set_batteries(at(0.31));
+    } else {
+        dev.push_notification(demo_toast());
+    }
     let mut panel: Option<EguiPanel> = None;
     let t0 = std::time::Instant::now();
     for i in 0..34 {

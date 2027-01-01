@@ -863,6 +863,7 @@ white
 ws bind
 {0} battery low
 {0} widget
+{0}% left, turns off at about {1}%
 {0}: {1}. {2}. Mode and sounds: Settings > Microphone
 ~{0} left
 ★ startup

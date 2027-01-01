@@ -870,3 +870,4 @@ VRChat's servers are fine again	VRChat 服务器已恢复正常
 Its status page marks servers as failing.	其状态页面显示服务器故障。
 Show lyrics under the song	在歌曲下方显示歌词
 Looks songs up at lrclib.net, a free lyrics database: it gets the title and artist. Ordinary videos in a browser aren't looked up.	在免费歌词数据库 lrclib.net 中查找歌曲：会发送歌曲的标题和歌手。不会查找浏览器中的普通视频。
+{0}% left, turns off at about {1}%	剩余 {0}%，约 {1}% 时会关机

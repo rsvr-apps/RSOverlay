@@ -870,3 +870,4 @@ VRChat's servers are fine again	VRChats Server laufen wieder
 Its status page marks servers as failing.	Die Statusseite markiert Server als gestört.
 Show lyrics under the song	Songtext unter dem Lied anzeigen
 Looks songs up at lrclib.net, a free lyrics database: it gets the title and artist. Ordinary videos in a browser aren't looked up.	Sucht Lieder auf lrclib.net, einer freien Songtext-Datenbank: Sie erhält Titel und Interpret. Gewöhnliche Videos im Browser werden nicht gesucht.
+{0}% left, turns off at about {1}%	Noch {0} %, schaltet sich bei etwa {1} % ab

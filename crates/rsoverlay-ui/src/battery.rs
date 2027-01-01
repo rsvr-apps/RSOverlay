@@ -77,6 +77,9 @@ pub struct BatteryEstimator {
     /// Device ([`save_key`]) → (kind, drain as fraction per second) it
     /// last showed over a long enough stretch.
     rates: std::collections::HashMap<String, (String, f64)>,
+    /// Device ([`save_key`]) → the level it turns itself off at, for a
+    /// battery that gives out early (see [`Self::learn_empty`]).
+    empties: std::collections::HashMap<String, f32>,
     /// Device key → (charging, samples as seconds-ago) from the last
     /// run, waiting for that device to show up (see [`Self::restore`]).
     carried: std::collections::HashMap<String, (bool, Vec<(f64, f32)>)>,
@@ -90,6 +93,15 @@ struct Hist {
     flip: Option<(bool, f64)>,
     seen: f64,
     kind: String,
+    /// [`save_key`] and the last level, for when it's gone.
+    saved_as: String,
+    level: f32,
+    /// Gone long enough to be off, not just out of radio contact.
+    off: bool,
+    /// Turned back on after that, at.
+    back: Option<f64>,
+    /// At or below its learned empty level since.
+    under: Option<f64>,
 }
 
 /// Both controllers of a pair are one kind; anything else is its own.
@@ -137,6 +149,15 @@ pub const KEEP_MISSING_S: f64 = 15.0 * 60.0;
 /// A drain rate is remembered once seen over this long.
 pub const RATE_MIN_SPAN_S: f64 = 10.0 * 60.0;
 
+/// Gone this long it turned off; radio dropouts are shorter.
+pub const OFF_AFTER_S: f64 = 12.0;
+/// Off again this soon after it was turned back on: the battery gave out.
+pub const GIVES_OUT_S: f64 = 180.0;
+/// Only a battery this low can be giving out.
+pub const GIVES_OUT_BELOW: f32 = 0.30;
+/// Still running this long at its learned empty level: that was wrong.
+pub const UNLEARN_S: f64 = 10.0 * 60.0;
+
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct Estimate {
     /// Seconds until empty (discharging) or full (charging).
@@ -163,6 +184,19 @@ impl BatteryEstimator {
             let h = self.hist.get_mut(&key).expect("inserted above");
             h.seen = now_s;
             h.kind = kind(&r.label);
+            save_key(r).clone_into(&mut h.saved_as);
+            h.level = r.fraction;
+            if std::mem::take(&mut h.off) {
+                h.back = Some(now_s);
+            }
+            if !r.charging && self.empties.get(save_key(r)).is_some_and(|e| r.fraction <= *e) {
+                if now_s - *h.under.get_or_insert(now_s) >= UNLEARN_S {
+                    self.empties.remove(save_key(r));
+                    h.under = None;
+                }
+            } else {
+                h.under = None;
+            }
             if h.charging == r.charging {
                 h.flip = None;
             } else {
@@ -196,13 +230,40 @@ impl BatteryEstimator {
                 }
             }
         }
+        self.learn_empty(now_s);
         self.hist.retain(|_, h| now_s - h.seen <= KEEP_MISSING_S);
+    }
+
+    /// An ageing battery gives out long before 0 % (owner: a controller
+    /// that turned itself off at 15 %, with "1h 05m left"). Turned back
+    /// on, it's off again within a minute or two: that is the sign. Being
+    /// off once isn't, you may have turned it off.
+    fn learn_empty(&mut self, now_s: f64) {
+        let gone: Vec<String> = self.hist.iter().filter(|(_, h)| !h.off && now_s - h.seen >= OFF_AFTER_S).map(|(k, _)| k.clone()).collect();
+        for key in &gone {
+            let Some(h) = self.hist.get_mut(key) else { continue };
+            h.off = true;
+            h.under = None;
+            let gave_out = h.back.take().is_some_and(|b| h.seen - b <= GIVES_OUT_S);
+            // Several at once: SteamVR turned them off.
+            if gave_out && gone.len() == 1 && !h.charging && h.level > 0.0 && h.level <= GIVES_OUT_BELOW {
+                tracing::info!("battery: {} gives out at {}%", h.saved_as, pct(h.level));
+                self.empties.insert(h.saved_as.clone(), h.level);
+            }
+        }
+    }
+
+    /// The level `r` turns itself off at: 0 unless it was seen giving out
+    /// earlier.
+    pub fn empty_at(&self, r: &BatteryReading) -> f32 {
+        self.empties.get(save_key(r)).copied().unwrap_or(0.0)
     }
 
     /// The history as text, to carry it across a restart: one device per
     /// line, `key<TAB>charging<TAB>secs_ago:fraction ...` (key: serial,
     /// else label; a label several devices share is left out), then each
-    /// remembered rate as `#rate<TAB>key<TAB>kind<TAB>fraction_per_s`.
+    /// remembered rate as `#rate<TAB>key<TAB>kind<TAB>fraction_per_s` and
+    /// learned empty level as `#empty<TAB>key<TAB>fraction`.
     pub fn save(&self, now_s: f64, readings: &[BatteryReading]) -> String {
         let mut out = String::new();
         for r in readings {
@@ -222,6 +283,11 @@ impl BatteryEstimator {
         for (key, (kd, rate)) in rates {
             out += &format!("#rate\t{key}\t{kd}\t{rate:e}\n");
         }
+        let mut empties: Vec<_> = self.empties.iter().filter(|(k, _)| !k.contains(['\t', '\n'])).collect();
+        empties.sort_by(|a, b| a.0.cmp(b.0));
+        for (key, level) in empties {
+            out += &format!("#empty\t{key}\t{level:.4}\n");
+        }
         out
     }
 
@@ -236,6 +302,12 @@ impl BatteryEstimator {
                     if rate.is_finite() && rate > 0.0 {
                         self.rates.insert(key.to_owned(), (kd.to_owned(), rate));
                     }
+                }
+                continue;
+            }
+            if let Some((key, level)) = line.strip_prefix("#empty\t").and_then(|l| l.split_once('\t')) {
+                if let Some(level) = level.trim().parse::<f32>().ok().filter(|l| *l > 0.0 && *l <= GIVES_OUT_BELOW) {
+                    self.empties.insert(key.to_owned(), level);
                 }
                 continue;
             }
@@ -270,7 +342,8 @@ impl BatteryEstimator {
         if h.flip.is_some() {
             return None;
         }
-        if let Some(e) = own(h, r) {
+        let left = f64::from((r.fraction - self.empty_at(r)).max(0.0));
+        if let Some(e) = own(h, r, left) {
             return Some(e);
         }
         if h.charging {
@@ -287,12 +360,13 @@ impl BatteryEstimator {
         let rate = twin
             .or_else(|| self.rates.get(save_key(r)).map(|(_, rate)| *rate))
             .or_else(|| self.rates.values().find(|(kd, _)| *kd == h.kind).map(|(_, rate)| *rate))?;
-        let secs = f64::from(r.fraction) / rate;
+        let secs = left / rate;
         (secs.is_finite() && secs < 48.0 * 3600.0).then_some(Estimate { secs, charging: false })
     }
 }
 
-fn own(h: &Hist, r: &BatteryReading) -> Option<Estimate> {
+/// `left`: the charge it can still use.
+fn own(h: &Hist, r: &BatteryReading, left: f64) -> Option<Estimate> {
     let (slope, charging) = slope(h)?;
     let secs = if charging {
         if slope <= 0.0 {
@@ -303,7 +377,7 @@ fn own(h: &Hist, r: &BatteryReading) -> Option<Estimate> {
         if slope >= 0.0 {
             return None;
         }
-        f64::from(r.fraction) / -slope
+        left / -slope
     };
     (secs.is_finite() && secs < 48.0 * 3600.0).then_some(Estimate { secs, charging })
 }
@@ -402,20 +476,33 @@ pub struct LowBatteryWatch {
 }
 
 impl LowBatteryWatch {
-    pub fn update(&mut self, readings: &[BatteryReading], warn_pct: u8) -> Vec<Notification> {
+    #[cfg(test)]
+    fn update(&mut self, readings: &[BatteryReading], warn_pct: u8) -> Vec<Notification> {
+        self.check(readings, warn_pct, |_| 0.0)
+    }
+
+    /// `empty_at`: the level a device turns itself off at. The warning
+    /// counts from there, so it comes as long before as on a good battery.
+    pub fn check(&mut self, readings: &[BatteryReading], warn_pct: u8, empty_at: impl Fn(&BatteryReading) -> f32) -> Vec<Notification> {
         let warn = f32::from(warn_pct) / 100.0;
         let rearm = f32::from(warn_pct.saturating_add(REARM_MARGIN_PCT)) / 100.0;
         let mut out = Vec::new();
         for r in readings.iter().filter(|r| !r.unknown) {
             let Some(bit) = 1u64.checked_shl(r.id) else { continue };
             let armed = self.alerted & bit == 0;
-            if r.charging || r.fraction >= rearm {
+            let empty = empty_at(r);
+            let usable = if empty > 0.0 { (r.fraction - empty) / (1.0 - empty) } else { r.fraction };
+            if r.charging || usable >= rearm {
                 self.alerted &= !bit;
-            } else if armed && r.fraction < warn {
+            } else if armed && usable < warn {
                 self.alerted |= bit;
                 out.push(Notification {
                     title: tf("{0} battery low", &[&tr(&r.label)]),
-                    content: format!("{}% remaining", pct(r.fraction)),
+                    content: if empty > 0.0 {
+                        tf("{0}% left, turns off at about {1}%", &[&pct(r.fraction), &pct(empty)])
+                    } else {
+                        format!("{}% remaining", pct(r.fraction))
+                    },
                     timeout: 6.0,
                     ..Default::default()
                 });
@@ -932,6 +1019,81 @@ mod tests {
         }
         assert!(e.estimate(&t).is_none(), "borrowed a sibling's rate");
         assert!(LowBatteryWatch::default().update(std::slice::from_ref(&t), 20).is_empty());
+    }
+
+    fn left_hand(f: f32) -> BatteryReading {
+        BatteryReading { id: 2, label: "Left hand".into(), serial: "LHR-L".into(), fraction: f, ..Default::default() }
+    }
+
+    /// Polls every 5 s from `t` for `secs`, with the controller on or off.
+    fn run(e: &mut BatteryEstimator, t: &mut f64, secs: f64, level: Option<f32>) {
+        let end = *t + secs;
+        while *t < end {
+            let hmd = BatteryReading { id: 9, label: "HMD".into(), fraction: 0.9, ..Default::default() };
+            let all: Vec<_> = level.map(left_hand).into_iter().chain([hmd]).collect();
+            e.update(*t, &all);
+            *t += 5.0;
+        }
+    }
+
+    /// Owner's log, 1 Jan 2027: off at 16 %, back on, off after 77, 27
+    /// and 37 s, while RSOverlay promised another hour.
+    #[test]
+    fn a_battery_that_gives_out_early_is_learned() {
+        let (mut e, mut t) = (BatteryEstimator::default(), 0.0);
+        e.restore("#rate\tLHR-L\tcontroller\t3.84e-5\n", 0.0);
+        run(&mut e, &mut t, 60.0, Some(0.16));
+        assert!(e.estimate(&left_hand(0.16)).unwrap().secs > 3600.0);
+        run(&mut e, &mut t, 21.0, None);
+        assert_eq!(e.empty_at(&left_hand(0.15)), 0.0, "off once: you may have done that");
+        run(&mut e, &mut t, 77.0, Some(0.15));
+        run(&mut e, &mut t, 15.0, None);
+        assert_eq!(e.empty_at(&left_hand(0.15)), 0.15);
+        run(&mut e, &mut t, 27.0, Some(0.15));
+        assert!(e.estimate(&left_hand(0.15)).unwrap().secs < 60.0);
+
+        // Next day, charged: time and warning count down to 15 %.
+        let mut e2 = BatteryEstimator::default();
+        e2.restore(&e.save(t, &[left_hand(0.15)]), 86_400.0);
+        e2.update(0.0, &[left_hand(0.35)]);
+        let secs = e2.estimate(&left_hand(0.35)).unwrap().secs;
+        assert!((secs - 0.20 / 3.84e-5).abs() < 60.0, "{secs}");
+        let mut w = LowBatteryWatch::default();
+        assert!(w.check(&[left_hand(0.35)], 20, |r| e2.empty_at(r)).is_empty());
+        let n = w.check(&[left_hand(0.30)], 20, |r| e2.empty_at(r));
+        assert_eq!(n.len(), 1);
+        assert!(n[0].content.contains("30%") && n[0].content.contains("15%"), "{}", n[0].content);
+
+        // A new battery runs on past it: forgotten again.
+        let mut t = 10.0;
+        run(&mut e2, &mut t, UNLEARN_S + 10.0, Some(0.14));
+        assert_eq!(e2.empty_at(&left_hand(0.14)), 0.0);
+    }
+
+    #[test]
+    fn other_dropouts_dont_teach_an_empty_level() {
+        // Radio blips on a low battery.
+        let (mut e, mut t) = (BatteryEstimator::default(), 0.0);
+        for _ in 0..10 {
+            run(&mut e, &mut t, 10.0, Some(0.2));
+            run(&mut e, &mut t, 5.0, None);
+        }
+        assert!(e.empties.is_empty());
+        // Turned off and on with a good battery.
+        let (mut e, mut t) = (BatteryEstimator::default(), 0.0);
+        for _ in 0..3 {
+            run(&mut e, &mut t, 60.0, Some(0.6));
+            run(&mut e, &mut t, 30.0, None);
+        }
+        assert!(e.empties.is_empty());
+        // Both controllers off at once: SteamVR did that.
+        let mut e = BatteryEstimator::default();
+        let right = BatteryReading { id: 4, label: "Right hand".into(), serial: "LHR-R".into(), ..left_hand(0.2) };
+        for i in 0..60 {
+            let on = (i / 6) % 2 == 0;
+            e.update(f64::from(i) * 5.0, if on { vec![left_hand(0.2), right.clone()] } else { vec![] }.as_slice());
+        }
+        assert!(e.empties.is_empty());
     }
 
     #[test]

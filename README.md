@@ -270,7 +270,8 @@ Build from source:
 - Batteries for HMD, controllers and trackers, with playtime estimates,
   low-battery alerts and an optional VRChat avatar parameter (OSC). Each
   device's drain rate is remembered, so the time left shows as soon as
-  it's unplugged (or its strap battery runs out)
+  it's unplugged (or its strap battery runs out). A controller or tracker
+  that turns itself off early, say at 15 %, counts down to that level
 - VRChat server status: login, friends, uploads and each region, on Home,
   as a floating panel or as a wrist chip. While VRChat runs, a notification
   tells you when it reports a problem, when a fix is in and when it's over

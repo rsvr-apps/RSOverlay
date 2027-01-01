@@ -870,3 +870,4 @@ VRChat's servers are fine again	VRChat 서버가 다시 정상이에요
 Its status page marks servers as failing.	상태 페이지에 서버 장애가 표시돼 있어요.
 Show lyrics under the song	노래 아래에 가사 표시
 Looks songs up at lrclib.net, a free lyrics database: it gets the title and artist. Ordinary videos in a browser aren't looked up.	무료 가사 데이터베이스인 lrclib.net에서 노래를 찾습니다. 제목과 아티스트가 전송됩니다. 브라우저의 일반 동영상은 찾지 않습니다.
+{0}% left, turns off at about {1}%	{0}% 남음, 약 {1}%에서 꺼짐
