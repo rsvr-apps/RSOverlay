@@ -8,9 +8,9 @@
 Free · Windows · SteamVR · MIT OR Apache-2.0
 
 <p align="center">
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.51/RSOverlay-v0.2.0-beta.51-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.54/RSOverlay-v0.2.0-beta.54-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 &nbsp;
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.51/RSOverlay-v0.2.0-beta.51-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.54/RSOverlay-v0.2.0-beta.54-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
 </p>
 
 [All downloads](https://github.com/rsvr-apps/RSOverlay/releases) · [Website](https://rsvr-apps.github.io/rsoverlay/) · or install with [RSVR Setup](https://github.com/rsvr-apps/RSVR-Setup/releases)
@@ -27,6 +27,7 @@ Free · Windows · SteamVR · MIT OR Apache-2.0
 - Click, drag and scroll on the real window with your laser
 - Make a window see-through to keep an eye on the game
 - Pin windows to the world, your head or a hand; snap them into a wall
+- Angle a window in place so it faces you, or stretch it to fit more
 - Save layouts that also put your desktop windows back where they were
 - Grid: gather every window into tidy rows in front of you
 - Crop a window to just the part you need
@@ -35,6 +36,8 @@ Free · Windows · SteamVR · MIT OR Apache-2.0
 **On your wrist**
 
 - Clock and music controls
+- Lyrics that roll along with the song, for Spotify, Apple Music and other players
+- VRChat's server status, and an alert when VRChat reports a problem
 - Battery levels for your headset, controllers and trackers, with time left
 - CPU, GPU, RAM, VRAM and VR frame rate, red when the game falls behind
 - You pick what it shows and arrange it in VR
