@@ -558,7 +558,7 @@ fn lyrics_frames(gpu: &GpuCtx, dir: &Path) -> Result<()> {
         let n = i / 52;
         let line = |n: usize| LINES.get(n).copied().unwrap_or_default().to_owned();
         let prev = if n > 0 { line(n - 1) } else { String::new() };
-        dev.set_demo_lyrics(Some(Lyrics { prev, now: line(n), next: line(n + 1), after: line(n + 2), index: n, sure: true, into: 0.0, lasts: 2.2 }));
+        dev.set_demo_lyrics(Some(Lyrics { prev, now: line(n), next: line(n + 1), after: line(n + 2), index: n, into: 0.0, lasts: 2.2 }));
         let raw = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 650.0))),
             time: Some(i as f64 * 0.05),

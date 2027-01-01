@@ -869,6 +869,4 @@ VRChat says a fix is in	VRChat 表示已有修复
 VRChat's servers are fine again	VRChat 服务器已恢复正常
 Its status page marks servers as failing.	其状态页面显示服务器故障。
 Show lyrics under the song	在歌曲下方显示歌词
-Apple Music: open the lyrics there and don't minimize its window.	Apple Music：请在其中打开歌词，并且不要最小化窗口。
-Look lyrics up online	在线查找歌词
-For Spotify, YouTube Music and other players. Sends the title and artist of the song to lrclib.net, a free lyrics database. Ordinary videos in a browser aren't looked up.	适用于 Spotify、YouTube Music 等播放器。会将歌曲的标题和歌手发送到免费歌词数据库 lrclib.net。不会查找浏览器中的普通视频。
+Looks songs up at lrclib.net, a free lyrics database: it gets the title and artist. Ordinary videos in a browser aren't looked up.	在免费歌词数据库 lrclib.net 中查找歌曲：会发送歌曲的标题和歌手。不会查找浏览器中的普通视频。

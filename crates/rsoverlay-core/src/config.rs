@@ -97,10 +97,8 @@ pub struct VrCfg {
     pub wrist_actions_rev: u8,
     /// Accent follows album art while music plays.
     pub media_theme: bool,
-    /// The playing song's lyrics on the wrist, when its player shows them.
-    pub wrist_lyrics: bool,
-    /// ...also looked up online (sends song names to lrclib.net): only if
-    /// turned on.
+    /// The playing song's lyrics on the wrist. Looked up online (sends song
+    /// names to lrclib.net), so only if turned on.
     pub lyrics_online: bool,
     /// Wrist shows its full set (layouts, devices, views), not the
     /// compact one.
@@ -727,7 +725,7 @@ pub const DEFAULT_WRIST_COMPACT: u32 = 0x0F | (1 << 8) | (1 << 9) | (1 << 10) | 
 
 impl Default for VrCfg {
     fn default() -> Self {
-        Self { left_handed: false, clip_angle: 60.0, wrist_opacity: 1.0, run_as_admin: false, ui_scale: 1.0, show_lasers: true, laser_angle: 0.0, cursor_smoothing: 0.85, scroll_speed: 1.0, wrist_buttons: 0x33F, wrist_actions_rev: 4, media_theme: true, wrist_lyrics: true, lyrics_online: false, wrist_expanded: false, wrist_compact: DEFAULT_WRIST_COMPACT, wrist_full_hidden: 0, keyboard_opacity: 1.0, typing_sounds: false, typing_volume: 0.4, word_suggestions: true, swipe_typing: false, typing_outline: false, sound_pack: String::new(), long_press: false, long_press_s: 0.6, double_click_s: 0.4, haptics: 1.0, grab_smoothing: 0.3, mouse_follows_laser: true, window_touch: false, block_game_input: false, steamvr_laser: false, click_point: 0.7, autohide_toolbars: false, edge_resize: true, window_snap: true, hidden_apps: Vec::new(), restore_session: true, perf_log: false, hide_wrist: false, startup_card: true, hide_with_steamvr_dashboard: true, windows_follow_dashboard: true, grab_tilt: false, stick_axis_lock: true, pointer_size: 1.0, render_scale: 1.0, background_fps: 5.0, size_keep: SizeKeep::Auto, voice_model: VoiceModel::Fast, voice_mic: String::new(), voice_mute_vrchat: true, voice_compute: VoiceCompute::Gpu }
+        Self { left_handed: false, clip_angle: 60.0, wrist_opacity: 1.0, run_as_admin: false, ui_scale: 1.0, show_lasers: true, laser_angle: 0.0, cursor_smoothing: 0.85, scroll_speed: 1.0, wrist_buttons: 0x33F, wrist_actions_rev: 4, media_theme: true, lyrics_online: false, wrist_expanded: false, wrist_compact: DEFAULT_WRIST_COMPACT, wrist_full_hidden: 0, keyboard_opacity: 1.0, typing_sounds: false, typing_volume: 0.4, word_suggestions: true, swipe_typing: false, typing_outline: false, sound_pack: String::new(), long_press: false, long_press_s: 0.6, double_click_s: 0.4, haptics: 1.0, grab_smoothing: 0.3, mouse_follows_laser: true, window_touch: false, block_game_input: false, steamvr_laser: false, click_point: 0.7, autohide_toolbars: false, edge_resize: true, window_snap: true, hidden_apps: Vec::new(), restore_session: true, perf_log: false, hide_wrist: false, startup_card: true, hide_with_steamvr_dashboard: true, windows_follow_dashboard: true, grab_tilt: false, stick_axis_lock: true, pointer_size: 1.0, render_scale: 1.0, background_fps: 5.0, size_keep: SizeKeep::Auto, voice_model: VoiceModel::Fast, voice_mic: String::new(), voice_mute_vrchat: true, voice_compute: VoiceCompute::Gpu }
     }
 }
 

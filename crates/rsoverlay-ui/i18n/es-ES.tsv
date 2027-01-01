@@ -869,6 +869,4 @@ VRChat says a fix is in	VRChat dice que hay una solución
 VRChat's servers are fine again	Los servidores de VRChat vuelven a ir bien
 Its status page marks servers as failing.	Su página de estado marca servidores con fallos.
 Show lyrics under the song	Mostrar la letra bajo la canción
-Apple Music: open the lyrics there and don't minimize its window.	Apple Music: abre allí la letra y no minimices su ventana.
-Look lyrics up online	Buscar letras en línea
-For Spotify, YouTube Music and other players. Sends the title and artist of the song to lrclib.net, a free lyrics database. Ordinary videos in a browser aren't looked up.	Para Spotify, YouTube Music y otros reproductores. Envía el título y el artista de la canción a lrclib.net, una base de datos de letras gratuita. Los vídeos normales del navegador no se buscan.
+Looks songs up at lrclib.net, a free lyrics database: it gets the title and artist. Ordinary videos in a browser aren't looked up.	Busca las canciones en lrclib.net, una base de datos de letras gratuita: recibe el título y el artista. Los vídeos normales del navegador no se buscan.

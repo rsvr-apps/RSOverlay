@@ -276,7 +276,7 @@ fn lyric_lines(ui: &egui::Ui, r: egui::Rect, l: &crate::lyrics::Lyrics) {
         }
     };
     let roll = if sung.rolled.is_finite() { 1.0 - motion::progress(ctx, sung.rolled, LYRIC_ROLL) } else { 0.0 };
-    let done = if !l.sure || motion::reduced() { 1.0 } else { ((time - sung.began) as f32 / l.lasts.max(0.1)).clamp(0.0, 1.0) };
+    let done = if motion::reduced() { 1.0 } else { ((time - sung.began) as f32 / l.lasts.max(0.1)).clamp(0.0, 1.0) };
     if done < 1.0 {
         // Smooth enough for a slow sweep, at half the headset's rate.
         ctx.request_repaint_after(std::time::Duration::from_millis(20));
@@ -307,8 +307,7 @@ fn lyric_lines(ui: &egui::Ui, r: egui::Rect, l: &crate::lyrics::Lyrics) {
     let p = ui.painter_at(r);
     let gap = 4.0;
     // The sung line: dim letters that light up.
-    let base = if l.sure { 0.5 } else { 0.7 };
-    let now = lay(&l.now, &|i, n| if l.sure { bright.gamma_multiply(base + (1.0 - base) * letter_fill(i, n, done)) } else { bright.gamma_multiply(base) });
+    let now = lay(&l.now, &|i, n| bright.gamma_multiply(0.5 + 0.5 * letter_fill(i, n, done)));
     let plain = |t: &str, light: f32| lay(t, &|_, _| bright.gamma_multiply(light));
     let prev_h = if l.index > 0 { plain(&l.prev, 0.5).size().y + gap } else { LYRIC_ROW };
     let y = roll * prev_h;

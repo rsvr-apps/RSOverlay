@@ -869,6 +869,4 @@ VRChat says a fix is in	VRChat annonce un correctif
 VRChat's servers are fine again	Les serveurs de VRChat refonctionnent
 Its status page marks servers as failing.	Sa page de statut signale des serveurs en panne.
 Show lyrics under the song	Afficher les paroles sous le morceau
-Apple Music: open the lyrics there and don't minimize its window.	Apple Music : ouvrez-y les paroles et ne réduisez pas sa fenêtre.
-Look lyrics up online	Chercher les paroles en ligne
-For Spotify, YouTube Music and other players. Sends the title and artist of the song to lrclib.net, a free lyrics database. Ordinary videos in a browser aren't looked up.	Pour Spotify, YouTube Music et d'autres lecteurs. Envoie le titre et l'artiste du morceau à lrclib.net, une base de paroles gratuite. Les vidéos ordinaires d'un navigateur ne sont pas recherchées.
+Looks songs up at lrclib.net, a free lyrics database: it gets the title and artist. Ordinary videos in a browser aren't looked up.	Cherche les morceaux sur lrclib.net, une base de paroles gratuite : elle reçoit le titre et l'artiste. Les vidéos ordinaires d'un navigateur ne sont pas recherchées.

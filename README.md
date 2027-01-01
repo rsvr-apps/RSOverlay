@@ -175,11 +175,9 @@ Build from source:
 - A smartwatch on your wrist: pick what it shows (clock, media, batteries,
   layouts, status chips for VR fps, CPU/GPU, VRAM, RAM and alerts) and
   arrange it in VR
-- Lyrics under the song, in time with it, on Windows and Linux. Turn on
-  **Look lyrics up online** in Settings › Wrist look for Spotify, YouTube
-  Music and other players that tell the system which song plays. Apple Music
-  on Windows also works without it: open the lyrics there and leave its
-  window open (not minimized)
+- Lyrics under the song, in time with it, on Windows and Linux, for Spotify,
+  Apple Music, YouTube Music and other players that tell the system which
+  song plays. Turn on **Show lyrics under the song** in Settings › Wrist look
 - Session stats, as status chips you turn on (Settings › Wrist toolbar, or
   Edit in VR): **cable turns** (how far you have physically turned since
   RSOverlay started in VR, and which way, so wired headsets know which way
@@ -480,9 +478,9 @@ options.
   runs (nothing about you is sent; turn that off with **Tell me when
   VRChat's servers have problems** in Settings › Notifications),
   Discord Rich Presence if you turn it on, and lrclib.net (a free lyrics
-  database) if you turn on **Look lyrics up online**: it gets the title and
-  artist of the song on your wrist. Ordinary videos in a browser aren't
-  looked up
+  database) if you turn on **Show lyrics under the song**: it gets the
+  title and artist of the song on your wrist. Ordinary videos in a browser
+  aren't looked up
 - Settings sync between your Steam Frame and PC stays on your local
   network (see above)
 - Updates are verified against the release's SHA-256 checksum before

@@ -652,8 +652,6 @@ pub struct DevView {
     /// Media theme: accent follows the album art while something plays.
     pub media_theme: bool,
     /// The song's lyrics on the wrist (see [`crate::lyrics`]).
-    pub wrist_lyrics: bool,
-    /// ...also looked up online, for players that don't show them.
     pub lyrics_online: bool,
     lyrics_worker: Option<crate::lyrics::LyricsWorker>,
     demo_lyrics: Option<crate::lyrics::Lyrics>,
@@ -836,7 +834,6 @@ impl Default for DevView {
             dj_request: false,
             wrist_slot: 0,
             media_theme: true,
-            wrist_lyrics: true,
             lyrics_online: false,
             lyrics_worker: None,
             demo_lyrics: None,
@@ -1540,7 +1537,7 @@ impl DevView {
                 microphone_card(ui, &mut self.mic_cfg, st.as_ref(), &mut self.bindings_requested, (&mut self.wrist_buttons, &mut self.wrist_compact), accent);
             }
             "Accessibility" => accessibility_card(ui, &mut self.cursor_smoothing, &mut self.vr_ui_scale, &mut self.vr_show_lasers, &mut self.vr_laser_angle, &mut self.vr_pointer_size, &mut self.reduce_motion, accent),
-            "Wrist look" => wrist_look_card(ui, &mut self.clock_format, &mut self.date_format, &mut self.wrist_bg, &mut self.media_theme, (&mut self.wrist_lyrics, &mut self.lyrics_online), accent),
+            "Wrist look" => wrist_look_card(ui, &mut self.clock_format, &mut self.date_format, &mut self.wrist_bg, &mut self.media_theme, &mut self.lyrics_online, accent),
             "Wrist toolbar" => wrist_toolbar_card(ui, &mut self.wrist_buttons, &mut self.wrist_compact, &mut self.wrist_full_hidden, self.session.is_some().then_some(&mut self.session_reset), accent),
             "Notifications" => {
                 let apps = self.notification_apps();
@@ -1655,12 +1652,15 @@ impl DevView {
 
     /// The playing song's lyrics. Only read while the wrist asks.
     fn lyrics(&mut self) -> Option<crate::lyrics::Lyrics> {
-        if !self.wrist_lyrics || self.demo_media {
-            return self.demo_lyrics.clone().filter(|_| self.wrist_lyrics);
+        if self.demo_media {
+            return self.demo_lyrics.clone();
         }
-        let m = self.media.as_ref().filter(|m| m.playing && (self.lyrics_online || crate::lyrics::supported(&m.source)))?;
+        if !self.lyrics_online {
+            return None;
+        }
+        let m = self.media.as_ref().filter(|m| m.playing)?;
         let song = crate::lyrics::song_key(&m.artist, &m.title);
-        self.lyrics_worker.get_or_insert_with(crate::lyrics::LyricsWorker::spawn).latest(&song, self.lyrics_online)
+        self.lyrics_worker.get_or_insert_with(crate::lyrics::LyricsWorker::spawn).latest(&song)
     }
 
     /// With [`Self::set_demo_media`]: a made-up cover for the Media theme.
@@ -2595,7 +2595,7 @@ fn wrist_look_card(
     date: &mut String,
     bg: &mut crate::backgrounds::WristBackground,
     media_theme: &mut bool,
-    (lyrics, online): (&mut bool, &mut bool),
+    lyrics: &mut bool,
     accent: egui::Color32,
 ) {
     theme::card().show(ui, |ui| {
@@ -2649,13 +2649,7 @@ fn wrist_look_card(
         }
         ui.checkbox(media_theme, tr("Media theme")).on_hover_text(tr("Accent colour follows the album art while music plays"));
         ui.checkbox(lyrics, tr("Show lyrics under the song"));
-        if *lyrics {
-            if cfg!(windows) {
-                ui.label(theme::caption(tr("Apple Music: open the lyrics there and don't minimize its window.")));
-            }
-            ui.checkbox(online, tr("Look lyrics up online"))
-                .on_hover_text(tr("For Spotify, YouTube Music and other players. Sends the title and artist of the song to lrclib.net, a free lyrics database. Ordinary videos in a browser aren't looked up."));
-        }
+        ui.label(theme::caption(tr("Looks songs up at lrclib.net, a free lyrics database: it gets the title and artist. Ordinary videos in a browser aren't looked up.")));
     });
 }
 

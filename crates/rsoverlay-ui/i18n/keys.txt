@@ -39,7 +39,6 @@ Angling · facing you
 Angling · {0}° sideways · {1}° up or down
 Any graphics card (NVIDIA, AMD, Intel) through Vulkan. Keeps your CPU free for the game; the model sits in video memory only while you dictate and is released after a minute or two idle. Falls back to the CPU by itself when there's no usable GPU.
 Appearance
-Apple Music: open the lyrics there and don't minimize its window.
 Applied where it sat from your view when you saved it, wherever you look now. Off: back to its place in the room.
 Applies the next time RSOverlay starts.
 Apps that don't look for RSOverlay by themselves: ws://<this PC's address>:42069/api/v1/send?token=<token>
@@ -202,7 +201,6 @@ Focus mode: hold back notifications and dim the windows you aren't looking at
 Focused window runs as administrator — Windows (UAC) blocks VR typing; use your PC keyboard
 Follow Windows / your desktop: AMOLED when it's dark, Light when it's light
 Follows your view
-For Spotify, YouTube Music and other players. Sends the title and artist of the song to lrclib.net, a free lyrics database. Ordinary videos in a browser aren't looked up.
 For a button on your controller, bind "Microphone mute / push-to-talk" in SteamVR's controller bindings (nothing is bound by default).
 For flight and racing sims: a button on your stick, throttle, pedals or button box opens the dashboard, recenters, shows the keyboard or the windows, or works the Mic binding. RSOverlay only reads the buttons; your game still sees them too, so pick ones it doesn't use. Off by default.
 For noticeably shaky hands
@@ -351,7 +349,7 @@ Look at your left wrist to begin
 Look at your left wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.
 Look at your right wrist to begin
 Look at your right wrist. The toolbar is there: Dashboard, Windows, Keyboard, Add and Recenter. More shows the rest.
-Look lyrics up online
+Looks songs up at lrclib.net, a free lyrics database: it gets the title and artist. Ordinary videos in a browser aren't looked up.
 Los Angeles
 Macros
 Maintenance
