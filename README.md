@@ -8,16 +8,16 @@
 Free · Windows · SteamVR · MIT OR Apache-2.0
 
 <p align="center">
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.54/RSOverlay-v0.2.0-beta.54-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.55/RSOverlay-v0.2.0-beta.55-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 &nbsp;
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.54/RSOverlay-v0.2.0-beta.54-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.55/RSOverlay-v0.2.0-beta.55-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
 </p>
 
 [All downloads](https://github.com/rsvr-apps/RSOverlay/releases) · [Website](https://rsvr-apps.github.io/rsoverlay/) · or install with [RSVR Setup](https://github.com/rsvr-apps/RSVR-Setup/releases)
 
 > Early testing. A Steam release is planned. Reports welcome: [issues](https://github.com/rsvr-apps/RSOverlay/issues).
 
-![RSOverlay in VR: windows around you, the wrist toolbar and the keyboard](docs/store/vr-work.png)
+![RSOverlay in VR: monitors around you, music and lyrics on your wrist, and a keyboard](docs/store/tour.webp)
 
 ## What it does
 
@@ -71,8 +71,9 @@ Free · Windows · SteamVR · MIT OR Apache-2.0
 
 |   |   |
 |---|---|
-| ![A guide next to your wrist toolbar while you play](docs/store/vr-gaming.png)<br>A guide next to your wrist toolbar while you play | ![VRChat chatbox and the keyboard](docs/store/vr-social.png)<br>VRChat chatbox and the keyboard |
-| ![The wrist toolbar](docs/store/vr-wrist-compact.png)<br>The wrist toolbar | ![The dashboard: music, PC performance and batteries](docs/store/vr-dashboard.png)<br>The dashboard: music, PC performance and batteries |
+| ![Both your monitors in VR, with a full-size keyboard](docs/store/vr-work.png)<br>Both your monitors in VR, with a full-size keyboard | ![A guide next to your wrist toolbar while you play](docs/store/vr-gaming.png)<br>A guide next to your wrist toolbar while you play |
+| ![Chat, the keyboard, VRChat's server status and your notifications](docs/store/vr-social.png)<br>Chat, the keyboard, VRChat's server status and your notifications | ![Your wrist: music with lyrics, batteries and your PC](docs/store/vr-wrist-compact.png)<br>Your wrist: music with lyrics, batteries and your PC |
+| ![More opens every button and your saved layouts](docs/store/vr-wrist-expanded.png)<br>More opens every button and your saved layouts | ![The dashboard: music, PC performance and batteries](docs/store/vr-dashboard.png)<br>The dashboard: music, PC performance and batteries |
 
 ## Why I made it
 
