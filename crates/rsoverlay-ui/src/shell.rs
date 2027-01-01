@@ -27,7 +27,6 @@ use crate::icons::{self, icon};
 use crate::locale;
 use crate::motion;
 use crate::theme;
-use chrono::Local;
 
 pub const RAIL_WIDTH: f32 = 200.0;
 pub const NAV_ITEM_H: f32 = 40.0;
@@ -330,7 +329,7 @@ pub fn header(
     accent: egui::Color32,
 ) -> HeaderActions {
     let mut out = HeaderActions::default();
-    let now = Local::now();
+    let now = crate::newyear::now();
     let time = locale::format_time(&now);
     let date = locale::format_date(&now);
     ui.horizontal(|ui| {

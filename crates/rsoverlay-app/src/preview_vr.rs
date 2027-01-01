@@ -22,6 +22,10 @@
 //! listening history. Mouse drag looks around, scroll dollies, R resets
 //! the view, Esc exits.
 
+#[path = "showcase.rs"]
+mod showcase;
+pub use showcase::film;
+
 use crate::preview_mock::MockApp;
 use crate::vr_logic::{edge_handle_angle, edge_handle_draw_point, edge_handle_is_corner, EdgeHandle, EDGE_HANDLE_SIZE_M};
 use anyhow::{Context, Result};
@@ -88,6 +92,8 @@ enum Content {
     Tutorial(u8),
     /// The startup card on the toast panel, fully faded in.
     Splash,
+    /// The notification panel.
+    Toasts,
 }
 
 /// One panel in a preset: what it shows, where it is, and where the
@@ -215,15 +221,22 @@ impl Preset {
         }
     }
 
+    /// Wrist close-ups show the Media theme's album cover; the wide scenes
+    /// keep the default accent so the overview reads as one product.
+    fn media_theme(self) -> bool {
+        matches!(self, Self::WristCompact | Self::WristExpanded | Self::WristMuted | Self::WristSession | Self::WristEdit)
+    }
+
     /// (yaw, pitch, dolly) the preset is framed from.
     fn camera(self) -> (f32, f32, f32) {
         match self {
-            Self::Work | Self::Crop | Self::CropEdit | Self::Resize | Self::ResizeDrag | Self::ResizeX | Self::ResizeEdge => (0.0, -0.20, -0.42),
+            Self::Work => (0.0, -0.26, -0.50),
+            Self::Crop | Self::CropEdit | Self::Resize | Self::ResizeDrag | Self::ResizeX | Self::ResizeEdge => (0.0, -0.20, -0.42),
             Self::DashResize => (-0.10, -0.16, -0.18),
             Self::Gaming => (-0.02, -0.32, -0.05),
-            Self::Social => (0.0, -0.30, -0.36),
+            Self::Social => (0.0, -0.25, -0.47),
             Self::Dashboard => (-0.10, -0.16, -0.18),
-            Self::WristCompact => (-0.46, -0.60, 0.25),
+            Self::WristCompact => (-0.46, -0.67, 0.20),
             // Taller (three rows of status chips): look a little lower, step back.
             Self::WristExpanded | Self::WristMuted | Self::WristSession | Self::WristEdit => (-0.42, -0.70, 0.17),
             Self::KeyboardFavs | Self::KeyboardSwipe | Self::KeyboardTyping => (0.0, -0.46, -0.55),
@@ -282,28 +295,32 @@ impl Preset {
         };
         const NEXT: Option<(f32, f32)> = Some((0.81, 0.87));
         match self {
-            // A workday in VR: code front and centre, notes and a
-            // terminal either side, keyboard under hand.
-            Self::Work => vec![
-                window(MockApp::Notes, -37.0, 1.15, 1.58, 0.56, None),
-                window(MockApp::Editor, 0.0, 1.05, 1.60, 0.9, Some((0.46, 0.34))),
-                window(MockApp::Terminal, 37.0, 1.15, 1.54, 0.56, None),
-                keyboard(arc(0.0, 0.48, 1.16), None),
-            ],
+            // Both monitors around you, the full keyboard under your hands.
+            Self::Work => {
+                let (w, h) = rsoverlay_ui::vrkeyboard::panel_scale(rsoverlay_ui::vrkeyboard::KbLayout::Full, true);
+                let mut kb = keyboard(arc(0.0, 0.56, 1.16), None);
+                kb.size = PanelSize { tex: ((KB.tex.0 as f32 * w).round() as u32, (KB.tex.1 as f32 * h).round() as u32), ppp: KB.ppp };
+                kb.width_m *= w;
+                vec![
+                    window(MockApp::DesktopChat, -25.5, 1.1, 1.62, 0.94, None),
+                    window(MockApp::DesktopWorld, 25.5, 1.1, 1.62, 0.94, Some((0.44, 0.52))),
+                    kb,
+                ]
+            }
             // Mid-game: a guide pinned off to the side, glanceable
             // widgets, the wrist up for a quick check.
             Self::Gaming => vec![
-                window(MockApp::Guide, 30.0, 1.0, 1.50, 0.62, None),
-                widget(vec![WidgetKind::NowPlaying, WidgetKind::Macros], -27.0, 0.80, 1.40),
-                wrist(true, Vec3::new(-0.02, 1.42, -0.31), Some((0.70, 0.11))),
+                window(MockApp::Guide, 25.0, 1.0, 1.50, 0.58, None),
+                widget(vec![WidgetKind::System, WidgetKind::NowPlaying], -29.0, 0.80, 1.44),
+                wrist(false, Vec3::new(-0.02, 1.40, -0.31), None),
             ],
-            // Social VR: chatting through the dashboard and keyboard,
-            // notifications and music to the sides.
+            // Social VR: a group chat, the keyboard in chatbox mode, VRChat's
+            // server status and notifications to the sides.
             Self::Social => vec![
-                dash(Page::Chat, 0.0, 0.78, 1.52, None),
-                widget(vec![WidgetKind::Notifications], -40.0, 0.80, 1.58),
-                widget(vec![WidgetKind::NowPlaying], 40.0, 0.80, 1.55),
-                keyboard(arc(0.0, 0.46, 1.17), Some((0.42, 0.55))),
+                window(MockApp::Chat, 0.0, 1.05, 1.60, 0.86, None),
+                widget(vec![WidgetKind::VrchatStatus], -38.0, 0.85, 1.55),
+                widget(vec![WidgetKind::Notifications], 38.0, 0.85, 1.55),
+                keyboard(arc(0.0, 0.48, 1.16), Some((0.42, 0.55))),
             ],
             Self::Dashboard => vec![
                 widget(vec![WidgetKind::System, WidgetKind::NowPlaying], -40.0, 0.75, 1.52),
@@ -462,6 +479,9 @@ struct Panel {
     target: OverlayTarget,
     points: egui::Vec2,
     quad: Quad,
+    /// How solid it is in the scene, and its trigger (showcase clips).
+    alpha: f32,
+    pressed: bool,
 }
 
 impl Panel {
@@ -478,6 +498,264 @@ impl Panel {
 struct Quad {
     buf: wgpu::Buffer,
     bg: wgpu::BindGroup,
+}
+
+/// A scene with everything needed to draw it: in the preview window, or
+/// offscreen for the showcase pictures and clips (`film`).
+struct Stage {
+    gpu: GpuCtx,
+    scene: SceneRenderer,
+    dev_view: DevView,
+    keyboard: VrKeyboard,
+    beam: Quad,
+    grip_tex: OverlayTarget,
+    grip_egui: EguiPanel,
+    grip: Quad,
+    preset: Preset,
+    panels: Vec<Panel>,
+    camera: OrbitCamera,
+    /// Where the right controller is: the beam starts there.
+    hand: Vec3,
+    /// A night sky and hills instead of the black void (`showcase`).
+    sky: bool,
+}
+
+impl Stage {
+    fn new(gpu: GpuCtx, format: wgpu::TextureFormat, test: &crate::preview::TestHooks, app_config: &rsoverlay_core::Config) -> Result<Self> {
+        // The preview has no headset to read batteries or a media session
+        // from: demo data stands in (and keeps screenshots private).
+        let mut hooks = test.clone();
+        hooks.demo_batteries = true;
+        let mut dev_view = DevView::default();
+        crate::preview::seed_dev_view(&mut dev_view, app_config, &hooks);
+        if let Some(t) = &hooks.theme {
+            rsoverlay_ui::theme::apply_saved(t);
+        }
+        dev_view.dock_layout = true;
+        dev_view.set_demo_media("Northern Lights", "Ambient Works");
+        // A made-up cover for the Media theme (shown on the wrist scenes).
+        dev_view.set_demo_art();
+        // The volume mixer lists the PC's real audio apps; keep it out.
+        dev_view.show_volume = false;
+        let mut keyboard = VrKeyboard::default();
+
+        let scene = SceneRenderer::new(&gpu, format)?;
+        let beam_tex = OverlayTarget::new(&gpu, BEAM_TEX.0, BEAM_TEX.1);
+        {
+            let mut e = EguiPanel::new(&gpu.device, beam_tex.format, BEAM_TEX.0, BEAM_TEX.1);
+            e.set_pixels_per_point(1.0);
+            e.set_clear(wgpu::Color::TRANSPARENT);
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(BEAM_TEX.0 as f32, BEAM_TEX.1 as f32))),
+                ..Default::default()
+            };
+            // Twice: a panel's first frame doesn't know its size yet.
+            e.render(&gpu.device, &gpu.queue, &beam_tex.view, raw.clone(), rsoverlay_ui::shell::paint_beam);
+            e.render(&gpu.device, &gpu.queue, &beam_tex.view, raw, rsoverlay_ui::shell::paint_beam);
+        }
+        let beam = scene.quad(&gpu, &beam_tex.view);
+        let grip_tex = OverlayTarget::new(&gpu, 256, 256);
+        let mut grip_egui = EguiPanel::new(&gpu.device, grip_tex.format, 256, 256);
+        grip_egui.set_pixels_per_point(1.0);
+        grip_egui.set_clear(wgpu::Color::TRANSPARENT);
+        let grip = scene.quad(&gpu, &grip_tex.view);
+
+        let preset = Preset::from_arg(test.scene.as_deref());
+        dev_view.media_theme = preset.media_theme();
+        // The preview never touches the real microphone: the Mic button shows
+        // a made-up state (muted in the wrist-muted scene).
+        dev_view.demo_mic = Some(preset == Preset::WristMuted);
+        if preset == Preset::WristEdit {
+            // Editing the full toolbar with the media card and Recenter hidden.
+            dev_view.wrist_editing = true;
+            dev_view.wrist_edit_full = true;
+            dev_view.wrist_full_hidden = rsoverlay_ui::wrist::compact::MEDIA;
+            dev_view.wrist_buttons &= !(1 << 1);
+        }
+        // Made-up session stats (a wired headset an hour in).
+        dev_view.session = Some(rsoverlay_core::session::SessionStats {
+            turns: Some(1.5),
+            walked_m: 842.0,
+            frames: Some(rsoverlay_core::session::FrameCounts { presents: 412_000, dropped: 38, reprojected: 5_150 }),
+        });
+        if preset == Preset::WristSession {
+            use rsoverlay_ui::wrist::compact as wc;
+            dev_view.wrist_compact = rsoverlay_core::config::DEFAULT_WRIST_COMPACT | wc::TURNS | wc::WALKED | wc::FRAMES;
+        }
+        if matches!(preset, Preset::KeyboardFull | Preset::KeyboardFullNoPad | Preset::Work) {
+            keyboard.layout = rsoverlay_ui::vrkeyboard::KbLayout::Full;
+            keyboard.hide_numpad = preset == Preset::KeyboardFullNoPad;
+            keyboard.suggestions = preset != Preset::Work;
+            keyboard.set_word_for_preview("keyb");
+        }
+        if preset == Preset::KeyboardTyping {
+            keyboard.suggestions = true;
+            keyboard.target = Some("Discord".into());
+            keyboard.set_word_for_preview("keyb");
+        }
+        if preset == Preset::KeyboardSwipe {
+            keyboard.swipe_typing = true;
+            keyboard.set_swipe_for_preview("hello");
+        }
+        if preset == Preset::KeyboardFavs {
+            keyboard.fav_open = true;
+            keyboard.fav_current = Some(0);
+            keyboard.favs = [("Desk", "Compact · 75 cm · 100%"), ("Couch, big", "Full · 120 cm · 70%"), ("Chatbox", "Minimal · 60 cm · 100%")]
+                .into_iter()
+                .map(|(n, s)| rsoverlay_ui::vrkeyboard::FavRow { name: n.into(), summary: s.into() })
+                .collect();
+        }
+        if matches!(preset, Preset::Audio | Preset::AudioOutputs) {
+            dev_view.set_demo_audio((preset == Preset::AudioOutputs).then_some(rsoverlay_audio::devices::Flow::Output));
+        }
+        let panels = build(&gpu, &scene, preset);
+        let camera = OrbitCamera::framing(preset);
+        Ok(Self { gpu, scene, dev_view, keyboard, beam, grip_tex, grip_egui, grip, preset, panels, camera, hand: Vec3::new(0.20, 1.12, -0.22), sky: false })
+    }
+
+    fn switch(&mut self, preset: Preset) {
+        self.preset = preset;
+        self.dev_view.media_theme = preset.media_theme();
+        self.panels = build(&self.gpu, &self.scene, preset);
+        self.camera = OrbitCamera::framing(preset);
+    }
+
+    fn draw(&mut self, time: f64, dt: f32, aspect: f32, view: &wgpu::TextureView) {
+        let Self { gpu, scene, dev_view, keyboard, beam, grip_tex, grip_egui, grip, panels, camera, hand, sky, .. } = self;
+        let (gpu, scene) = (&*gpu, &*scene);
+        dev_view.frame = dev_view.frame.wrapping_add(1);
+        dev_view.last_fps = 1.0 / dt.max(1e-5);
+        dev_view.show_keyboard = panels.iter().any(|p| matches!(p.spec.content, Content::Keyboard));
+        // Pop-up toasts land on top of whatever card is there; the
+        // scenes show notifications in their widget instead.
+        if !panels.iter().any(|p| matches!(p.spec.content, Content::Toasts)) {
+            dev_view.dismiss_toasts();
+        }
+        let accent = dev_view.effective_accent();
+
+        // 1. Every panel draws its real UI into its texture.
+        for p in panels.iter_mut() {
+            let cursor = p.spec.laser.map(|(u, v)| egui::pos2(u * p.points.x, v * p.points.y));
+            let raw = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, p.points)),
+                time: Some(time),
+                predicted_dt: dt.clamp(1.0 / 240.0, 0.1),
+                events: cursor.map(egui::Event::PointerMoved).into_iter().collect(),
+                ..Default::default()
+            };
+            let content = p.spec.content.clone();
+            let (pressed, alpha) = (p.pressed, p.alpha);
+            let (edge, width_m) = (p.spec.edge, p.spec.width_m);
+            p.egui.render(&gpu.device, &gpu.queue, &p.target.view, raw, |ctx| {
+                match content {
+                    Content::Dashboard(page) => {
+                        dev_view.page = page;
+                        dev_view.ui_with(ctx, None);
+                    }
+                    Content::Wrist { expanded } => {
+                        dev_view.wrist_expanded = expanded;
+                        let _ = dev_view.wrist_ui(ctx);
+                    }
+                    Content::Tutorial(step) => {
+                        let mut t = rsoverlay_ui::tutorial::Tutorial::default();
+                        t.start();
+                        for _ in 1..step {
+                            t.next();
+                        }
+                        t.controller = rsoverlay_ui::tutorial::Controller::Index;
+                        t.wrist_side = "left";
+                        t.ui(ctx, accent);
+                    }
+                    Content::Toasts => dev_view.toasts_ui(ctx),
+                    Content::Splash => dev_view.splash_preview(ctx, accent, 1.5),
+                    Content::Keyboard => {
+                        // Only chatbox mode may press keys: it composes the
+                        // message here, the other modes type into the PC.
+                        let pull = if pressed && keyboard.vrchat { 1.0 } else { 0.0 };
+                        let hands = [(Hand::Right, cursor, pull)];
+                        let _ = keyboard.frame(ctx, &hands, time, accent, false);
+                    }
+                    Content::Widgets(tabs) => {
+                        let _ = dev_view.widget_ui(ctx, &tabs, 0, Attach::World, false, None, None);
+                    }
+                    Content::CropWindow(app, crop, edit) => {
+                        egui::CentralPanel::default().frame(egui::Frame::none()).show(ctx, |ui| {
+                            let full = ui.max_rect();
+                            let bar = egui::Rect::from_min_max(egui::pos2(full.left(), full.bottom() - window_panel::TOOLBAR_H), full.max);
+                            let body = egui::Rect::from_min_max(full.min, egui::pos2(full.right(), bar.top() - 6.0));
+                            paint_crop_window(ui, body, app, crop, edit, accent);
+                            if edit {
+                                let _ = window_panel::crop_bar(ui, bar, true, accent);
+                            } else {
+                                let mut opacity = 1.0;
+                                let menu = window_panel::WindowMenu { resizable: true, resize_note: None, smooth: false, tilt: Some(false), snap: Some(true), switch: true, crop: Some(true) };
+                                let _ = window_panel::toolbar(ui, bar, app.title(), None, Attach::World, false, None, Some(menu), Some(&mut opacity), accent);
+                            }
+                        });
+                    }
+                    Content::Window(app) => {
+                        egui::CentralPanel::default().frame(egui::Frame::none()).show(ctx, |ui| {
+                            let full = ui.max_rect();
+                            let bar = egui::Rect::from_min_max(egui::pos2(full.left(), full.bottom() - window_panel::TOOLBAR_H), full.max);
+                            let body = egui::Rect::from_min_max(full.min, egui::pos2(full.right(), bar.top() - 6.0));
+                            app.paint(ui, body);
+                            let mut opacity = alpha;
+                            let _ = window_panel::toolbar(ui, bar, app.title(), None, Attach::World, false, None, Some(window_panel::WindowMenu { resizable: true, resize_note: None, smooth: false, tilt: Some(false), snap: Some(true), switch: true, crop: Some(false) }), Some(&mut opacity), accent);
+                        });
+                    }
+                }
+                if let Some((_, _, pressed)) = edge {
+                    if pressed {
+                        rsoverlay_ui::shell::paint_grab_hud(ctx, rsoverlay_ui::shell::GrabHud { width_m, resizing: true, ..Default::default() }, accent);
+                    }
+                }
+                rsoverlay_ui::laser::paint_cursor(ctx, cursor.map(|c| (c, pressed)), accent);
+            });
+        }
+
+        // 2. The 3D scene: floor, panels far-to-near, beams.
+        let eye = camera.eye();
+        let mut order: Vec<usize> = (0..panels.len()).collect();
+        let dist = |p: &Panel| p.spec.pose.w_axis.truncate().distance(eye);
+        order.sort_by(|&a, &b| dist(&panels[b]).total_cmp(&dist(&panels[a])));
+        let mut draws: Vec<&Quad> = Vec::new();
+        for &i in &order {
+            let p = &panels[i];
+            scene.write_quad(gpu, &p.quad, p.spec.pose, p.spec.width_m, p.height_m(), [1.0, 1.0, 1.0, p.alpha]);
+            draws.push(&p.quad);
+        }
+        // The resize handle floats outside its window's edge.
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(256.0, 256.0))),
+            time: Some(time),
+            ..Default::default()
+        };
+        let corner = panels.iter().find_map(|p| p.spec.edge).is_some_and(|(hx, hy, _)| edge_handle_is_corner(EdgeHandle { hx, hy }));
+        let paint: fn(&egui::Context) = if corner { rsoverlay_ui::shell::paint_resize_corner } else { rsoverlay_ui::shell::paint_resize_edge };
+        grip_egui.render(&gpu.device, &gpu.queue, &grip_tex.view, raw, paint);
+        for p in panels.iter() {
+            if let Some((hx, hy, pressed)) = p.spec.edge {
+                let h = EdgeHandle { hx, hy };
+                let (x, y) = edge_handle_draw_point(h, (p.spec.width_m, p.height_m()));
+                let pose = p.spec.pose * Mat4::from_translation(Vec3::new(x, y, 0.004)) * Mat4::from_rotation_z(edge_handle_angle(h));
+                let a = accent;
+                let tint = if pressed { [a.r() as f32 / 255.0, a.g() as f32 / 255.0, a.b() as f32 / 255.0, 1.0] } else { [1.0; 4] };
+                scene.write_quad(gpu, grip, pose, EDGE_HANDLE_SIZE_M, EDGE_HANDLE_SIZE_M, tint);
+                draws.push(grip);
+            }
+        }
+        // One beam, from the right hand to whatever it points at.
+        if let Some(p) = panels.iter().find(|p| p.spec.laser.is_some()) {
+            let to = p.world_at(p.spec.laser.unwrap_or_default());
+            let from = *hand;
+            let (pose, len) = beam_pose(from, to, eye);
+            let a = accent;
+            let tint = [a.r() as f32 / 255.0, a.g() as f32 / 255.0, a.b() as f32 / 255.0, 0.9];
+            scene.write_quad(gpu, beam, pose, len, BEAM_THICKNESS_M, tint);
+            draws.push(beam);
+        }
+        scene.render(gpu, camera, accent, aspect, *sky, view, &draws);
+    }
 }
 
 pub fn run(
@@ -529,95 +807,7 @@ pub fn run(
     };
     surface.configure(&gpu.device, &config);
 
-    // The preview has no headset to read batteries or a media session
-    // from: demo data stands in (and keeps screenshots private).
-    let mut hooks = test.clone();
-    hooks.demo_batteries = true;
-    let mut dev_view = DevView::default();
-    crate::preview::seed_dev_view(&mut dev_view, &app_config, &hooks);
-    if let Some(t) = &hooks.theme {
-        rsoverlay_ui::theme::apply_saved(t);
-    }
-    dev_view.dock_layout = true;
-    dev_view.set_demo_media("Northern Lights", "Ambient Works");
-    // A made-up cover for the Media theme (shown on the wrist scenes).
-    dev_view.set_demo_art();
-    // The volume mixer lists the PC's real audio apps; keep it out.
-    dev_view.show_volume = false;
-    let mut keyboard = VrKeyboard::default();
-
-    let scene = SceneRenderer::new(&gpu, surface_format)?;
-    let beam_tex = OverlayTarget::new(&gpu, BEAM_TEX.0, BEAM_TEX.1);
-    {
-        let mut e = EguiPanel::new(&gpu.device, beam_tex.format, BEAM_TEX.0, BEAM_TEX.1);
-        e.set_pixels_per_point(1.0);
-        e.set_clear(wgpu::Color::TRANSPARENT);
-        let raw = egui::RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(BEAM_TEX.0 as f32, BEAM_TEX.1 as f32))),
-            ..Default::default()
-        };
-        e.render(&gpu.device, &gpu.queue, &beam_tex.view, raw, rsoverlay_ui::shell::paint_beam);
-    }
-    let beam = scene.quad(&gpu, &beam_tex.view);
-    let grip_tex = OverlayTarget::new(&gpu, 256, 256);
-    let mut grip_egui = EguiPanel::new(&gpu.device, grip_tex.format, 256, 256);
-    grip_egui.set_pixels_per_point(1.0);
-    grip_egui.set_clear(wgpu::Color::TRANSPARENT);
-    let grip = scene.quad(&gpu, &grip_tex.view);
-
-    let mut preset = Preset::from_arg(test.scene.as_deref());
-    // Wrist close-ups show the Media theme's album cover; the wide scenes
-    // keep the default accent so the overview reads as one product.
-    let media_theme = |p: Preset| matches!(p, Preset::WristCompact | Preset::WristExpanded | Preset::WristMuted | Preset::WristSession | Preset::WristEdit);
-    dev_view.media_theme = media_theme(preset);
-    // The preview never touches the real microphone: the Mic button shows
-    // a made-up state (muted in the wrist-muted scene).
-    dev_view.demo_mic = Some(preset == Preset::WristMuted);
-    if preset == Preset::WristEdit {
-        // Editing the full toolbar with the media card and Recenter hidden.
-        dev_view.wrist_editing = true;
-        dev_view.wrist_edit_full = true;
-        dev_view.wrist_full_hidden = rsoverlay_ui::wrist::compact::MEDIA;
-        dev_view.wrist_buttons &= !(1 << 1);
-    }
-    // Made-up session stats (a wired headset an hour in).
-    dev_view.session = Some(rsoverlay_core::session::SessionStats {
-        turns: Some(1.5),
-        walked_m: 842.0,
-        frames: Some(rsoverlay_core::session::FrameCounts { presents: 412_000, dropped: 38, reprojected: 5_150 }),
-    });
-    if preset == Preset::WristSession {
-        use rsoverlay_ui::wrist::compact as wc;
-        dev_view.wrist_compact = rsoverlay_core::config::DEFAULT_WRIST_COMPACT | wc::TURNS | wc::WALKED | wc::FRAMES;
-    }
-    if matches!(preset, Preset::KeyboardFull | Preset::KeyboardFullNoPad) {
-        keyboard.layout = rsoverlay_ui::vrkeyboard::KbLayout::Full;
-        keyboard.hide_numpad = preset == Preset::KeyboardFullNoPad;
-        keyboard.suggestions = true;
-        keyboard.set_word_for_preview("keyb");
-    }
-    if preset == Preset::KeyboardTyping {
-        keyboard.suggestions = true;
-        keyboard.target = Some("Discord".into());
-        keyboard.set_word_for_preview("keyb");
-    }
-    if preset == Preset::KeyboardSwipe {
-        keyboard.swipe_typing = true;
-        keyboard.set_swipe_for_preview("hello");
-    }
-    if preset == Preset::KeyboardFavs {
-        keyboard.fav_open = true;
-        keyboard.fav_current = Some(0);
-        keyboard.favs = [("Desk", "Compact · 75 cm · 100%"), ("Couch, big", "Full · 120 cm · 70%"), ("Chatbox", "Minimal · 60 cm · 100%")]
-            .into_iter()
-            .map(|(n, s)| rsoverlay_ui::vrkeyboard::FavRow { name: n.into(), summary: s.into() })
-            .collect();
-    }
-    if matches!(preset, Preset::Audio | Preset::AudioOutputs) {
-        dev_view.set_demo_audio((preset == Preset::AudioOutputs).then_some(rsoverlay_audio::devices::Flow::Output));
-    }
-    let mut panels = build(&gpu, &scene, preset);
-    let mut camera = OrbitCamera::framing(preset);
+    let mut stage = Stage::new(gpu, surface_format, &test, &app_config)?;
     let mut input = InputState::default();
     let started = Instant::now();
     let mut last = Instant::now();
@@ -625,7 +815,7 @@ pub fn run(
     let screenshot_path = test.screenshot.clone();
     let exit_after = test.exit_after;
 
-    info!("VR preview: scene '{}' — 1-6 switch presets, drag to look, scroll to dolly, R resets, Esc exits", preset.name());
+    info!("VR preview: scene '{}' — 1-6 switch presets, drag to look, scroll to dolly, R resets, Esc exits", stage.preset.name());
 
     event_loop.set_control_flow(ControlFlow::Poll);
     event_loop.run(move |event, elwt| match event {
@@ -636,13 +826,10 @@ pub fn run(
                 Key::Character(ref c) => {
                     let c = c.as_str();
                     if let Some(p) = c.parse::<usize>().ok().and_then(|n| n.checked_sub(1)).and_then(|i| Preset::ALL.get(i)) {
-                        preset = *p;
-                        dev_view.media_theme = media_theme(preset);
-                        panels = build(&gpu, &scene, preset);
-                        camera = OrbitCamera::framing(preset);
-                        info!("VR preview: scene '{}'", preset.name());
+                        stage.switch(*p);
+                        info!("VR preview: scene '{}'", p.name());
                     } else if c.eq_ignore_ascii_case("r") {
-                        camera = OrbitCamera::framing(preset);
+                        stage.camera = OrbitCamera::framing(stage.preset);
                     }
                 }
                 _ => {}
@@ -650,7 +837,7 @@ pub fn run(
             WindowEvent::Resized(new_size) => {
                 config.width = new_size.width.max(1);
                 config.height = new_size.height.max(1);
-                surface.configure(&gpu.device, &config);
+                surface.configure(&stage.gpu.device, &config);
             }
             WindowEvent::MouseInput { state, button: MouseButton::Left, .. } => {
                 input.dragging = state == ElementState::Pressed;
@@ -658,7 +845,7 @@ pub fn run(
             WindowEvent::CursorMoved { position, .. } => {
                 let new = (position.x as f32, position.y as f32);
                 if input.dragging {
-                    camera.orbit(new.0 - input.last.0, new.1 - input.last.1);
+                    stage.camera.orbit(new.0 - input.last.0, new.1 - input.last.1);
                 }
                 input.last = new;
             }
@@ -667,100 +854,16 @@ pub fn run(
                     MouseScrollDelta::LineDelta(_, y) => y,
                     MouseScrollDelta::PixelDelta(p) => (p.y as f32) / 50.0,
                 };
-                camera.dolly(dy);
+                stage.camera.dolly(dy);
             }
             WindowEvent::RedrawRequested => {
                 let time = started.elapsed().as_secs_f64();
                 let dt = last.elapsed().as_secs_f32();
                 last = Instant::now();
-                dev_view.frame = dev_view.frame.wrapping_add(1);
-                dev_view.last_fps = 1.0 / dt.max(1e-5);
-                dev_view.show_keyboard = panels.iter().any(|p| matches!(p.spec.content, Content::Keyboard));
-                // Pop-up toasts land on top of whatever card is there; the
-                // scenes show notifications in their widget instead.
-                dev_view.dismiss_toasts();
-                let accent = dev_view.effective_accent();
-
-                // 1. Every panel draws its real UI into its texture.
-                for p in panels.iter_mut() {
-                    let cursor = p.spec.laser.map(|(u, v)| egui::pos2(u * p.points.x, v * p.points.y));
-                    let raw = egui::RawInput {
-                        screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, p.points)),
-                        time: Some(time),
-                        predicted_dt: dt.clamp(1.0 / 240.0, 0.1),
-                        events: cursor.map(egui::Event::PointerMoved).into_iter().collect(),
-                        ..Default::default()
-                    };
-                    let content = p.spec.content.clone();
-                    let (edge, width_m) = (p.spec.edge, p.spec.width_m);
-                    p.egui.render(&gpu.device, &gpu.queue, &p.target.view, raw, |ctx| {
-                        match content {
-                            Content::Dashboard(page) => {
-                                dev_view.page = page;
-                                dev_view.ui_with(ctx, None);
-                            }
-                            Content::Wrist { expanded } => {
-                                dev_view.wrist_expanded = expanded;
-                                let _ = dev_view.wrist_ui(ctx);
-                            }
-                            Content::Tutorial(step) => {
-                                let mut t = rsoverlay_ui::tutorial::Tutorial::default();
-                                t.start();
-                                for _ in 1..step {
-                                    t.next();
-                                }
-                                t.controller = rsoverlay_ui::tutorial::Controller::Index;
-                                t.wrist_side = "left";
-                                t.ui(ctx, accent);
-                            }
-                            Content::Splash => dev_view.splash_preview(ctx, accent, 1.5),
-                            Content::Keyboard => {
-                                let hands = [(Hand::Right, cursor, 0.0)];
-                                let _ = keyboard.frame(ctx, &hands, time, accent, false);
-                            }
-                            Content::Widgets(tabs) => {
-                                let _ = dev_view.widget_ui(ctx, &tabs, 0, Attach::World, false, None, None);
-                            }
-                            Content::CropWindow(app, crop, edit) => {
-                                egui::CentralPanel::default().frame(egui::Frame::none()).show(ctx, |ui| {
-                                    let full = ui.max_rect();
-                                    let bar = egui::Rect::from_min_max(egui::pos2(full.left(), full.bottom() - window_panel::TOOLBAR_H), full.max);
-                                    let body = egui::Rect::from_min_max(full.min, egui::pos2(full.right(), bar.top() - 6.0));
-                                    paint_crop_window(ui, body, app, crop, edit, accent);
-                                    if edit {
-                                        let _ = window_panel::crop_bar(ui, bar, true, accent);
-                                    } else {
-                                        let mut opacity = 1.0;
-                                        let menu = window_panel::WindowMenu { resizable: true, resize_note: None, smooth: false, tilt: Some(false), snap: Some(true), switch: true, crop: Some(true) };
-                                        let _ = window_panel::toolbar(ui, bar, app.title(), None, Attach::World, false, None, Some(menu), Some(&mut opacity), accent);
-                                    }
-                                });
-                            }
-                            Content::Window(app) => {
-                                egui::CentralPanel::default().frame(egui::Frame::none()).show(ctx, |ui| {
-                                    let full = ui.max_rect();
-                                    let bar = egui::Rect::from_min_max(egui::pos2(full.left(), full.bottom() - window_panel::TOOLBAR_H), full.max);
-                                    let body = egui::Rect::from_min_max(full.min, egui::pos2(full.right(), bar.top() - 6.0));
-                                    app.paint(ui, body);
-                                    let mut opacity = 1.0;
-                                    let _ = window_panel::toolbar(ui, bar, app.title(), None, Attach::World, false, None, Some(window_panel::WindowMenu { resizable: true, resize_note: None, smooth: false, tilt: Some(false), snap: Some(true), switch: true, crop: Some(false) }), Some(&mut opacity), accent);
-                                });
-                            }
-                        }
-                        if let Some((_, _, pressed)) = edge {
-                            if pressed {
-                                rsoverlay_ui::shell::paint_grab_hud(ctx, rsoverlay_ui::shell::GrabHud { width_m, resizing: true, ..Default::default() }, accent);
-                            }
-                        }
-                        rsoverlay_ui::laser::paint_cursor(ctx, cursor.map(|c| (c, false)), accent);
-                    });
-                }
-
-                // 2. The 3D scene: floor, panels far-to-near, beams.
                 let frame = match surface.get_current_texture() {
                     Ok(f) => f,
                     Err(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
-                        surface.configure(&gpu.device, &config);
+                        surface.configure(&stage.gpu.device, &config);
                         return;
                     }
                     Err(e) => {
@@ -769,53 +872,13 @@ pub fn run(
                     }
                 };
                 let view = frame.texture.create_view(&wgpu::TextureViewDescriptor::default());
-                let eye = camera.eye();
-                let mut order: Vec<usize> = (0..panels.len()).collect();
-                let dist = |p: &Panel| p.spec.pose.w_axis.truncate().distance(eye);
-                order.sort_by(|&a, &b| dist(&panels[b]).total_cmp(&dist(&panels[a])));
-                let mut draws: Vec<&Quad> = Vec::new();
-                for &i in &order {
-                    let p = &panels[i];
-                    scene.write_quad(&gpu, &p.quad, p.spec.pose, p.spec.width_m, p.height_m(), [1.0; 4]);
-                    draws.push(&p.quad);
-                }
-                // The resize handle floats outside its window's edge.
-                let raw = egui::RawInput {
-                    screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(256.0, 256.0))),
-                    time: Some(time),
-                    ..Default::default()
-                };
-                let corner = panels.iter().find_map(|p| p.spec.edge).is_some_and(|(hx, hy, _)| edge_handle_is_corner(EdgeHandle { hx, hy }));
-                let paint: fn(&egui::Context) = if corner { rsoverlay_ui::shell::paint_resize_corner } else { rsoverlay_ui::shell::paint_resize_edge };
-                grip_egui.render(&gpu.device, &gpu.queue, &grip_tex.view, raw, paint);
-                for p in panels.iter() {
-                    if let Some((hx, hy, pressed)) = p.spec.edge {
-                        let h = EdgeHandle { hx, hy };
-                        let (x, y) = edge_handle_draw_point(h, (p.spec.width_m, p.height_m()));
-                        let pose = p.spec.pose * Mat4::from_translation(Vec3::new(x, y, 0.004)) * Mat4::from_rotation_z(edge_handle_angle(h));
-                        let a = accent;
-                        let tint = if pressed { [a.r() as f32 / 255.0, a.g() as f32 / 255.0, a.b() as f32 / 255.0, 1.0] } else { [1.0; 4] };
-                        scene.write_quad(&gpu, &grip, pose, EDGE_HANDLE_SIZE_M, EDGE_HANDLE_SIZE_M, tint);
-                        draws.push(&grip);
-                    }
-                }
-                // One beam, from the right hand to whatever it points at.
-                if let Some(p) = panels.iter().find(|p| p.spec.laser.is_some()) {
-                    let to = p.world_at(p.spec.laser.unwrap_or_default());
-                    let from = Vec3::new(0.20, 1.12, -0.22);
-                    let (pose, len) = beam_pose(from, to, eye);
-                    let a = accent;
-                    let tint = [a.r() as f32 / 255.0, a.g() as f32 / 255.0, a.b() as f32 / 255.0, 0.9];
-                    scene.write_quad(&gpu, &beam, pose, len, BEAM_THICKNESS_M, tint);
-                    draws.push(&beam);
-                }
                 let aspect = config.width as f32 / config.height.max(1) as f32;
-                scene.render(&gpu, &camera, accent, aspect, &view, &draws);
+                stage.draw(time, dt, aspect, &view);
 
                 frame_counter = frame_counter.wrapping_add(1);
                 if exit_after == Some(frame_counter) {
                     if let Some(path) = &screenshot_path {
-                        match crate::preview::save_surface_as_png(&gpu, &frame.texture, config.width, config.height, path) {
+                        match crate::preview::save_surface_as_png(&stage.gpu, &frame.texture, config.width, config.height, path) {
                             Ok(n) => info!("wrote screenshot {} ({} bytes)", path.display(), n),
                             Err(e) => warn!("screenshot failed: {e:#}"),
                         }
@@ -834,22 +897,19 @@ pub fn run(
 }
 
 fn build(gpu: &GpuCtx, scene: &SceneRenderer, preset: Preset) -> Vec<Panel> {
-    preset
-        .panels()
-        .into_iter()
-        .map(|spec| {
-            let (w, h) = spec.size.tex;
-            let target = OverlayTarget::new(gpu, w, h);
-            let mut egui = EguiPanel::new(&gpu.device, target.format, w, h);
-            egui.set_pixels_per_point(spec.size.ppp);
-            // Transparent like the VR panels: rounded corners show the
-            // world behind.
-            egui.set_clear(wgpu::Color::TRANSPARENT);
-            let points = egui::vec2(w as f32, h as f32) / spec.size.ppp;
-            let quad = scene.quad(gpu, &target.view);
-            Panel { spec, egui, target, points, quad }
-        })
-        .collect()
+    preset.panels().into_iter().map(|spec| panel(gpu, scene, spec)).collect()
+}
+
+fn panel(gpu: &GpuCtx, scene: &SceneRenderer, spec: Spec) -> Panel {
+    let (w, h) = spec.size.tex;
+    let target = OverlayTarget::new(gpu, w, h);
+    let mut egui = EguiPanel::new(&gpu.device, target.format, w, h);
+    egui.set_pixels_per_point(spec.size.ppp);
+    // Transparent like the VR panels: rounded corners show the world behind.
+    egui.set_clear(wgpu::Color::TRANSPARENT);
+    let points = egui::vec2(w as f32, h as f32) / spec.size.ppp;
+    let quad = scene.quad(gpu, &target.view);
+    Panel { spec, egui, target, points, quad, alpha: 1.0, pressed: false }
 }
 
 /// A camera-facing strip from `from` to `to`; returns (pose, length).
@@ -924,6 +984,7 @@ struct SceneRenderer {
     sampler: wgpu::Sampler,
     quad_pipeline: wgpu::RenderPipeline,
     grid_pipeline: wgpu::RenderPipeline,
+    sky_pipeline: wgpu::RenderPipeline,
 }
 
 impl SceneRenderer {
@@ -1004,7 +1065,8 @@ impl SceneRenderer {
         // transparent clear), so blend them as such.
         let quad_pipeline = pipeline("vr-quad", &[&camera_bgl, &quad_bgl], "vs_quad", "fs_quad", wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING);
         let grid_pipeline = pipeline("vr-grid", &[&camera_bgl], "vs_grid", "fs_grid", wgpu::BlendState::REPLACE);
-        Ok(Self { camera_buf, camera_bg, quad_bgl, sampler, quad_pipeline, grid_pipeline })
+        let sky_pipeline = pipeline("vr-sky", &[&camera_bgl], "vs_sky", "fs_sky", wgpu::BlendState::REPLACE);
+        Ok(Self { camera_buf, camera_bg, quad_bgl, sampler, quad_pipeline, grid_pipeline, sky_pipeline })
     }
 
     fn quad(&self, gpu: &GpuCtx, texture: &wgpu::TextureView) -> Quad {
@@ -1030,13 +1092,15 @@ impl SceneRenderer {
         gpu.queue.write_buffer(&q.buf, 0, bytemuck::bytes_of(&data));
     }
 
-    fn render(&self, gpu: &GpuCtx, camera: &OrbitCamera, accent: egui::Color32, aspect: f32, view: &wgpu::TextureView, quads: &[&Quad]) {
+    #[allow(clippy::too_many_arguments)]
+    fn render(&self, gpu: &GpuCtx, camera: &OrbitCamera, accent: egui::Color32, aspect: f32, sky: bool, view: &wgpu::TextureView, quads: &[&Quad]) {
         let vp = camera.proj(aspect) * camera.view();
         let eye = camera.eye();
         let cam = CameraGpu {
             view_proj: vp.to_cols_array_2d(),
             eye: [eye.x, eye.y, eye.z, 0.0],
             accent: [accent.r() as f32 / 255.0, accent.g() as f32 / 255.0, accent.b() as f32 / 255.0, 1.0],
+            inv_view_proj: vp.inverse().to_cols_array_2d(),
         };
         gpu.queue.write_buffer(&self.camera_buf, 0, bytemuck::bytes_of(&cam));
         let mut enc = gpu.device.create_command_encoder(&wgpu::CommandEncoderDescriptor { label: Some("vr-scene-enc") });
@@ -1052,8 +1116,8 @@ impl SceneRenderer {
                 timestamp_writes: None,
                 occlusion_query_set: None,
             });
-            pass.set_pipeline(&self.grid_pipeline);
             pass.set_bind_group(0, &self.camera_bg, &[]);
+            pass.set_pipeline(if sky { &self.sky_pipeline } else { &self.grid_pipeline });
             pass.draw(0..6, 0..1);
             pass.set_pipeline(&self.quad_pipeline);
             for q in quads {
@@ -1071,6 +1135,7 @@ struct CameraGpu {
     view_proj: [[f32; 4]; 4],
     eye: [f32; 4],
     accent: [f32; 4],
+    inv_view_proj: [[f32; 4]; 4],
 }
 
 #[repr(C)]

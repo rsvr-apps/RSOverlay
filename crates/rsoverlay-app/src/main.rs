@@ -228,6 +228,12 @@ struct Args {
     #[arg(long, value_name = "PRESET")]
     scene: Option<String>,
 
+    /// With --vr-preview: render --scene offscreen into this .png,
+    /// or a clip (--scene clip-windows /
+    /// clip-wrist / clip-chat / clip-game) into this .mp4. Needs ffmpeg.
+    #[arg(long, value_name = "FILE")]
+    film: Option<std::path::PathBuf>,
+
     /// Colour theme for this run only (amoled / dark / light; not saved).
     #[arg(long, value_name = "THEME")]
     theme: Option<String>,
@@ -594,8 +600,11 @@ fn run_main() -> Result<()> {
             // Screenshots use the default config, like --settings-cards:
             // docs / store images show RSOverlay as shipped, the same on
             // every machine (not the user's own wrist layout or accent).
-            let cfg = if test_cfg.screenshot.is_some() { rsoverlay_core::Config::default() } else { config.clone() };
-            preview_vr::run(notify_rx, test_cfg, cfg, config_path.clone())
+            let cfg = if test_cfg.screenshot.is_some() || args.film.is_some() { rsoverlay_core::Config::default() } else { config.clone() };
+            match &args.film {
+                Some(out) => preview_vr::film(&test_cfg, &cfg, out),
+                None => preview_vr::run(notify_rx, test_cfg, cfg, config_path.clone()),
+            }
         }
         RuntimeMode::Vr => vr::run(notify_rx, rt_handle.clone(), config.clone(), config_path.clone(), osc),
     };

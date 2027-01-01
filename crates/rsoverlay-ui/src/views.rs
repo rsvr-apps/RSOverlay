@@ -1640,6 +1640,10 @@ impl DevView {
 
     /// Pin a fixed track instead of reading the system's media session
     /// (VR preview / screenshots: nobody's real listening history).
+    pub fn set_demo_system(&mut self, s: rsoverlay_sysinfo::Snapshot) {
+        self.system.demo = Some(s);
+    }
+
     pub fn set_demo_media(&mut self, title: &str, artist: &str) {
         self.media = Some(MediaInfo { title: title.into(), artist: artist.into(), source: String::new(), playing: true });
         self.demo_media = true;

@@ -8,13 +8,13 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'docs/store/overview.png'
-WRIST_CROP = (240, 180, 1680, 990)  # 16:9 around the wrist
+WRIST_CROP = (160, 90, 1856, 1044)  # 16:9 around the wrist
 SHOTS = [
-    ('vr-work', 'Working in VR', 'editor, notes and terminal around you · keyboard', None),
+    ('vr-work', 'Working in VR', 'both monitors around you · full-size keyboard', None),
     ('vr-dashboard', 'Dashboard', 'labelled sidebar · search · pop-out widgets', None),
-    ('vr-social', 'Social VR', 'chatbox + keyboard · notifications · now playing', None),
-    ('vr-gaming', 'In game', 'guide pinned aside · media widget · wrist with every battery', None),
-    ('vr-wrist-compact', 'Wrist toolbar', 'the everyday buttons + More · album cover while music plays', (240, 270, 1680, 1080)),
+    ('vr-social', 'Social VR', 'chat + keyboard · VRChat server status · notifications', None),
+    ('vr-gaming', 'In game', 'guide pinned aside · PC performance · wrist with every battery', None),
+    ('vr-wrist-compact', 'Wrist toolbar', 'music with lyrics · batteries · VRChat status', WRIST_CROP),
     ('vr-wrist-expanded', 'Wrist toolbar, More', 'every action, layout slots, batteries, stats', WRIST_CROP),
 ]
 TW, TH = 1152, 648

@@ -12,6 +12,8 @@ const HOT_PCT: f32 = 90.0;
 #[derive(Default)]
 pub struct SystemCard {
     sampler: Option<Sampler>,
+    /// Made-up numbers instead of this PC's (showcase pictures).
+    pub demo: Option<rsoverlay_sysinfo::Snapshot>,
     /// The Reset button under the session stats was pressed (the owner
     /// takes it).
     pub session_reset: bool,
@@ -20,13 +22,20 @@ pub struct SystemCard {
 impl SystemCard {
     /// Latest sample (starts the sampler on first use).
     pub fn snapshot(&mut self) -> Option<rsoverlay_sysinfo::Snapshot> {
-        Some(self.sampler.get_or_insert_with(Sampler::spawn).snapshot())
+        Some(self.read())
+    }
+
+    fn read(&mut self) -> rsoverlay_sysinfo::Snapshot {
+        match &self.demo {
+            Some(d) => *d,
+            None => self.sampler.get_or_insert_with(Sampler::spawn).snapshot(),
+        }
     }
 
     /// The *PC's* performance (game + machine). RSOverlay's own numbers
     /// live separately in Settings › RSOverlay performance.
     pub fn show(&mut self, ui: &mut egui::Ui, vr: Option<&rsoverlay_core::perf::VrPerf>, session: Option<&rsoverlay_core::session::SessionStats>, accent: egui::Color32) {
-        let s = self.sampler.get_or_insert_with(Sampler::spawn).snapshot();
+        let s = self.read();
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {

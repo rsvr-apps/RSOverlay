@@ -1,7 +1,8 @@
 # Store screenshots
 
-1920×1080 renders of the VR preview scene: real RSOverlay UI, mock window
-contents and a demo track (no real desktop or listening history).
+1920×1080 renders of the VR preview scene under a black and white sky: real
+RSOverlay UI, with made-up windows, messages, song and lyrics (nobody's real
+desktop or listening history).
 
 The settings overview renders each Settings card offscreen with the
 default config. Its Stats numbers are measured live (CPU, RAM, VRAM,
@@ -11,9 +12,10 @@ UI frame time); "overlay fps 90" is representative of a 90 Hz headset.
 | --- | --- |
 | `settings-overview.png` | every Settings card, default config (`--settings-cards` + `python tools/make-settings-overview.py`) |
 | `overview.png` | all of the below in one shareable image (`python tools/make-overview.py`) |
-| `vr-work.png` | editor + notes + terminal arc, keyboard |
-| `vr-gaming.png` | game guide, media/macros widget, wrist expanded |
-| `vr-social.png` | dashboard on Chat, keyboard, notifications + media |
+| `tour.webp` | the four clips with captions, for the README (the website has it as an .mp4) |
+| `vr-work.png` | two monitors, full-size keyboard |
+| `vr-gaming.png` | game guide, PC performance widget, wrist |
+| `vr-social.png` | group chat, keyboard, VRChat status and notifications |
 | `vr-dashboard.png` | dashboard Home, popped-out stats widget |
 | `vr-wrist-compact.png` | wrist close-up, compact set (More), Media theme with a demo album cover |
 | `vr-wrist-expanded.png` | wrist close-up, everything shown (Less), demo album cover |
@@ -21,9 +23,9 @@ UI frame time); "overlay fps 90" is representative of a 90 Hz headset.
 Regenerate (after UI changes):
 
 ```sh
-for s in work gaming social dashboard wrist-compact wrist-expanded; do
-  cargo run -p rsoverlay-app -- --vr-preview --scene $s --screenshot docs/store/vr-$s.png --exit-after 300
-done
+cargo build -p rsoverlay-app
+python tools/make-showcase.py target/debug/rsoverlay.exe target/showcase   # needs ffmpeg
+cp target/showcase/vr-*.png target/showcase/tour.webp docs/store/
 python tools/make-overview.py   # rebuild overview.png (needs Pillow)
 
 cargo run -p rsoverlay-app -- --settings-cards target/settings-cards

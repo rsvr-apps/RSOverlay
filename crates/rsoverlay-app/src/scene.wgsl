@@ -12,6 +12,8 @@ struct CameraUniforms {
     view_proj: mat4x4<f32>,
     eye: vec4<f32>,
     accent: vec4<f32>,
+    /// Pixels back to directions, for the sky.
+    inv_view_proj: mat4x4<f32>,
 };
 
 struct QuadUniforms {
@@ -135,4 +137,83 @@ fn fs_grid(in: VsOut) -> @location(0) vec4<f32> {
     let intensity = max(0.35 * fine, bold);
     let tone = mix(vec3<f32>(0.55, 0.55, 0.6), cam.accent.rgb, 0.25);
     return vec4<f32>(tone * intensity * fade * 0.28, 1.0);
+}
+
+// ─── Showcase: a black and white night over a floor grid ───────────────────
+
+@vertex
+fn vs_sky(@builtin(vertex_index) vid: u32) -> VsOut {
+    var c = array<vec2<f32>, 6>(vec2(-1.0, -1.0), vec2(1.0, -1.0), vec2(-1.0, 1.0), vec2(-1.0, 1.0), vec2(1.0, -1.0), vec2(1.0, 1.0));
+    var out: VsOut;
+    out.pos = vec4<f32>(c[vid], 0.5, 1.0);
+    out.uv = c[vid];
+    out.world = vec3<f32>(c[vid], 0.0);
+    return out;
+}
+
+fn hash2(p: vec2<f32>) -> f32 {
+    let q = fract(vec3<f32>(p.xyx) * 0.1031);
+    let r = q + dot(q, q.yzx + 33.33);
+    return fract((r.x + r.y) * r.z);
+}
+
+fn noise(p: vec2<f32>) -> f32 {
+    let i = floor(p);
+    let f = fract(p);
+    let u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), u.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+fn fbm(p0: vec2<f32>) -> f32 {
+    var p = p0;
+    var a = 0.5;
+    var s = 0.0;
+    for (var i = 0; i < 6; i++) {
+        s += a * noise(p);
+        p = p * 2.03 + 17.1;
+        a *= 0.5;
+    }
+    return s;
+}
+
+@fragment
+fn fs_sky(in: VsOut) -> @location(0) vec4<f32> {
+    let far = cam.inv_view_proj * vec4<f32>(in.world.xy, 1.0, 1.0);
+    let d = normalize(far.xyz / far.w - cam.eye.xyz);
+    let az = atan2(d.x, -d.z);
+    let flat_len = max(length(d.xz), 1e-3);
+    let e = d.y / flat_len;
+    let h = max(e, 0.0);
+    // Black above; a pale glow along the horizon, strongest ahead.
+    let glow = 0.035 + 0.13 * exp(-az * az * 0.9);
+    var v = glow * exp(-h * 5.5);
+    v += 0.020 * smoothstep(0.50, 0.85, fbm(vec2<f32>(az * 1.8 + 5.0, h * 8.0))) * exp(-h * 2.0) * smoothstep(0.02, 0.2, h);
+    let g = vec2<f32>(az, h) * 95.0;
+    let n = hash2(floor(g));
+    if (n > 0.94) {
+        let c = fract(g) - 0.5 - (vec2<f32>(hash2(floor(g) + 7.0), hash2(floor(g) + 13.0)) - 0.5) * 0.7;
+        v += smoothstep(0.075, 0.0, length(c)) * (n - 0.94) * 14.0 * smoothstep(0.12, 0.6, h);
+    }
+    // Ridges, darker the nearer.
+    let w = max(fwidth(e), 1e-4);
+    let r1 = 0.03 + 0.25 * fbm(vec2<f32>(az * 1.9 + 11.0, 1.0));
+    let r2 = 0.01 + 0.17 * fbm(vec2<f32>(az * 2.9 + 31.0, 5.0));
+    let r3 = 0.10 * fbm(vec2<f32>(az * 4.4 + 3.0, 9.0));
+    v = mix(v, glow * 0.42 * exp(-h * 4.0), smoothstep(w, -w, e - r1));
+    v = mix(v, glow * 0.17 * exp(-h * 5.0), smoothstep(w, -w, e - r2));
+    v = mix(v, glow * 0.04, smoothstep(w, -w, e - r3));
+    if (e < 0.0) {
+        // The floor: black, its white grid lost in the distance.
+        let dist = cam.eye.y / -e;
+        let at = cam.eye.xz + d.xz / flat_len * dist;
+        let fw = fwidth(at);
+        let fine = abs(fract(at / 0.5 - 0.5) - 0.5) / (fw / 0.5);
+        let bold = abs(fract(at / 2.0 - 0.5) - 0.5) / (fw / 2.0);
+        let line = max(0.28 * (1.0 - min(min(fine.x, fine.y), 1.0)) * exp(-dist * 0.30), (1.0 - min(min(bold.x, bold.y), 1.0)) * exp(-dist * 0.10));
+        v = glow * 0.04 * (1.0 - exp(-dist * 0.05)) + line * 0.16;
+    }
+    var col = vec3<f32>(v);
+    // Hides banding in the slow gradients.
+    col += (hash2(in.pos.xy) - 0.5) * 0.0016;
+    return vec4<f32>(max(col, vec3<f32>(0.0)), 1.0);
 }
