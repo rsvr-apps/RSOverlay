@@ -1582,6 +1582,8 @@ mod imp {
             .filter(|l| favorite_pending.is_none() && dev_view.restore_session && !l.panels.is_empty());
         let mut session_checked = Instant::now();
         let mut kb_pose: Option<Affine3A> = None;
+        // Your view when the keyboard was last placed, and where that was.
+        let mut kb_placed: Option<(Affine3A, Affine3A)> = None;
         // Eye height the window layout was made at (first headset pose,
         // then each recenter): a recenter lifts or lowers the layout with you.
         let mut layout_eye_y: Option<f32> = None;
@@ -2110,7 +2112,10 @@ mod imp {
                     here.clone().count() == was.len() && here.clone().zip(was).all(|(w, (seq, p))| w.seq == *seq && w.world.abs_diff_eq(*p, 1e-3))
                 });
                 if !same {
-                    placed = Some((view, here.map(|w| (w.seq, w.world)).collect()));
+                    // All of them new (a layout): as you look now.
+                    let known = placed.as_ref().filter(|(_, was)| here.clone().any(|w| was.iter().any(|(seq, _)| *seq == w.seq)));
+                    let frame = placed_frame(known.map(|(f, _)| f), &view);
+                    placed = Some((frame, here.map(|w| (w.seq, w.world)).collect()));
                 }
             }
             if let Some(h) = hmd.as_ref().map(to_affine) {
@@ -3412,10 +3417,12 @@ mod imp {
                     wins[k].world = p;
                 }
                 last_recenter = Some((view, world.iter().map(|&k| (wins[k].seq, wins[k].world)).collect()));
+                placed = None;
                 if kb.visible && !keyboard.locked_pos {
                     let p = keyboard_summon_pose(h);
                     let _ = overlay.set_transform_absolute(kb.handle, &from_affine(&p));
                     kb_pose = Some(p);
+                    kb_placed = None;
                 }
             }
 
@@ -3526,16 +3533,19 @@ mod imp {
 
             prof.mark("popout");
             // ── Keyboard overlay (own panel, both hands type).
-            let kb_back = std::mem::take(&mut dev_view.kb_back_with_windows);
             if dev_view.show_keyboard != kb.visible {
                 if dev_view.show_keyboard {
-                    // Back with the windows, or pinned: where it was.
-                    // Otherwise it opens in front of you.
-                    let stay = kb_pose.is_some() && (kb_back || keyboard.locked_pos);
+                    // Pinned: where it was. Otherwise where it was as seen
+                    // from you, like the windows (owner), or its usual spot.
+                    let stay = kb_pose.is_some() && keyboard.locked_pos;
                     if let (false, Some(h)) = (stay, &hmd) {
-                        let p = keyboard_summon_pose(h);
+                        let now = keyboard_frame(&to_affine(h));
+                        let back = kb_placed.and_then(|(frame, pose)| keyboard_reopen(&frame, &pose, &now));
+                        info!("keyboard opened {}", if back.is_some() { "where you had it around you" } else { "in its usual spot" });
+                        let p = back.unwrap_or_else(|| keyboard_summon_pose(h));
                         let _ = overlay.set_transform_absolute(kb.handle, &from_affine(&p));
                         kb_pose = Some(p);
+                        kb_placed = Some((now, p));
                     }
                 } else {
                     keyboard.release_all();
@@ -3569,6 +3579,12 @@ mod imp {
                     if done {
                         kb_glide = None;
                     }
+                }
+            }
+            if let (Some(p), Some(h)) = (kb_pose, &hmd) {
+                if kb_placed.is_none_or(|(_, was)| !was.abs_diff_eq(p, 1e-3)) {
+                    let frame = placed_frame(kb_placed.as_ref().map(|(f, _)| f), &keyboard_frame(&to_affine(h)));
+                    kb_placed = Some((frame, p));
                 }
             }
             if released == Some(2) {

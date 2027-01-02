@@ -158,13 +158,13 @@ impl Stage {
         // The full keyboard types too: its layout comes with this preset.
         self.switch(if c == Clip::Wrist { Preset::WristCompact } else { Preset::Work });
         match c {
-            Clip::Windows | Clip::Game | Clip::Reopen => self.panels.retain(|p| !matches!(p.spec.content, Content::Keyboard)),
+            Clip::Windows | Clip::Game => self.panels.retain(|p| !matches!(p.spec.content, Content::Keyboard)),
             Clip::Chat => {
                 self.keyboard.layout = rsoverlay_ui::vrkeyboard::KbLayout::Full;
                 self.keyboard.vrchat = true;
                 self.panels[1].spec.laser = None;
             }
-            Clip::Wrist => {}
+            Clip::Wrist | Clip::Reopen => {}
         }
         if c == Clip::Game {
             self.panels[1].spec.laser = None;
@@ -206,18 +206,23 @@ impl Stage {
         }
     }
 
-    /// Windows closed, you turn around, and opened again they are in front
-    /// of you.
+    /// Windows and keyboard closed, you turn around, and opened again they
+    /// are in front of you.
     fn act_reopen(&mut self, t: f64) {
         const TURN_DEG: f32 = 130.0;
         let turn = TURN_DEG * ease(t, 2.3, 4.2);
-        self.camera = OrbitCamera { yaw: turn.to_radians(), pitch: -0.10, dolly: -0.36 };
+        self.camera = OrbitCamera { yaw: turn.to_radians(), pitch: -0.30, dolly: -0.50 };
         let (shown, at) = if t < 4.0 { (1.0 - ease(t, 1.5, 2.0), 0.0) } else { (ease(t, 4.7, 5.2), TURN_DEG) };
         for (p, yaw) in self.panels.iter_mut().zip([-25.5, 23.0]) {
             p.alpha = shown;
             p.spec.pose = face_head(arc(yaw + at, 1.1, 1.62));
             p.spec.laser = None;
             p.spec.edge = None;
+        }
+        for p in self.panels.iter_mut().filter(|p| matches!(p.spec.content, Content::Keyboard)) {
+            p.alpha = shown;
+            p.spec.laser = None;
+            p.spec.pose = Mat4::from_rotation_y(-at.to_radians()) * tilted(Vec3::new(0.0, 0.90, -0.76), -40.0);
         }
     }
 

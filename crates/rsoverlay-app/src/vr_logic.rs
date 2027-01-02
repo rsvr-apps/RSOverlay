@@ -361,6 +361,32 @@ pub(crate) fn reopen_move(panels: &[Affine3A], placed: &Affine3A, view: &Affine3
     Some((if ahead { now * placed.inverse() } else { layout_recenter(panels, &now, fallback_m, eye, anchor) }, now))
 }
 
+/// Turned or stepped further than this since: you arranged them anew.
+const SAME_SPOT_DEG: f32 = 75.0;
+const SAME_SPOT_M: f32 = 1.0;
+
+/// The frame something you just placed belongs to. Looking at a side window
+/// while you drag it doesn't make that side your front: it stays the one
+/// from before (`prev`), unless you turned away or walked off since.
+pub(crate) fn placed_frame(prev: Option<&Affine3A>, now: &Affine3A) -> Affine3A {
+    let Some(p) = prev else { return *now };
+    let moved = now.translation - p.translation;
+    let turned = now.matrix3.z_axis.dot(p.matrix3.z_axis).clamp(-1.0, 1.0).acos().to_degrees();
+    let same = turned < SAME_SPOT_DEG && moved.x.hypot(moved.z) < SAME_SPOT_M && moved.y.abs() <= REOPEN_HEIGHT_M;
+    if same { *p } else { *now }
+}
+
+/// Further off than this the keyboard is out of reach.
+const KB_REACH_M: f32 = 2.0;
+
+/// Where the keyboard opens again: where it was as seen from you, or none
+/// if that was behind you or out of reach (then it opens in its usual
+/// spot). `frame`: [`placed_frame`] of it, `now`: [`keyboard_frame`] now.
+pub(crate) fn keyboard_reopen(frame: &Affine3A, pose: &Affine3A, now: &Affine3A) -> Option<Affine3A> {
+    let rel = frame.inverse() * *pose;
+    (rel.translation.z < 0.0 && rel.translation.length() < KB_REACH_M).then(|| *now * rel)
+}
+
 /// Pose at `pos` whose +Z (visible face) points at `eye`, upright in the
 /// room. No roll: panels stay level however you twist the controller.
 pub(crate) fn face(pos: Vec3A, eye: Vec3A) -> Affine3A {
@@ -3081,6 +3107,35 @@ mod layout_recenter_tests {
         assert!(close(main.matrix3.z_axis, Vec3A::Z), "faces you: {main:?}");
         // The other one is still on its right, where it was.
         assert!((view.inverse() * (d * panels[1])).translation.x > 1.4);
+    }
+
+    #[test]
+    fn the_keyboard_comes_back_to_its_place_around_you() {
+        let at = |x: f32, z: f32, yaw: f32| keyboard_frame(&Affine3A::from_rotation_translation(Quat::from_rotation_y(yaw.to_radians()), glam::Vec3::new(x, 1.6, z)));
+        let (frame, now) = (at(0.0, 0.0, 0.0), at(2.0, 1.0, 140.0));
+        // Put a little to the left: still there after turning and walking.
+        let pose = frame * Affine3A::from_translation(glam::Vec3::new(-0.3, -0.6, -0.5)) * Affine3A::from_rotation_x(-0.7);
+        let p = keyboard_reopen(&frame, &pose, &now).unwrap();
+        assert!((now.inverse() * p).abs_diff_eq(frame.inverse() * pose, 1e-4));
+        assert!(keyboard_reopen(&frame, &pose, &frame).unwrap().abs_diff_eq(pose, 1e-4), "not moved: same spot");
+        // Left behind you or across the room: its usual spot instead.
+        for v in [glam::Vec3::new(0.0, -0.6, 0.5), glam::Vec3::new(0.0, -0.6, -3.0)] {
+            assert!(keyboard_reopen(&frame, &(frame * Affine3A::from_translation(v)), &now).is_none());
+        }
+    }
+
+    #[test]
+    fn looking_at_a_side_window_keeps_your_front() {
+        let at = |x: f32, y: f32, yaw: f32| view_frame(&Affine3A::from_rotation_translation(Quat::from_rotation_y(yaw.to_radians()), glam::Vec3::new(x, y, 0.0)));
+        let front = at(0.0, 1.6, 0.0);
+        for now in [at(0.1, 1.55, 50.0), at(-0.4, 1.6, -60.0)] {
+            assert_eq!(placed_frame(Some(&front), &now), front);
+        }
+        // Turned around, walked off, sat down; or nothing was placed yet.
+        for now in [at(0.0, 1.6, 120.0), at(1.5, 1.6, 0.0), at(0.0, 1.2, 0.0)] {
+            assert_eq!(placed_frame(Some(&front), &now), now);
+        }
+        assert_eq!(placed_frame(None, &front), front);
     }
 
     #[test]
