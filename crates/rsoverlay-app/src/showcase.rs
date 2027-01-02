@@ -35,6 +35,7 @@ enum Clip {
     Wrist,
     Chat,
     Game,
+    Reopen,
 }
 
 impl Clip {
@@ -44,6 +45,7 @@ impl Clip {
             "clip-wrist" => (Self::Wrist, 9.0),
             "clip-chat" => (Self::Chat, 7.5),
             "clip-game" => (Self::Game, 7.5),
+            "clip-reopen" => (Self::Reopen, 7.5),
             _ => return None,
         })
     }
@@ -156,7 +158,7 @@ impl Stage {
         // The full keyboard types too: its layout comes with this preset.
         self.switch(if c == Clip::Wrist { Preset::WristCompact } else { Preset::Work });
         match c {
-            Clip::Windows | Clip::Game => self.panels.retain(|p| !matches!(p.spec.content, Content::Keyboard)),
+            Clip::Windows | Clip::Game | Clip::Reopen => self.panels.retain(|p| !matches!(p.spec.content, Content::Keyboard)),
             Clip::Chat => {
                 self.keyboard.layout = rsoverlay_ui::vrkeyboard::KbLayout::Full;
                 self.keyboard.vrchat = true;
@@ -177,6 +179,7 @@ impl Stage {
             Clip::Wrist => self.act_wrist(t),
             Clip::Chat => self.act_chat(t),
             Clip::Game => self.act_game(t),
+            Clip::Reopen => self.act_reopen(t),
         }
     }
 
@@ -200,6 +203,21 @@ impl Stage {
             p.spec.edge = None;
             const CORNER: (f32, f32) = (1.0, 0.0);
             p.spec.laser = (t > 1.5).then(|| if t < 3.0 { lerp2((0.44, 0.52), CORNER, ease(t, 1.9, 2.7)) } else { lerp2(CORNER, (0.48, 0.46), ease(t, 6.0, 6.8)) });
+        }
+    }
+
+    /// Windows closed, you turn around, and opened again they are in front
+    /// of you.
+    fn act_reopen(&mut self, t: f64) {
+        const TURN_DEG: f32 = 130.0;
+        let turn = TURN_DEG * ease(t, 2.3, 4.2);
+        self.camera = OrbitCamera { yaw: turn.to_radians(), pitch: -0.10, dolly: -0.36 };
+        let (shown, at) = if t < 4.0 { (1.0 - ease(t, 1.5, 2.0), 0.0) } else { (ease(t, 4.7, 5.2), TURN_DEG) };
+        for (p, yaw) in self.panels.iter_mut().zip([-25.5, 23.0]) {
+            p.alpha = shown;
+            p.spec.pose = face_head(arc(yaw + at, 1.1, 1.62));
+            p.spec.laser = None;
+            p.spec.edge = None;
         }
     }
 

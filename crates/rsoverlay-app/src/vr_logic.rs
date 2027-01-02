@@ -290,7 +290,12 @@ pub(crate) fn layout_recenter(panels: &[Affine3A], view: &Affine3A, fallback_m: 
         b += m * flat(p.translation);
     }
     let facing = facing.try_normalize().unwrap_or(Vec2::Y);
-    let fallback = centroid + facing * fallback_m;
+    // Side by side: squarely in front of the main one, not of the gap
+    // between them (owner: the main window ended up off to the side).
+    let fallback = match anchor.and_then(|k| panels.get(k)) {
+        Some(p) => flat(p.translation) + flat(p.matrix3.z_axis).try_normalize().unwrap_or(facing) * fallback_m,
+        None => centroid + facing * fallback_m,
+    };
     let viewer = if a.determinant() > 0.05 {
         let v = a.inverse() * b;
         let ahead = (v - centroid).dot(facing);
@@ -305,6 +310,55 @@ pub(crate) fn layout_recenter(panels: &[Affine3A], view: &Affine3A, fallback_m: 
     let z = -Vec3A::new(ahead.x, 0.0, ahead.y);
     let made = Affine3A::from_cols(Vec3A::Y.cross(z), Vec3A::Y, z, Vec3A::new(viewer.x, layout_eye_y, viewer.y));
     *view * made.inverse()
+}
+
+/// Recenter brings the main window at least this near, in window widths
+/// (it then fills about 60 degrees).
+const READ_WIDTHS: f32 = 0.85;
+/// But never nearer than this.
+const READ_MIN_M: f32 = 0.6;
+
+/// The move that brings a recentered layout close enough to read: its main
+/// window (`main`, `width_m` wide) straight towards you, the others along
+/// with it. Near enough already: none (owner: 3 m was too far to read).
+pub(crate) fn pull_to_read(view: &Affine3A, main: &Affine3A, width_m: f32) -> Affine3A {
+    let to = view.inverse().transform_point3a(main.translation) * Vec3A::new(1.0, 0.0, 1.0);
+    let (far, want) = (to.length(), (width_m * READ_WIDTHS).max(READ_MIN_M));
+    if far <= want {
+        return Affine3A::IDENTITY;
+    }
+    Affine3A::from_translation((view.matrix3 * (to * (want / far - 1.0))).into())
+}
+
+/// Hidden windows shown again: your eyes this much higher or lower than
+/// when they were arranged is sitting down or standing up.
+const REOPEN_HEIGHT_M: f32 = 0.25;
+
+/// Hidden windows are shown again: the rigid move that puts them
+/// (`panels`) where they were as seen from you, and the frame they now
+/// belong to. Every time, however little you moved (owner: like the
+/// overlay they came from). `placed`: [`view_frame`] when they were last
+/// arranged, so it doesn't matter whether you turned before or after
+/// hiding them; `view`: now. Arranged with the main one (`anchor`) behind
+/// you: straight ahead. Their height stays, unless you sat down, stood up
+/// or lay down.
+pub(crate) fn reopen_move(panels: &[Affine3A], placed: &Affine3A, view: &Affine3A, fallback_m: f32, anchor: Option<usize>) -> Option<(Affine3A, Affine3A)> {
+    if panels.is_empty() {
+        return None;
+    }
+    let main = anchor.and_then(|k| panels.get(k)).map_or_else(|| panels.iter().map(|p| p.translation).sum::<Vec3A>() / panels.len() as f32, |p| p.translation);
+    let ahead = (placed.inverse().transform_point3a(main)).z < 0.0;
+    let upright = |v: &Affine3A| v.matrix3.y_axis.y > 0.99;
+    let mut now = *view;
+    let eye = if upright(view) && upright(placed) {
+        if (view.translation.y - placed.translation.y).abs() <= REOPEN_HEIGHT_M {
+            now.translation.y = placed.translation.y;
+        }
+        placed.translation.y
+    } else {
+        main.y
+    };
+    Some((if ahead { now * placed.inverse() } else { layout_recenter(panels, &now, fallback_m, eye, anchor) }, now))
 }
 
 /// Pose at `pos` whose +Z (visible face) points at `eye`, upright in the
@@ -2964,6 +3018,86 @@ mod layout_recenter_tests {
         }
         // And to each other.
         assert!(((after[0].translation - after[2].translation).length() - (before[0].translation - before[2].translation).length()).abs() < 1e-4);
+    }
+
+    /// Owner: windows closed, walked and turned, opened again: they were
+    /// still at the old place.
+    #[test]
+    fn reopened_windows_come_to_you() {
+        let at = |x: f32, y: f32, z: f32, yaw: f32| view_frame(&Affine3A::from_rotation_translation(Quat::from_rotation_y(yaw.to_radians()), glam::Vec3::new(x, y, z)));
+        let panels = arc();
+        let closed = at(0.0, 1.6, 0.0, 0.0);
+        let same_to_you = |d: Affine3A, from: &Affine3A, to: &Affine3A, lift: f32| {
+            panels.iter().all(|p| {
+                let (b, a) = (from.inverse() * *p, to.inverse() * (d * *p));
+                close(b.translation + Vec3A::Y * lift, a.translation) && close(b.matrix3.z_axis, a.matrix3.z_axis)
+            })
+        };
+        assert!(reopen_move(&[], &closed, &at(5.0, 1.6, 0.0, 90.0), 0.95, None).is_none());
+        // Same place, same view: they don't budge.
+        let (d, now) = reopen_move(&panels, &closed, &closed, 0.95, Some(1)).unwrap();
+        assert!(same_to_you(d, &closed, &closed, 0.0) && now.abs_diff_eq(closed, 1e-5));
+        // Moved only a little: they still come along.
+        let v = at(0.2, 1.6, 0.2, 20.0);
+        assert!(same_to_you(reopen_move(&panels, &closed, &v, 0.95, Some(1)).unwrap().0, &closed, &v, 0.0));
+        // Ten times in a row, looking around and ducking: no drift.
+        let (mut ps, mut frame) = (panels.to_vec(), closed);
+        for k in 0..10 {
+            let v = at(0.3 * k as f32, 1.6 - 0.02 * k as f32, 0.0, 77.0 * k as f32);
+            let (d, now) = reopen_move(&ps, &frame, &v, 0.95, Some(1)).unwrap();
+            ps.iter_mut().for_each(|p| *p = d * *p);
+            frame = now;
+        }
+        assert!(ps.iter().zip(panels.iter()).all(|(a, b)| close((frame.inverse() * *a).translation, (closed.inverse() * *b).translation)));
+        // Turned around, or walked and turned.
+        for v in [at(0.0, 1.6, 0.0, 180.0), at(2.0, 1.6, 3.0, -90.0), at(1.0, 1.6, 0.0, 0.0)] {
+            let d = reopen_move(&panels, &closed, &v, 0.95, Some(1)).unwrap().0;
+            assert!(same_to_you(d, &closed, &v, 0.0));
+        }
+        // Ducking a little doesn't change their height in the room.
+        let v = at(0.0, 1.45, 0.0, 180.0);
+        let d = reopen_move(&panels, &closed, &v, 0.95, Some(1)).unwrap().0;
+        assert!(panels.iter().all(|p| ((d * *p).translation.y - p.translation.y).abs() < 1e-4));
+        // Sitting down does, even on the spot.
+        let v = at(0.0, 1.15, 0.0, 0.0);
+        let d = reopen_move(&panels, &closed, &v, 0.95, Some(1)).unwrap().0;
+        assert!(same_to_you(d, &closed, &v, 0.0));
+        // Closed with your back to them: they still open ahead of you.
+        let v = at(3.0, 1.6, 1.0, 60.0);
+        let d = reopen_move(&panels, &at(0.0, 1.6, 0.0, 180.0), &v, 0.95, Some(1)).unwrap().0;
+        let main = v.inverse() * (d * panels[1]);
+        assert!(main.translation.z < -0.3 && main.translation.x.abs() < 0.05, "{main:?}");
+    }
+
+    #[test]
+    fn side_by_side_windows_recenter_squarely_on_the_main_one() {
+        // The owner's: nearly parallel, 2.7 m wide, 1.46 m apart.
+        let wall = |x: f32, yaw: f32| Affine3A::from_rotation_translation(Quat::from_rotation_y(yaw.to_radians()), glam::Vec3::new(x, 1.7, 0.0));
+        let panels = [wall(0.0, 0.0), wall(1.46, -2.4)];
+        let view = view_frame(&Affine3A::from_rotation_translation(Quat::from_rotation_y(2.0), glam::Vec3::new(3.0, 1.6, 1.0)));
+        let d = layout_recenter(&panels, &view, 0.95, 1.7, Some(0));
+        let main = view.inverse() * (d * panels[0]);
+        assert!(close(main.translation, Vec3A::new(0.0, 0.0, -0.95)), "{main:?}");
+        assert!(close(main.matrix3.z_axis, Vec3A::Z), "faces you: {main:?}");
+        // The other one is still on its right, where it was.
+        assert!((view.inverse() * (d * panels[1])).translation.x > 1.4);
+    }
+
+    #[test]
+    fn recentering_brings_far_windows_close_enough_to_read() {
+        let view = view_frame(&Affine3A::from_rotation_translation(Quat::from_rotation_y(0.7), glam::Vec3::new(1.0, 1.6, 2.0)));
+        let at = |d: f32| view * Affine3A::from_translation(glam::Vec3::new(0.0, 0.1, -d));
+        let seen = |p: Affine3A| (view.inverse() * p).translation;
+        // The owner's: 2.7 m wide, 3.1 m away.
+        let main = at(3.1);
+        let d = pull_to_read(&view, &main, 2.7);
+        assert!(close(seen(d * main), Vec3A::new(0.0, 0.1, -2.7 * READ_WIDTHS)), "{:?}", seen(d * main));
+        // Again: it stays. Near ones aren't pushed away, tiny ones not
+        // pulled into your face.
+        assert!(pull_to_read(&view, &(d * main), 2.7).abs_diff_eq(Affine3A::IDENTITY, 1e-4));
+        assert!(pull_to_read(&view, &at(0.9), 2.7).abs_diff_eq(Affine3A::IDENTITY, 1e-6));
+        let small = at(1.0);
+        assert!(close(seen(pull_to_read(&view, &small, 0.3) * small), Vec3A::new(0.0, 0.1, -READ_MIN_M)));
     }
 
     #[test]

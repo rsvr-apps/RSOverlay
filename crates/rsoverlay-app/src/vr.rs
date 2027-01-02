@@ -195,9 +195,10 @@ mod imp {
     fn kb_factor(base_tex: (u32, u32)) -> f32 {
         base_tex.0 as f32 / KB_TEX.0 as f32
     }
-    // Owner's own spot, measured: 45 cm ahead was too close.
-    const KB_DISTANCE_M: f32 = 0.80;
-    const KB_DROP_M: f32 = -0.75;
+    // Owner: 45 cm ahead was too close, 80 cm (1.1 m from the eyes) too
+    // far to read.
+    const KB_DISTANCE_M: f32 = 0.65;
+    const KB_DROP_M: f32 = -0.62;
     const KB_TILT_DEG: f32 = -43.0;
 
     /// XSO-style manipulation while gripping a panel.
@@ -1590,6 +1591,9 @@ mod imp {
         let mut recenter_loaded = false;
         // The view at the last recenter and where it put each window.
         let mut last_recenter: Option<(Affine3A, Vec<(u32, Affine3A)>)> = None;
+        // Your view when the windows were last arranged, and where they were.
+        let mut placed: Option<(Affine3A, Vec<(u32, Affine3A)>)> = None;
+        let mut windows_were_up = true;
         // Keyboard favourites: the list the keyboard shows, and an applied
         // favourite gliding into place.
         let mut kb_favs_seen = rsoverlay_core::kbfav::KbFavourites::default();
@@ -2077,6 +2081,38 @@ mod imp {
             dev_view.dashboard_open = dash.visible;
             dev_view.windows_up = windows_up_after(dev_view.windows_up, prev_win_count, wins.len());
             prev_win_count = wins.len();
+            // Shown again: they come back where they were as seen from you,
+            // not in the room (owner). Pinned ones belong where they are.
+            if let Some(h) = &hmd {
+                let view = view_frame(&to_affine(h));
+                let free = |w: &WinOverlay| w.attach == Attach::World && !w.pinned;
+                let opened = dev_view.windows_up && !windows_were_up;
+                windows_were_up = dev_view.windows_up;
+                if let (true, Some((from, was))) = (opened, &placed) {
+                    let world: Vec<usize> = (0..wins.len()).filter(|&k| free(&wins[k]) && was.iter().any(|(seq, _)| *seq == wins[k].seq)).collect();
+                    let poses: Vec<Affine3A> = world.iter().map(|&k| wins[k].world).collect();
+                    let widest = (0..world.len()).max_by(|&a, &b| wins[world[a]].panel.width_m.total_cmp(&wins[world[b]].panel.width_m));
+                    if let Some((d, now)) = reopen_move(&poses, from, &view, DASH_DISTANCE_M + 0.25, widest) {
+                        info!("windows shown again: {} placed in front of you", world.len());
+                        for &k in &world {
+                            let p = d * wins[k].world;
+                            let _ = overlay.set_transform_absolute(wins[k].panel.handle, &from_affine(&p));
+                            wins[k].world = p;
+                        }
+                        placed = Some((now, wins.iter().filter(|w| free(w)).map(|w| (w.seq, w.world)).collect()));
+                        last_recenter = None;
+                    }
+                }
+                // Moved, recentered, loaded or opened: arranged for how you
+                // look now.
+                let here = wins.iter().filter(|w| free(w));
+                let same = placed.as_ref().is_some_and(|(_, was)| {
+                    here.clone().count() == was.len() && here.clone().zip(was).all(|(w, (seq, p))| w.seq == *seq && w.world.abs_diff_eq(*p, 1e-3))
+                });
+                if !same {
+                    placed = Some((view, here.map(|w| (w.seq, w.world)).collect()));
+                }
+            }
             if let Some(h) = hmd.as_ref().map(to_affine) {
                 let clip = dev_view.vr_clip_angle;
                 let grabbed = grab.as_ref().map(|g| g.panel);
@@ -3363,7 +3399,8 @@ mod imp {
                     // The main one lands at eye level, the rest around it.
                     None => {
                         let level = anchor.map_or(eye_y, |i| poses[i].translation.y);
-                        layout_recenter(&poses, &view, DASH_DISTANCE_M + 0.25, level, anchor)
+                        let d = layout_recenter(&poses, &view, DASH_DISTANCE_M + 0.25, level, anchor);
+                        anchor.map_or(d, |i| pull_to_read(&view, &(d * poses[i]), wins[world[i]].panel.width_m) * d)
                     }
                 };
                 layout_eye_y = Some(eye_y);
