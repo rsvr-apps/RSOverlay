@@ -8,9 +8,9 @@
 Free · Windows · SteamVR · MIT OR Apache-2.0
 
 <p align="center">
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.55/RSOverlay-v0.2.0-beta.55-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.56/RSOverlay-v0.2.0-beta.56-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 &nbsp;
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.55/RSOverlay-v0.2.0-beta.55-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.56/RSOverlay-v0.2.0-beta.56-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
 </p>
 
 [All downloads](https://github.com/rsvr-apps/RSOverlay/releases) · [Website](https://rsvr-apps.github.io/rsoverlay/) · or install with [RSVR Setup](https://github.com/rsvr-apps/RSVR-Setup/releases)
@@ -26,6 +26,7 @@ Free · Windows · SteamVR · MIT OR Apache-2.0
 - Mirror any monitor or a single window, several at once
 - Click, drag and scroll on the real window with your laser
 - Make a window see-through to keep an eye on the game
+- Windows open in front of you, wherever you turned or walked
 - Pin windows to the world, your head or a hand; snap them into a wall
 - Angle a window in place so it faces you, or stretch it to fit more
 - Save layouts that also put your desktop windows back where they were
@@ -151,8 +152,10 @@ Build from source:
 - Snap windows edge to edge into a wall that moves together
 - Closing the dashboard hides every window you haven't pinned; pinned ones
   stay up. Everything steps aside while the SteamVR menu is open
-- Recenter gathers everything in front of you; panels fade when viewed
-  edge-on
+- Windows you close and open again come back to the same place around you,
+  wherever you turned or walked; pinned ones stay where they are
+- Recenter puts your main window straight in front of you, close enough to
+  read, with the others around it; panels fade when viewed edge-on
 - 8 layout slots, with one auto-loaded at startup, and your last session
   restored. A layout also puts the real windows back where they were on
   your desktop, at the same size
