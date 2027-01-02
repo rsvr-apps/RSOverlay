@@ -8,9 +8,9 @@
 Free · Windows · SteamVR · MIT OR Apache-2.0
 
 <p align="center">
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.56/RSOverlay-v0.2.0-beta.56-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.58/RSOverlay-v0.2.0-beta.58-windows-x64.zip"><img src="https://img.shields.io/badge/Download-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows"></a>
 &nbsp;
-<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.56/RSOverlay-v0.2.0-beta.56-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
+<a href="https://github.com/rsvr-apps/RSOverlay/releases/download/v0.2.0-beta.58/RSOverlay-v0.2.0-beta.58-linux-x64.tar.gz"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux"></a>
 </p>
 
 [All downloads](https://github.com/rsvr-apps/RSOverlay/releases) · [Website](https://rsvr-apps.github.io/rsoverlay/) · or install with [RSVR Setup](https://github.com/rsvr-apps/RSVR-Setup/releases)
@@ -37,7 +37,7 @@ Free · Windows · SteamVR · MIT OR Apache-2.0
 **On your wrist**
 
 - Clock and music controls
-- Lyrics that roll along with the song, for Spotify, Apple Music and other players
+- Lyrics that roll along with the song, for Spotify, Apple Music and other players and music sites
 - VRChat's server status, and an alert when VRChat reports a problem
 - Battery levels for your headset, controllers and trackers, with time left
 - CPU, GPU, RAM, VRAM and VR frame rate, red when the game falls behind
@@ -52,6 +52,7 @@ Free · Windows · SteamVR · MIT OR Apache-2.0
 **Keyboard**
 
 - Uses your own keyboard layout; keys really hold down, so it works in games
+- Opens where you had it around you, wherever you turned or walked
 - Voice typing in many languages, run on your graphics card so the CPU stays free
 - VRChat chatbox mode
 - Silent mode with haptics only
@@ -152,8 +153,9 @@ Build from source:
 - Snap windows edge to edge into a wall that moves together
 - Closing the dashboard hides every window you haven't pinned; pinned ones
   stay up. Everything steps aside while the SteamVR menu is open
-- Windows you close and open again come back to the same place around you,
-  wherever you turned or walked; pinned ones stay where they are
+- Windows and the keyboard come back to the same place around you when you
+  close and open them again, wherever you turned or walked; pinned windows
+  and a locked keyboard stay where they are
 - Recenter puts your main window straight in front of you, close enough to
   read, with the others around it; panels fade when viewed edge-on
 - 8 layout slots, with one auto-loaded at startup, and your last session
@@ -183,8 +185,8 @@ Build from source:
   layouts, status chips for VR fps, CPU/GPU, VRAM, RAM and alerts) and
   arrange it in VR
 - Lyrics under the song, in time with it, on Windows and Linux, for Spotify,
-  Apple Music, YouTube Music and other players that tell the system which
-  song plays. Turn on **Show lyrics under the song** in Settings › Wrist look
+  Apple Music, YouTube Music and other players and music sites that tell the
+  system which song plays. Turn on **Show lyrics under the song** in Settings › Wrist look
 - Session stats, as status chips you turn on (Settings › Wrist toolbar, or
   Edit in VR): **cable turns** (how far you have physically turned since
   RSOverlay started in VR, and which way, so wired headsets know which way
@@ -488,7 +490,8 @@ options.
   Discord Rich Presence if you turn it on, and lrclib.net (a free lyrics
   database) if you turn on **Show lyrics under the song**: it gets the
   title and artist of the song on your wrist. Ordinary videos in a browser
-  aren't looked up
+  aren't looked up, but a video or podcast with a large square cover can be,
+  as that is how RSOverlay recognizes songs on some music sites
 - Settings sync between your Steam Frame and PC stays on your local
   network (see above)
 - Updates are verified against the release's SHA-256 checksum before
