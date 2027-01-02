@@ -92,7 +92,7 @@ pub fn track(p: &Player, source: &str) -> rsoverlay_core::lyricsdb::Track {
         Some(MetaValue::Num(us)) => *us as f64 / 1e6,
         _ => 0.0,
     };
-    rsoverlay_core::lyricsdb::Track { title: i.title, artist: i.artist, album, source: i.source, length }
+    rsoverlay_core::lyricsdb::Track { title: i.title, artist: i.artist, album, source: i.source, length, cover: None }
 }
 
 /// A bus name's readable form when the player has no `Identity`:
@@ -100,6 +100,39 @@ pub fn track(p: &Player, source: &str) -> rsoverlay_core::lyricsdb::Track {
 pub fn name_from_bus(bus: &str) -> String {
     let rest = bus.strip_prefix(BUS_PREFIX).unwrap_or(bus);
     rest.split(".instance").next().unwrap_or(rest).to_string()
+}
+
+/// The path in a `file://` address. Pure.
+pub fn file_path(url: &str) -> Option<String> {
+    let b = url.strip_prefix("file://")?.as_bytes();
+    let (mut out, mut i) = (Vec::new(), 0);
+    while i < b.len() {
+        let hex = (b[i] == b'%').then(|| b.get(i + 1..i + 3)).flatten().and_then(|h| u8::from_str_radix(std::str::from_utf8(h).ok()?, 16).ok());
+        out.push(hex.unwrap_or(b[i]));
+        i += if hex.is_some() { 3 } else { 1 };
+    }
+    String::from_utf8(out).ok()
+}
+
+/// Width and height of a PNG or JPEG, from its header. Pure.
+pub fn picture_size(b: &[u8]) -> Option<(usize, usize)> {
+    let n = |at: usize, len: usize| Some(b.get(at..at + len)?.iter().fold(0usize, |n, x| n << 8 | usize::from(*x)));
+    if b.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return Some((n(16, 4)?, n(20, 4)?));
+    }
+    if !b.starts_with(&[0xFF, 0xD8]) {
+        return None;
+    }
+    let mut at = 2;
+    loop {
+        match (n(at, 1)?, n(at + 1, 1)?) {
+            (0xFF, 0xFF) => at += 1,
+            // The frame header: precision, height, width.
+            (0xFF, 0xC0..=0xC3 | 0xC5..=0xC7 | 0xC9..=0xCB | 0xCD..=0xCF) => return Some((n(at + 7, 2)?, n(at + 5, 2)?)),
+            (0xFF, _) => at += 2 + n(at + 2, 2)?.max(2),
+            _ => return None,
+        }
+    }
 }
 
 /// The MPRIS method for a transport command.
@@ -112,7 +145,7 @@ pub fn method(cmd: MediaCommand) -> &'static str {
 }
 
 #[cfg(target_os = "linux")]
-pub use sys::{clock, poll, report, send};
+pub use sys::{clock, cover_size, poll, report, send};
 
 #[cfg(target_os = "linux")]
 mod sys {
@@ -227,6 +260,14 @@ mod sys {
         Some((t, num(&at)? as f64 / 1e6))
     }
 
+    /// The shown song's cover size. Browsers put covers in a local file.
+    pub fn cover_size() -> Option<(usize, usize)> {
+        let conn = connection()?;
+        let list = players(&conn)?;
+        let Some(MetaValue::Str(url)) = pick(&list)?.meta.get("mpris:artUrl") else { return None };
+        super::picture_size(&std::fs::read(super::file_path(url)?).ok()?)
+    }
+
     /// For `--linux-selftest`: every player on the bus and the one shown.
     pub fn report() -> String {
         use std::fmt::Write;
@@ -289,6 +330,26 @@ mod tests {
         meta.insert("mpris:length".to_string(), MetaValue::Num(200_500_000));
         meta.insert("xesam:album".to_string(), MetaValue::Str("Moonlight".into()));
         Player { bus: format!("{BUS_PREFIX}{bus}"), status, meta }
+    }
+
+    #[test]
+    fn picture_sizes_are_read_from_the_header() {
+        let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR".to_vec();
+        png.extend([0, 0, 2, 0, 0, 0, 1, 0x20]);
+        assert_eq!(picture_size(&png), Some((512, 288)));
+        let jpg = [0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 1, 2, 0xFF, 0xFF, 0xC2, 0, 17, 8, 1, 0, 2, 0x58, 3];
+        assert_eq!(picture_size(&jpg), Some((600, 256)));
+        for cut in 0..jpg.len() - 1 {
+            assert_eq!(picture_size(&jpg[..cut]), None);
+        }
+        assert_eq!(picture_size(&[0xFF, 0xD8, 0xFF, 0xE0, 0, 0, 0xFF, 0xE0]), None);
+    }
+
+    #[test]
+    fn cover_addresses_become_paths() {
+        assert_eq!(file_path("file:///tmp/a%20b/%C4%8D.png").as_deref(), Some("/tmp/a b/č.png"));
+        assert_eq!(file_path("file:///tmp/100%").as_deref(), Some("/tmp/100%"));
+        assert_eq!(file_path("https://example.com/a.png"), None);
     }
 
     #[test]

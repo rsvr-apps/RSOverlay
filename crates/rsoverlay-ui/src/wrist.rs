@@ -1500,6 +1500,7 @@ mod tests {
                 }
             }
         }
+        assert!(crate::media::tests::SENT.with(|n| n.get()) >= 3, "previous, play and next click too, without reaching the real player");
         assert!(hits.iter().any(|h| h.2 > 0.0), "no click raised the volume");
         assert!(hits.iter().any(|h| h.2 < 0.0), "no click lowered the volume");
     }

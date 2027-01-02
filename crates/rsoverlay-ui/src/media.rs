@@ -54,6 +54,67 @@ fn art_changed(old: Option<&ArtLook>, new: Option<&ArtLook>) -> bool {
     }
 }
 
+/// How long the current song has played, counted here for players that
+/// don't say (Firefox). Jumps inside a song can't be seen.
+struct PlayCount {
+    song: Option<(String, String, String)>,
+    /// Seconds before the last pause.
+    before: f64,
+    since: Option<std::time::Instant>,
+    /// False for a song that was on already when we came, with nothing to
+    /// tell since when.
+    sure: bool,
+}
+
+static COUNTED: std::sync::Mutex<PlayCount> = std::sync::Mutex::new(PlayCount::new());
+
+impl PlayCount {
+    const fn new() -> Self {
+        Self { song: None, before: 0.0, since: None, sure: false }
+    }
+
+    /// `said_ago`: seconds since the player last told the system anything,
+    /// which it does when a song starts.
+    fn see(&mut self, m: Option<&MediaInfo>, now: std::time::Instant, said_ago: impl Fn() -> Option<f64>) {
+        let song = m.map(|m| (m.source.clone(), m.artist.clone(), m.title.clone()));
+        if song != self.song {
+            // The same player's next song starts now. Another player's (or
+            // the first we see) may have been on for a while.
+            let same_player = matches!((&song, &self.song), (Some(a), Some(b)) if a.0 == b.0);
+            let on = if same_player { Some(0.0) } else { m.filter(|m| m.playing).and_then(|_| said_ago()).filter(|s| (0.0..1200.0).contains(s)) };
+            (self.song, self.before, self.since, self.sure) = (song, on.unwrap_or(0.0), None, on.is_some());
+        }
+        match (m.is_some_and(|m| m.playing), self.since) {
+            (true, None) => self.since = Some(now),
+            (false, Some(s)) => {
+                self.before += (now - s).as_secs_f64();
+                self.since = None;
+                // The title comes before the song is loaded.
+                if self.before < 1.5 {
+                    self.before = 0.0;
+                }
+            }
+            _ => {}
+        }
+    }
+
+    fn at(&self, source: &str, artist: &str, title: &str, now: std::time::Instant) -> Option<f64> {
+        let (s, a, t) = self.song.as_ref()?;
+        (self.sure && s == source && a == artist && t == title).then(|| self.before + self.since.map_or(0.0, |s| now.saturating_duration_since(s).as_secs_f64()))
+    }
+}
+
+/// The current song and how far it is (s) right now, for lyrics in time
+/// with it: as its player says, else as counted here.
+pub fn clock() -> Option<(rsoverlay_core::lyricsdb::Track, f64)> {
+    let (track, says) = player_clock()?;
+    let pos = match says {
+        Some(p) => p,
+        None => COUNTED.lock().ok()?.at(&track.source, &track.artist, &track.title, std::time::Instant::now())?,
+    };
+    Some((track, pos))
+}
+
 impl MediaWorker {
     pub fn spawn() -> Self {
         let shared = std::sync::Arc::new(WorkerShared::default());
@@ -75,6 +136,9 @@ impl MediaWorker {
                     tracing::info!("media: {} -> {} ({src})", state_name(was_playing), state_name(playing));
                 }
                 was_playing = playing;
+                if let Ok(mut c) = COUNTED.lock() {
+                    c.see(info.as_ref(), std::time::Instant::now(), said_ago);
+                }
                 let want = s.want_art.load(std::sync::atomic::Ordering::Relaxed);
                 // Keyed by player + title: two players with one title (or a
                 // switch back to the first) must not share a miss.
@@ -227,10 +291,23 @@ pub fn poll() -> Option<MediaInfo> {
     })
 }
 
-/// The current song and how far it is (s) right now, for lyrics in time
-/// with it. `None` when its player doesn't tell.
+/// Seconds since the current player last told Windows its position.
 #[cfg(windows)]
-pub fn clock() -> Option<(rsoverlay_core::lyricsdb::Track, f64)> {
+fn said_ago() -> Option<f64> {
+    use windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager as Mgr;
+    let t = Mgr::RequestAsync().ok()?.get().ok()?.GetCurrentSession().ok()?.GetTimelineProperties().ok()?;
+    let said = t.LastUpdatedTime().ok()?.UniversalTime as f64 / 1e7 - 11_644_473_600.0;
+    Some(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs_f64() - said)
+}
+
+#[cfg(not(windows))]
+fn said_ago() -> Option<f64> {
+    None
+}
+
+/// The current song and how far its player says it is (s).
+#[cfg(windows)]
+fn player_clock() -> Option<(rsoverlay_core::lyricsdb::Track, Option<f64>)> {
     use windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager as Mgr;
     const TICKS: f64 = 1e7;
     let session = Mgr::RequestAsync().ok()?.get().ok()?.GetCurrentSession().ok()?;
@@ -243,20 +320,51 @@ pub fn clock() -> Option<(rsoverlay_core::lyricsdb::Track, f64)> {
         album: props.AlbumTitle().map(|a| a.to_string()).unwrap_or_default(),
         source: session.SourceAppUserModelId().ok()?.to_string(),
         length: (t.EndTime().ok()?.Duration - t.StartTime().ok()?.Duration) as f64 / TICKS,
+        cover: None,
     };
+    if track.length <= 0.0 {
+        return Some((track, None));
+    }
     // The position is from when the player last said so (100 ns since 1601).
     let said = t.LastUpdatedTime().ok()?.UniversalTime as f64 / TICKS - 11_644_473_600.0;
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs_f64();
     let pos = t.Position().ok()?.Duration as f64 / TICKS + (now - said).max(0.0) * rate;
-    (track.length > 0.0 && pos <= track.length + 5.0).then_some((track, pos))
+    (pos <= track.length + 5.0).then_some((track, Some(pos)))
 }
 
 #[cfg(target_os = "linux")]
-pub use crate::mpris::clock;
+fn player_clock() -> Option<(rsoverlay_core::lyricsdb::Track, Option<f64>)> {
+    crate::mpris::clock().map(|(t, pos)| {
+        let says = (t.length > 0.0).then_some(pos);
+        (t, says)
+    })
+}
+
+/// The current song's cover size.
+#[cfg(windows)]
+pub fn cover_size() -> Option<(usize, usize)> {
+    art_pixels().map(|(_, w, h, _)| (w, h))
+}
+
+#[cfg(target_os = "linux")]
+pub use crate::mpris::cover_size;
 
 #[cfg(all(not(windows), not(target_os = "linux")))]
-pub fn clock() -> Option<(rsoverlay_core::lyricsdb::Track, f64)> {
+pub fn cover_size() -> Option<(usize, usize)> {
     None
+}
+
+#[cfg(all(not(windows), not(target_os = "linux")))]
+fn player_clock() -> Option<(rsoverlay_core::lyricsdb::Track, Option<f64>)> {
+    None
+}
+
+/// [`send_now`], but never from a test: one clicks all over the wrist and
+/// skipped through the owner's music each time it ran.
+pub fn send(cmd: MediaCommand) -> bool {
+    #[cfg(test)]
+    tests::SENT.with(|n| n.set(n.get() + 1));
+    cfg!(test) || send_now(cmd)
 }
 
 /// Fire a transport command at whatever media app currently owns the
@@ -265,7 +373,7 @@ pub fn clock() -> Option<(rsoverlay_core::lyricsdb::Track, f64)> {
 /// keyboard already do — if nothing is playing and nothing is paused,
 /// the command silently fails rather than guessing.
 #[cfg(windows)]
-pub fn send(cmd: MediaCommand) -> bool {
+fn send_now(cmd: MediaCommand) -> bool {
     tracing::info!("media: sending {cmd:?}");
     use windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager as Mgr;
     use windows::Media::Control::GlobalSystemMediaTransportControlsSessionPlaybackStatus as Status;
@@ -302,7 +410,9 @@ pub fn send(cmd: MediaCommand) -> bool {
 }
 
 #[cfg(target_os = "linux")]
-pub use crate::mpris::{poll, send};
+pub use crate::mpris::poll;
+#[cfg(target_os = "linux")]
+use crate::mpris::send as send_now;
 
 #[cfg(all(not(windows), not(target_os = "linux")))]
 pub fn poll() -> Option<MediaInfo> {
@@ -310,7 +420,7 @@ pub fn poll() -> Option<MediaInfo> {
 }
 
 #[cfg(all(not(windows), not(target_os = "linux")))]
-pub fn send(_cmd: MediaCommand) -> bool {
+fn send_now(_cmd: MediaCommand) -> bool {
     false
 }
 
@@ -416,8 +526,13 @@ pub fn art_look() -> Option<ArtLook> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    thread_local! {
+        /// Commands a test would have sent to the player.
+        pub static SENT: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+    }
 
     #[test]
     fn picks_the_vivid_hue_not_the_grey_background() {
@@ -501,6 +616,39 @@ mod tests {
         let due = |have: bool, r: std::ops::RangeInclusive<u32>| r.filter(|&p| art_due(p, have)).count();
         assert_eq!((due(true, 1..=60), due(true, 61..=180)), (15, 6));
         assert_eq!(due(false, 1..=180), 45);
+    }
+
+    #[test]
+    fn songs_without_a_clock_are_counted() {
+        let t0 = std::time::Instant::now();
+        let at = |s: f64| t0 + std::time::Duration::from_secs_f64(s);
+        let m = |title: &str, playing| MediaInfo { title: title.into(), artist: "The Example Band".into(), source: "firefox".into(), playing };
+        let mut c = PlayCount::new();
+        let none = || None;
+        c.see(Some(&m("Zero", false)), at(0.0), none);
+        let pos = |c: &PlayCount, title: &str, s: f64| c.at("firefox", "The Example Band", title, at(s)).map(|p| (p * 10.0).round() / 10.0);
+        // Title first, then it loads, then it plays.
+        c.see(Some(&m("One", true)), at(0.0), none);
+        c.see(Some(&m("One", false)), at(0.5), none);
+        c.see(Some(&m("One", true)), at(2.0), none);
+        assert_eq!(pos(&c, "One", 12.0), Some(10.0));
+        c.see(Some(&m("One", false)), at(12.0), none);
+        assert_eq!(pos(&c, "One", 60.0), Some(10.0), "paused: it stands still");
+        c.see(Some(&m("One", true)), at(60.0), none);
+        assert_eq!(pos(&c, "One", 65.0), Some(15.0));
+        assert_eq!(pos(&c, "Two", 65.0), None, "not that song yet");
+        c.see(Some(&m("Two", true)), at(66.0), none);
+        assert_eq!(pos(&c, "Two", 69.0), Some(3.0));
+        c.see(None, at(70.0), none);
+        assert_eq!(pos(&c, "Two", 71.0), None);
+        // Another player, in the middle of its song already.
+        c.see(Some(&m("Two", true)), at(80.0), || Some(42.0));
+        assert_eq!(pos(&c, "Two", 81.0), Some(43.0));
+        let mut c = PlayCount::new();
+        c.see(Some(&m("One", true)), at(0.0), none);
+        assert_eq!(pos(&c, "One", 5.0), None, "on already, nobody knows since when");
+        c.see(Some(&m("Two", true)), at(9.0), || Some(200.0));
+        assert_eq!(pos(&c, "Two", 10.0), Some(1.0), "its next song starts now");
     }
 
     #[test]

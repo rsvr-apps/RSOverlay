@@ -118,6 +118,8 @@ mod web {
     const SETTLE: Duration = Duration::from_millis(1500);
     /// After the database didn't answer.
     const RETRY: Duration = Duration::from_secs(60);
+    /// How long a cover may take to show up.
+    const COVER_WAIT: Duration = Duration::from_secs(12);
     /// Songs remembered.
     const KEEP: usize = 64;
 
@@ -154,7 +156,20 @@ mod web {
                     Some((then, p)) => (read, settle(p + (read - then).as_secs_f64(), *pos)),
                     None => (read, *pos),
                 });
-                if let (None, Some((track, _)), true) = (lines, got, now >= ask_at) {
+                if let (None, Some((mut track, _)), true) = (lines, got, now >= ask_at) {
+                    if track.needs_cover() {
+                        track.cover = crate::media::cover_size();
+                        // The cover comes later than the title.
+                        if !track.worth_asking() && song.1.elapsed() < COVER_WAIT {
+                            ask_at = now + COVER_WAIT / 6;
+                            continue;
+                        }
+                    }
+                    if !track.worth_asking() {
+                        tracing::info!("lyrics: not looked up, this may be a video");
+                        known.insert(song.0.clone(), None);
+                        continue;
+                    }
                     match lyricsdb::find(&track) {
                         Ok(found) => {
                             tracing::info!("lyrics: {}", found.as_ref().map_or("none online for this song".into(), |l| format!("{} lines found online", l.len())));
@@ -226,6 +241,8 @@ mod tests {
     #[test]
     #[ignore]
     fn live_online_lyrics_are_followed() {
+        let _counts = crate::media::MediaWorker::spawn();
+        std::thread::sleep(Duration::from_secs(1));
         let (t, pos) = crate::media::clock().expect("something plays and tells its position");
         println!("{} plays, {pos:.1} of {:.0} s", t.source, t.length);
         let mut song = song_key(&t.artist, &t.title);
